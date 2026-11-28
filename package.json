@@ -1,0 +1,12 @@
+{
+  "name": "chigozie-portfolio",
+  "private": true,
+  "type": "module",
+  "description": "Static portfolio site with a few Netlify functions.",
+  "scripts": {
+    "test": "node --test netlify/lib/*.test.mjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "8.2.0"
+  }
+}

@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b0733">
+<meta name="robots" content="noindex">
+<title>Goal Home</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: three parts. Where you stand (open on the silk), Today (large task panels), Record it (one ruled ledger).
+   Gold is the star: only the days-left number is foil. Everything else stays quiet. */
+:root{
+  --ground:#1b0733;
+  --ink:#fff4d6;
+  --gold:#ffd75e;
+  --gold-deep:#d99a0b;
+  --amethyst:#5a1b8f;
+  --lilac:#d9b8ff;
+  --mint:#7dffb2;
+  --coral:#ff7a8a;
+  --hair:rgba(255,215,94,.34);
+  --panel:rgba(22,6,44,.55);
+  --serif:"Fraunces","Iowan Old Style",Georgia,serif;
+  --sans:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background-color:var(--ground);
+  background-image:
+    radial-gradient(120% 70% at 8% 0%,rgba(255,215,94,.20),transparent 55%),
+    radial-gradient(90% 70% at 100% 100%,rgba(181,123,255,.34),transparent 60%),
+    linear-gradient(160deg,#2a0a4a,#4a1580 38%,#2a0a4a 68%,#5e4410);
+  background-size:140% 140%,140% 140%,100% 100%;
+  animation:drift 40s ease-in-out infinite alternate;
+  color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.5;
+  padding-block:22px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  min-height:100vh;
+}
+@keyframes drift{from{background-position:0% 0%,100% 100%,0 0}to{background-position:30% 20%,70% 80%,0 0}}
+.wrap{max-width:1360px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:26px}
+.brand{font-family:var(--serif);font-weight:700;font-size:24px;color:var(--gold)}
+.when{color:var(--lilac);font-weight:600}
+.note{margin:0 0 18px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--coral);color:var(--coral);font-weight:600}
+h2{font-family:var(--serif);font-weight:700;font-size:26px;line-height:1.15;margin:0 0 14px;color:var(--ink)}
+.cols{display:grid;grid-template-columns:minmax(300px,350px) minmax(0,1fr) minmax(300px,350px);grid-template-areas:"stand do record";gap:34px;align-items:start}
+.stand{grid-area:stand}.do{grid-area:do}.record{grid-area:record}
+@media (max-width:1180px){.cols{grid-template-columns:minmax(300px,350px) minmax(0,1fr);grid-template-areas:"stand do" "record do"}}
+@media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr);grid-template-areas:"stand" "do" "record";gap:30px}}
+
+/* Where you stand */
+.ring{position:relative;width:236px;height:236px;margin:0 0 14px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.track{fill:none;stroke:rgba(255,215,94,.16);stroke-width:9}
+.prog{fill:none;stroke:var(--gold);stroke-width:9;stroke-linecap:round;stroke-dasharray:527.8;stroke-dashoffset:527.8;
+  transition:stroke-dashoffset 2.4s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 5px rgba(255,215,94,.85)) drop-shadow(0 0 14px rgba(181,123,255,.55))}
+.halo{position:absolute;inset:22px;border-radius:50%;animation:pulse 5s ease-in-out infinite;box-shadow:0 0 36px rgba(255,215,94,.2),inset 0 0 40px rgba(181,123,255,.3)}
+@keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+.mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.days{font-family:var(--serif);font-weight:900;font-size:96px;line-height:.95;font-variant-numeric:tabular-nums;
+  background:linear-gradient(180deg,#fff6bf 0%,#ffd75e 48%,#d99a0b 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 14px rgba(255,215,94,.45))}
+.dl{font-family:var(--serif);font-size:20px;font-weight:500;margin-top:4px;color:var(--ink)}
+.bank{font-family:var(--serif);font-weight:700;font-size:30px;color:var(--mint);font-variant-numeric:tabular-nums;text-shadow:0 0 12px rgba(125,255,178,.3)}
+.sub{color:var(--lilac);font-size:15px;margin-bottom:22px}
+.chart{display:block;width:100%;height:auto;overflow:visible}
+.chart .base{stroke:var(--hair);stroke-width:1}
+.chart .want{fill:none;stroke:rgba(255,215,94,.55);stroke-width:1.2}
+.chart .got{fill:var(--gold);filter:drop-shadow(0 0 3px rgba(255,215,94,.7))}
+.chart .now{fill:none;stroke:var(--lilac);stroke-width:1.5}
+.chart text{fill:var(--lilac);font:600 9px var(--sans)}
+.chart text.cur{fill:var(--ink)}
+.grow .got{transform-box:fill-box;transform-origin:bottom;animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{transform:scaleY(0)}to{transform:none}}
+.cap{color:var(--lilac);font-size:14px;margin:6px 0 20px}
+.facts{margin:0;padding:0;list-style:none;border-top:1px solid var(--hair)}
+.facts li{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--hair);font-size:16px}
+.facts b{font-variant-numeric:tabular-nums}
+.facts .bad b{color:var(--coral)}
+
+/* Today */
+.phase{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.phase h2{margin:0;font-size:34px}
+.meter{flex:1;min-width:120px;max-width:240px;height:8px;border-radius:99px;background:rgba(255,215,94,.16);overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--mint));transition:width .6s ease}
+.task{background:var(--panel);border:1px solid var(--hair);border-radius:24px;margin-bottom:14px;backdrop-filter:blur(6px)}
+.task.done{border-color:rgba(125,255,178,.55)}
+.task-head{display:flex;gap:16px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:20px 22px;cursor:pointer;min-height:68px}
+.mark{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;font:700 16px var(--sans);color:var(--gold)}
+.task.done .mark{border-color:var(--mint);color:var(--mint);background:rgba(125,255,178,.12)}
+.task-title{display:block;font-family:var(--serif);font-weight:700;font-size:25px;line-height:1.2}
+.task.done .task-title{color:var(--mint)}
+.task-time{display:block;color:var(--lilac);font-size:15px;margin-top:4px}
+.steps{padding:0 22px 22px 74px}
+.steps pre{margin:0 0 18px;white-space:pre-wrap;max-width:68ch;font:400 18px/1.6 var(--sans);color:var(--ink)}
+.coming{margin-top:30px}
+.cday{display:flex;gap:16px;font-size:15px;padding:9px 0;border-bottom:1px solid var(--hair)}
+.cday:first-of-type{border-top:1px solid var(--hair)}
+.cday b{flex:none;width:96px;color:var(--gold);font-weight:600}
+.cday span{min-width:0}
+.foot{margin-top:24px;color:var(--lilac);font-size:14px;max-width:60ch}
+
+/* Record it: one ledger */
+.ledger{border:1px solid var(--hair);border-radius:12px;background:var(--panel);padding:6px 18px 16px}
+.ledger section{padding:16px 0;border-bottom:1px solid var(--hair)}
+.ledger section:last-child{border-bottom:0;padding-bottom:0}
+.ledger h3{font-family:var(--serif);font-size:19px;margin:0 0 10px;font-weight:700}
+.btn{min-height:48px;border:0;border-radius:99px;padding:11px 20px;font:700 16px var(--sans);cursor:pointer;color:#2a0a4a;
+  background:linear-gradient(135deg,#ffe58a,var(--gold-deep))}
+.btn:focus-visible,.task-head:focus-visible,input:focus-visible{outline:3px solid var(--lilac);outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--gold);border:1.5px solid var(--gold)}
+.btn.good{background:linear-gradient(135deg,#a8ffd0,#4fd98a);color:#06361d}
+.btn.warn{background:linear-gradient(135deg,#ff9aa6,#e5485b);color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.form{margin-top:14px;display:grid;gap:10px}
+.form label{display:block;font-size:13px;color:var(--lilac);margin-bottom:4px}
+.form input{width:100%;min-height:48px;font:600 18px var(--sans);padding:10px 14px;border-radius:12px;border:1.5px solid var(--hair);background:rgba(10,2,24,.6);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toast{min-height:24px;margin-top:12px;font-weight:700;color:var(--mint)}
+.toast.err{color:var(--coral)}
+.wk{display:grid;gap:10px}
+.wkrow{display:grid;grid-template-columns:86px minmax(0,1fr) 56px;align-items:center;gap:10px;font-size:15px}
+.wkbar{height:8px;border-radius:99px;background:rgba(255,215,94,.16);overflow:hidden}
+.wkbar i{display:block;height:100%;border-radius:99px;background:var(--gold);width:0;transition:width .8s ease}
+.wkrow b{text-align:right;font-variant-numeric:tabular-nums}
+.wkmini{display:flex;gap:18px;font-size:15px;color:var(--lilac)}
+.wkmini b{color:var(--ink);font-variant-numeric:tabular-nums}
+.pay{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,215,94,.18);font-size:15px}
+.pay:last-child{border-bottom:0}
+.empty{color:var(--lilac);font-size:15px;margin:0}
+.cp{margin:0 0 9px;font-size:15px}
+.cp.bad{color:var(--coral);font-weight:700}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top"><span class="brand">£100K goal</span><span class="when" id="when"></span></div>
+  <div id="note" class="note" hidden></div>
+  <div class="cols">
+    <section class="stand" aria-label="Where you stand">
+      <div class="ring">
+        <div class="halo"></div>
+        <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="track" cx="100" cy="100" r="84"/><circle class="prog" id="prog" cx="100" cy="100" r="84"/></svg>
+        <div class="mid"><div class="days" id="days">0</div><div class="dl">days left</div></div>
+      </div>
+      <div class="bank" id="bank">£0 banked</div>
+      <div class="sub">of £100,000 by 31 December 2027</div>
+      <svg class="chart" id="chart" viewBox="0 0 340 150" role="img" aria-label="Revenue each month against target"></svg>
+      <p class="cap">Each month: the outline is the target, gold is what you earned.</p>
+      <ul class="facts" id="facts"></ul>
+    </section>
+
+    <section class="do" aria-label="Today">
+      <div class="phase"><h2 id="phase">Today</h2><div class="meter" aria-hidden="true"><i id="meter"></i></div></div>
+      <div id="tasks"></div>
+      <div class="coming"><h2>Coming up</h2><div id="coming"></div></div>
+    </section>
+
+    <section class="record" aria-label="Record it">
+      <h2>Record it</h2>
+      <div class="ledger">
+        <section>
+          <div class="row">
+            <button class="btn" id="bPay" type="button">Log payment</button>
+            <button class="btn ghost" id="bWeek" type="button">Log week</button>
+            <button class="btn ghost" id="bUndo" type="button">Undo last payment</button>
+          </div>
+          <div id="forms"></div>
+          <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        </section>
+        <section><h3>This week</h3><div class="wk" id="wk"></div></section>
+        <section><h3>Payments</h3><div id="recent"></div></section>
+        <section><h3>Checkpoints</h3><div id="checkpoints"></div></section>
+        <section><h3>Sync</h3><p class="cp" id="syncText">Sync is off.</p><button class="btn ghost" id="bTok" type="button">Set up sync</button><div id="tokForm"></div></section>
+        <section><h3>Key date</h3><p class="cp">One date you want counted down. It stays on this device.</p><button class="btn ghost" id="bKey" type="button">Set a key date</button><div id="keyForm"></div></section>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var PLAN = {"pre":[{"t":"Check you may work for yourself","d":"Time: 30 minutes.\n\n1. Find the document that sets out your right to work.\n2. Look for the words self-employment, business and work.\n3. Write down what it says and where you found it.\n4. If it is unclear, book a call with a regulated adviser. Ask: Am I allowed to be self-employed?\n5. If the answer is no, stop here. Rework the plan before you message anyone."},{"t":"Pick who gets your numbers","d":"Time: 5 minutes.\n\n1. Pick one person who will read them.\n2. Text them: Every Sunday I will send you four numbers. Will you read them?"},{"t":"Block 2 hours on Tue and Thu","d":"Time: 5 minutes.\n\n1. Open your calendar.\n2. Block Tuesday 7pm to 9pm and Thursday 7pm to 9pm.\n3. Name both Goal work.\n4. Put your phone away during them."}],"days":[[{"t":"Write your offer sentence","d":"Time: 20 minutes.\n\n1. Open a notes file.\n2. Write this shape: I help [who] [get what], using [your tools].\n3. Fill it in: I help online sellers see which products make money, using Power BI and SQL.\n4. Read it as a stranger. Do they know who you help and what they get? If not, cut words until they do."},{"t":"Confirm you may work for yourself","d":"Time: 5 minutes.\n\n1. Re-read your answer from before Day 1.\n2. Do not message anyone until it says you may work for yourself."}],[{"t":"Pick your 2 best case studies","d":"Time: 30 minutes.\n\n1. Open your pricing and cost case study. Write one sentence about what it found. Shape: In a sample of 240 orders, [category] made less profit than it looked.\n2. Pick a second case study. Choose fulfilment for stock and delivery firms. Choose readmissions for clinics.\n3. Write one finding sentence for the second one.\n4. Save both sentences in your notes file."},{"t":"Check your contract on side work","d":"Time: 15 minutes.\n\n1. Open your employment contract.\n2. Search for outside work, conflict of interest and other employment.\n3. Write down what you must tell your employer and what you must not do."}],[{"t":"Build a list of 30 firms","d":"Time: 45 minutes.\n\n1. Open a spreadsheet. Add columns: name, contact, sector, date messaged, reply, next step.\n2. Search Google Maps for online shops. Add 10 rows. A row needs a name and one way to reach them.\n3. Search LinkedIn for founder or owner plus ecommerce. Add 10 rows.\n4. Add 10 people you know who run or work in small firms.\n5. Stop at 30 rows. Do not tidy them."}],[{"t":"Send 15 messages","d":"Time: 30 minutes.\n\n1. Open your list and pick 15 rows.\n2. Copy the script for that sector. Fill in the name, the product type and your finding.\n3. Send each one on LinkedIn, by email or on Instagram.\n4. Write today's date in the date messaged column.\n5. Open Log Progress, choose Log week numbers and update messages sent.\n\nScripts, as written:\nOnline sellers: Hi [name], I saw your shop sells [product type]. I built a dashboard that shows which products make profit after costs. In a sample of 240 orders it showed [your finding]. I can set up the same view with your numbers. Would a free 15-minute call this week help?\nStock and delivery firms: Hi [name], late deliveries often start with stock that was not checked before dispatch. I studied this in a fulfilment case and built a simple report that flags the risk early. I can show you how it would look with your data. Do you have 15 minutes this week?\nClinics: Hi [name], I built a report that shows which patients most need follow-up when staff time is limited. It works on counts, with no patient names. Would 15 minutes this week be useful to see if the same idea fits your clinic?"}],[{"t":"Send 15 more messages","d":"Time: 30 minutes.\n\n1. Pick the next 15 rows on your list.\n2. Copy the script for that sector. Fill in the name, the product type and your finding.\n3. Send each one on LinkedIn, by email or on Instagram.\n4. Write today's date in the date messaged column.\n5. Open Log Progress, choose Log week numbers and update messages sent.\n\nScripts, as written:\nOnline sellers: Hi [name], I saw your shop sells [product type]. I built a dashboard that shows which products make profit after costs. In a sample of 240 orders it showed [your finding]. I can set up the same view with your numbers. Would a free 15-minute call this week help?\nStock and delivery firms: Hi [name], late deliveries often start with stock that was not checked before dispatch. I studied this in a fulfilment case and built a simple report that flags the risk early. I can show you how it would look with your data. Do you have 15 minutes this week?\nClinics: Hi [name], I built a report that shows which patients most need follow-up when staff time is limited. It works on counts, with no patient names. Would 15 minutes this week be useful to see if the same idea fits your clinic?"}],[{"t":"Rest day","d":"Time: none.\n\nDo nothing on the plan today. Rest keeps you sending next week."}],[{"t":"Rest day","d":"Time: none.\n\nDo nothing on the plan today. Rest keeps you sending next week."},{"t":"Send your 4 numbers to your person","d":"Time: 5 minutes.\n\n1. Open Log Progress and choose Log week numbers. Check messages sent, replies, calls held and paid clients.\n2. Text them to your person. Example: Sent 30, replies 1, calls 0, paid 0."}],[{"t":"Add Work with me to your portfolio","d":"Time: 60 minutes.\n\n1. Open your portfolio. Add a section called Work with me.\n2. Write your offer sentence at the top.\n3. Add three packages. Starter, £1,500: one data source, 5 to 8 charts, done in 1 week. Standard, £3,000: several data sources, cleaned data, automatic refresh, done in 2 weeks. Full, £5,000 and up: a SQL data model, a dashboard and a training session.\n4. Add a contact button that opens an email to you."},{"t":"Register as a sole trader with HMRC","d":"Time: 30 minutes.\n\n1. Do this only if your answer allows self-employment.\n2. Register as a sole trader on gov.uk.\n3. Save the confirmation."}],[{"t":"Follow up with anyone who has not replied","d":"Time: 30 minutes.\n\n1. Open your spreadsheet. Filter for rows with no reply.\n2. Send each one: Hi [name], a quick follow-up. I can send a one-page example of the dashboard if that is easier than a call.\n3. Write the follow-up date in the next step column."},{"t":"Open a business bank account","d":"Time: 30 minutes.\n\n1. Pick a bank that takes sole traders.\n2. Have your ID and proof of address ready.\n3. Keep all business money in this account."}],[{"t":"Send 15 new messages","d":"Time: 30 minutes.\n\n1. Pick 15 new rows. Add 10 new rows first if your list is running low.\n2. Copy the script for that sector. Fill in the name, the product type and your finding.\n3. Send each one on LinkedIn, by email or on Instagram.\n4. Write today's date in the date messaged column.\n5. Open Log Progress, choose Log week numbers and update messages sent.\n\nScripts, as written:\nOnline sellers: Hi [name], I saw your shop sells [product type]. I built a dashboard that shows which products make profit after costs. In a sample of 240 orders it showed [your finding]. I can set up the same view with your numbers. Would a free 15-minute call this week help?\nStock and delivery firms: Hi [name], late deliveries often start with stock that was not checked before dispatch. I studied this in a fulfilment case and built a simple report that flags the risk early. I can show you how it would look with your data. Do you have 15 minutes this week?\nClinics: Hi [name], I built a report that shows which patients most need follow-up when staff time is limited. It works on counts, with no patient names. Would 15 minutes this week be useful to see if the same idea fits your clinic?"},{"t":"Choose an invoicing tool","d":"Time: 20 minutes.\n\n1. Pick one tool that sends invoices and shows who has paid.\n2. Add your business name and bank details.\n3. Set payment terms to 14 days."}],[{"t":"Send 15 new messages","d":"Time: 30 minutes.\n\n1. Pick 15 new rows. Do not message the same person twice.\n2. Copy the script for that sector. Fill in the name, the product type and your finding.\n3. Send each one on LinkedIn, by email or on Instagram.\n4. Write today's date in the date messaged column.\n5. Open Log Progress, choose Log week numbers and update messages sent.\n\nScripts, as written:\nOnline sellers: Hi [name], I saw your shop sells [product type]. I built a dashboard that shows which products make profit after costs. In a sample of 240 orders it showed [your finding]. I can set up the same view with your numbers. Would a free 15-minute call this week help?\nStock and delivery firms: Hi [name], late deliveries often start with stock that was not checked before dispatch. I studied this in a fulfilment case and built a simple report that flags the risk early. I can show you how it would look with your data. Do you have 15 minutes this week?\nClinics: Hi [name], I built a report that shows which patients most need follow-up when staff time is limited. It works on counts, with no patient names. Would 15 minutes this week be useful to see if the same idea fits your clinic?"},{"t":"Write one agreement template","d":"Time: 45 minutes.\n\n1. Write one page. Include what is included and what is not.\n2. Add the price, 50% upfront and payment within 14 days.\n3. Add extra work at an agreed hourly rate.\n4. Add that the client owns the dashboard and you may show an anonymised version.\n5. Add how you handle data. Ask for aggregate data where you can.\n6. Save it as your template."}],[{"t":"Send 15 new messages","d":"Time: 30 minutes.\n\n1. Pick 15 new rows. Do not message the same person twice.\n2. Copy the script for that sector. Fill in the name, the product type and your finding.\n3. Send each one on LinkedIn, by email or on Instagram.\n4. Write today's date in the date messaged column.\n5. Open Log Progress, choose Log week numbers and update messages sent.\n\nScripts, as written:\nOnline sellers: Hi [name], I saw your shop sells [product type]. I built a dashboard that shows which products make profit after costs. In a sample of 240 orders it showed [your finding]. I can set up the same view with your numbers. Would a free 15-minute call this week help?\nStock and delivery firms: Hi [name], late deliveries often start with stock that was not checked before dispatch. I studied this in a fulfilment case and built a simple report that flags the risk early. I can show you how it would look with your data. Do you have 15 minutes this week?\nClinics: Hi [name], I built a report that shows which patients most need follow-up when staff time is limited. It works on counts, with no patient names. Would 15 minutes this week be useful to see if the same idea fits your clinic?"},{"t":"Check insurance and ICO","d":"Time: 30 minutes.\n\n1. Get two quotes for professional indemnity insurance. Expect a few hundred pounds a year.\n2. On the ICO website, check whether you must register for the data you handle."}],[{"t":"Review the numbers","d":"Time: 30 minutes.\n\n1. Count messages sent, replies and calls booked.\n2. Work out your reply rate. Replies divided by messages. The plan expects about 8 in 100.\n3. If it is far lower, change one thing. Try a new first line or a different finding."}],[{"t":"Hold your first calls","d":"Time: 15 minutes per call, plus 30 minutes after.\n\n1. Open your notes before each call.\n2. Ask in this order. What decision is hard to make with your numbers today? Where does your data live? Who reads the reports, and how often? How long does the current report take to produce? What would a good result look like in 3 months? Who else approves spending?\n3. End with: I will send a fixed price and a one-page scope by tomorrow.\n4. After the call, write the price and scope while it is fresh.\n5. Send it the next morning.\n6. Your first two clients get 30% off. Ask them for a testimonial and permission to show the work."},{"t":"Send your 4 numbers to your person","d":"Time: 5 minutes.\n\n1. Open Log Progress and choose Log week numbers. Check messages sent, replies, calls held and paid clients.\n2. Text them to your person. Example: Sent 30, replies 1, calls 0, paid 0."}]],"weekly":[[{"t":"Build list and send 15 messages","d":"Time: 1 hour.\n\n1. Add 10 new firms to your list.\n2. Send 15 messages using the sector scripts.\n3. Update your count in Log week numbers."}],[{"t":"Client work, 2 hours","d":"Time: 2 hours.\n\n1. Work on the client project.\n2. With no client yet, improve one case study or build a sample dashboard for your offer."}],[{"t":"Hold discovery calls, 1 hour","d":"Time: 1 hour.\n\n1. Hold your discovery calls using the six questions.\n2. Write each fixed price and scope after the call.\n3. Send them the next morning."}],[{"t":"Client work, 2 hours","d":"Time: 2 hours.\n\n1. Work on the client project.\n2. At handover, ask for a testimonial and 2 names for referrals."}],[{"t":"Follow up and send 15 messages","d":"Time: 1 hour.\n\n1. Follow up with anyone you messaged 4 days ago.\n2. Send 15 new messages.\n3. Update your count in Log week numbers."}],[{"t":"Post one case study finding","d":"Time: 2 hours.\n\n1. Post one case study finding on LinkedIn.\n2. Reply to any offers.\n3. Do any admin: invoices, receipts and your agreement."}],[{"t":"Weekly review, send your numbers","d":"Time: 1 hour.\n\n1. Open Log week numbers. Enter your four numbers.\n2. Text them to your person.\n3. Write the first task for Monday on the first line of your notes file."}]]};
+  var START = new Date(2026, 10, 30), GOAL = new Date(2027, 11, 31);
+  var TARGET = 100000, MSG_GOAL = 30;
+  var MONTHS = {"2026-12":0,"2027-01":1500,"2027-02":3000,"2027-03":5000,"2027-04":7000,"2027-05":8000,"2027-06":9000,"2027-07":10000,"2027-08":11000,"2027-09":12000,"2027-10":13000,"2027-11":14000,"2027-12":15000};
+  var CHECKPOINTS = [{end:"2027-02",note:"2 paid clients"},{end:"2027-06",note:"3 retainers"},{end:"2027-09",note:"6 retainers"}];
+  var NL = String.fromCharCode(10);
+
+  function $(id) { return document.getElementById(id); }
+  function pad(n) { return n < 10 ? "0" + n : String(n); }
+  function midnight(d) { var x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
+  function dayKey(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function monthKey(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1); }
+  function mondayKey(d) { var m = new Date(d); m.setDate(m.getDate() - ((m.getDay() + 6) % 7)); return dayKey(m); }
+  function daysBetween(a, b) { return Math.round((b - a) / 86400000); }
+  function gbp(n) { return "£" + Math.round(n).toLocaleString("en-GB"); }
+  function money(n) { return n >= 1000 ? "£" + (n / 1000).toFixed(n % 1000 === 0 ? 0 : 1) + "k" : "£" + Math.round(n); }
+  function dayNumber(d) { return daysBetween(START, midnight(d)) + 1; }
+  function tasksFor(d) {
+    var n = dayNumber(d);
+    if (n < 1) return PLAN.pre;
+    if (n <= 14) return PLAN.days[n - 1];
+    return PLAN.weekly[(d.getDay() + 6) % 7];
+  }
+  function phaseLabel(d) {
+    var n = dayNumber(d);
+    if (n < 1) return "Before Day 1";
+    if (n <= 14) return "Day " + n + " of 14";
+    return "Week " + (Math.floor((n - 1) / 7) + 1);
+  }
+  function cumulativeTarget(endKey) {
+    return Object.keys(MONTHS).filter(function (k) { return k <= endKey; }).reduce(function (s, k) { return s + MONTHS[k]; }, 0);
+  }
+
+  var today = midnight(new Date());
+  var S = { payments: [], weeks: {}, done: {} };   // payments: {id, date, amount, client, ts}
+  var store = null, openIdx = null, form = "", firstPaint = true;
+
+  /* ---------- saving and syncing ---------- */
+  // Local first: every change is saved on this device at once, then sent to the server.
+  // Records carry a time stamp. The newer record wins. A deleted payment stays as a tombstone.
+  var SYNC_URL = "/.netlify/functions/goal-sync";
+  var KEY = "goal-home-v2", TOKEN_KEY = "goal-sync-token";
+  var token = "", syncing = false, again = false, syncTimer = null, toastTimer = null;
+  var syncStatus = { status: "off" };
+
+  function newId() { return "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function live() { return S.payments.filter(function (p) { return !p.deleted; }); }
+  function newer(a, b) { return a.ts > b.ts; }
+  function mergeState(a, b) {
+    var byId = {};
+    a.payments.concat(b.payments).forEach(function (p) {
+      var c = byId[p.id];
+      if (!c || newer(p, c) || (p.ts === c.ts && p.deleted && !c.deleted)) byId[p.id] = p;
+    });
+    var payments = Object.keys(byId).map(function (id) { return byId[id]; }).sort(function (m, n) { return (m.ts - n.ts) || (m.id < n.id ? -1 : 1); });
+    function pick(m, n) {
+      var out = {};
+      Object.keys(m).concat(Object.keys(n)).forEach(function (k) { out[k] = !m[k] ? n[k] : !n[k] ? m[k] : newer(n[k], m[k]) ? n[k] : m[k]; });
+      return out;
+    }
+    return { payments: payments, weeks: pick(a.weeks || {}, b.weeks || {}), done: pick(a.done || {}, b.done || {}) };
+  }
+  // A personal date you want counted down, with your own label. Kept on this device only, never sent anywhere.
+  function getKey() {
+    try {
+      var o = JSON.parse(localStorage.getItem("goal-key-date") || "null");
+      var m = o && /^(\d{4})-(\d{2})-(\d{2})$/.exec(o.date);
+      return m && o.label ? { label: String(o.label).slice(0, 40), date: new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])), iso: o.date } : null;
+    } catch (e) { return null; }
+  }
+  function setKey(label, iso) {
+    try {
+      if (!String(label).trim() || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) localStorage.removeItem("goal-key-date");
+      else localStorage.setItem("goal-key-date", JSON.stringify({ label: String(label).trim().slice(0, 40), date: iso }));
+    } catch (e) {}
+  }
+  function drawKeyForm(open) {
+    var box = $("keyForm"); box.textContent = "";
+    $("bKey").textContent = getKey() ? "Change key date" : "Set a key date";
+    if (!open) return;
+    var k = getKey(), f = el("div", "form");
+    f.appendChild(field("klab", "What it is, for example Contract ends", "text", k ? k.label : "", "", "Label"));
+    f.appendChild(field("kdate", "Date", "date", k ? k.iso : ""));
+    var sv = el("button", "btn good", "Save key date"); sv.type = "button";
+    sv.addEventListener("click", function () { setKey($("klab").value, $("kdate").value); keyOpen = false; drawKeyForm(false); drawFacts(totals()); toast("Key date saved."); });
+    f.appendChild(sv); box.appendChild(f);
+  }
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function loadLocal() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) { var d = JSON.parse(raw); S = { payments: d.payments || [], weeks: d.weeks || {}, done: d.done || {} }; }
+      token = localStorage.getItem(TOKEN_KEY) || "";
+    } catch (e) {}
+  }
+  function toast(msg, isErr) {
+    var t = $("toast"); t.textContent = msg; t.className = "toast" + (isErr ? " err" : "");
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.textContent = ""; }, 5000);
+  }
+  function showNote(msg) { var n = $("note"); n.textContent = msg; n.hidden = !msg; }
+
+  function drawSync() {
+    var st = syncStatus.status, text;
+    if (st === "ok") text = "Synced at " + syncStatus.at + ". The tablet and your iPhone match.";
+    else if (st === "off") text = "Sync is off. Your numbers stay on this tablet only.";
+    else if (st === "syncing") text = "Syncing...";
+    else if (st === "bad") text = "The sync token was refused. Check it matches the one set on your site.";
+    else if (st === "offline") text = "Could not reach the server. Your numbers are safe here and sync next time.";
+    else text = "Sync hit a problem (" + (syncStatus.code || "unknown") + "). Your numbers are safe here.";
+    $("syncText").textContent = text;
+    $("syncText").className = "cp" + (st === "bad" || st === "error" ? " bad" : "");
+    $("bTok").textContent = token ? "Change token" : "Set up sync";
+  }
+  function drawTokenForm(open) {
+    var box = $("tokForm"); box.textContent = "";
+    if (!open) return;
+    var f = el("div", "form");
+    f.appendChild(field("tok", "Sync token", "text", undefined, "", "Paste the token"));
+    var i = f.querySelector("input"); i.autocapitalize = "off"; i.autocomplete = "off"; i.spellcheck = false;
+    var s = el("button", "btn good", "Save token"); s.type = "button";
+    s.addEventListener("click", function () {
+      var v = String($("tok").value).trim();
+      if (v.length < 8) { toast("That token looks too short.", true); return; }
+      token = v; try { localStorage.setItem(TOKEN_KEY, v); } catch (e) {}
+      tokOpen = false; drawTokenForm(false); syncNow();
+    });
+    f.appendChild(s); box.appendChild(f);
+  }
+
+  function scheduleSync() { clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 700); }
+  async function syncNow() {
+    if (!token) { syncStatus = { status: "off" }; drawSync(); return; }
+    if (syncing) { again = true; return; }
+    syncing = true;
+    try {
+      do {
+        again = false; syncStatus = { status: "syncing" }; drawSync();
+        var res = await fetch(SYNC_URL, { method: "POST", headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify({ state: S }) });
+        if (res.status === 401) { syncStatus = { status: "bad" }; break; }
+        if (!res.ok) { syncStatus = { status: "error", code: res.status }; break; }
+        var j = await res.json();
+        S = mergeState(S, j.state);          // keeps anything changed while the request was out
+        persist(); renderAll();
+        syncStatus = { status: "ok", at: new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) };
+      } while (again);
+    } catch (e) { syncStatus = { status: "offline" }; }
+    syncing = false; drawSync();
+  }
+
+  store = null;
+  function changed() { persist(); renderAll(); scheduleSync(); }
+  store = {
+    addPayment: function (p) { S.payments.push({ id: newId(), date: p.date, amount: p.amount, client: p.client, ts: Date.now() }); changed(); },
+    delPayment: function (id) { S.payments = S.payments.map(function (p) { return p.id === id ? { id: id, deleted: true, ts: Date.now() } : p; }); changed(); },
+    setWeek: function (k, v) { S.weeks[k] = { messages: v.messages, replies: v.replies, calls: v.calls, paid: v.paid, ts: Date.now() }; changed(); },
+    setDone: function (k, items) { S.done[k] = { items: items, ts: Date.now() }; changed(); }
+  };
+
+  /* ---------- drawing ---------- */
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+
+  function totals() {
+    var earned = live().reduce(function (s, p) { return s + p.amount; }, 0);
+    var mk = monthKey(today);
+    var monthEarned = live().filter(function (p) { return String(p.date).slice(0, 7) === mk; }).reduce(function (s, p) { return s + p.amount; }, 0);
+    var monthTarget = MONTHS[mk] || 0;
+    var dim = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+    return { earned: earned, mk: mk, monthEarned: monthEarned, monthTarget: monthTarget, behind: monthTarget > 0 && monthEarned < monthTarget * (today.getDate() / dim) };
+  }
+
+  function drawHero(t) {
+    var days = Math.max(0, daysBetween(today, GOAL));
+    var pct = Math.min(100, (t.earned / TARGET) * 100);
+    $("bank").textContent = gbp(t.earned) + " banked (" + Math.round(pct) + "%)";
+    $("prog").style.strokeDashoffset = 527.8 * (1 - pct / 100);
+    var d = $("days");
+    if (firstPaint) {
+      var t0 = null;
+      var tick = function (ts) { if (!t0) t0 = ts; var p = Math.min(1, (ts - t0) / 1400); d.textContent = Math.round(days * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    }
+  }
+
+  var SVGNS = "http://www.w3.org/2000/svg";
+  function svgEl(tag, attrs, text) {
+    var e = document.createElementNS(SVGNS, tag);
+    Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  function drawFacts(t) {
+    var wk = S.weeks[mondayKey(today)] || {};
+    var items = [
+      { k: "This month", v: gbp(t.monthEarned) + " of " + gbp(t.monthTarget), bad: t.behind },
+      { k: "Messages this week", v: (Number(wk.messages) || 0) + " of " + MSG_GOAL, bad: false }
+    ];
+    var key = getKey();
+    if (key) items.push({ k: key.label, v: "in " + Math.max(0, daysBetween(today, key.date)) + " days", bad: false });
+    var box = $("facts"); box.textContent = "";
+    items.forEach(function (it) {
+      var li = el("li", it.bad ? "bad" : ""); li.appendChild(el("span", "", it.k)); li.appendChild(el("b", "", it.v)); box.appendChild(li);
+    });
+  }
+
+  function drawChart(t) {
+    var svg = $("chart"); svg.textContent = ""; svg.setAttribute("class", "chart" + (firstPaint ? " grow" : ""));
+    var keys = Object.keys(MONTHS).sort();
+    var byMonth = {};
+    live().forEach(function (p) { var k = String(p.date).slice(0, 7); byMonth[k] = (byMonth[k] || 0) + p.amount; });
+    var top = 15000; keys.forEach(function (k) { top = Math.max(top, byMonth[k] || 0); });
+    var W = 340, H = 150, padL = 0, padB = 22, plotH = H - padB - 8, step = W / keys.length, bw = 16;
+    function y(v) { return 8 + plotH * (1 - v / top); }
+    svg.appendChild(svgEl("line", { "class": "base", x1: 0, x2: W, y1: H - padB, y2: H - padB }));
+    keys.forEach(function (k, i) {
+      var x = padL + i * step + (step - bw) / 2, want = MONTHS[k], got = byMonth[k] || 0;
+      var g = svgEl("g", {});
+      g.appendChild(svgEl("title", {}, k + ": " + gbp(got) + " earned, target " + gbp(want)));
+      if (want > 0) g.appendChild(svgEl("rect", { "class": "want", x: x, y: y(want), width: bw, height: H - padB - y(want), rx: 3 }));
+      if (got > 0) { var r = svgEl("rect", { "class": "got", x: x, y: y(got), width: bw, height: H - padB - y(got), rx: 3 }); r.style.animationDelay = (0.5 + i * 0.05) + "s"; g.appendChild(r); }
+      if (k === t.mk) g.appendChild(svgEl("rect", { "class": "now", x: x - 3, y: 2, width: bw + 6, height: H - padB - 2 + 6, rx: 6 }));
+      var initial = ["J","F","M","A","M","J","J","A","S","O","N","D"][parseInt(k.slice(5), 10) - 1];
+      g.appendChild(svgEl("text", { x: x + bw / 2, y: H - 8, "text-anchor": "middle", "class": k === t.mk ? "cur" : "" }, initial));
+      svg.appendChild(g);
+    });
+    svg.appendChild(svgEl("text", { x: 0, y: 8, "text-anchor": "start" }, money(top)));
+  }
+
+  function drawWeek() {
+    var wk = S.weeks[mondayKey(today)] || {}, m = Number(wk.messages) || 0, box = $("wk"); box.textContent = "";
+    var r = el("div", "wkrow"); r.appendChild(el("span", "", "Messages"));
+    var bar = el("div", "wkbar"), fill = el("i"); bar.appendChild(fill); r.appendChild(bar); r.appendChild(el("b", "", m + "/" + MSG_GOAL)); box.appendChild(r);
+    setTimeout(function () { fill.style.width = Math.min(100, (m / MSG_GOAL) * 100) + "%"; }, 80);
+    var mini = el("div", "wkmini");
+    [["Replies", wk.replies], ["Calls", wk.calls], ["Paid", wk.paid]].forEach(function (x) {
+      var s = el("span", "", x[0] + " "); s.appendChild(el("b", "", String(Number(x[1]) || 0))); mini.appendChild(s);
+    });
+    box.appendChild(mini);
+  }
+
+  function drawTasks() {
+    var tasks = tasksFor(today), key = dayKey(today);
+    var doneList = (S.done[key] && S.done[key].items) || [];
+    var has = function (i) { return doneList.indexOf(i) >= 0; };
+    var doneCount = tasks.filter(function (x, i) { return has(i); }).length;
+    $("phase").textContent = phaseLabel(today) + ": " + doneCount + " of " + tasks.length + " done";
+    $("meter").style.width = (tasks.length ? (doneCount / tasks.length) * 100 : 0) + "%";
+    if (openIdx === null) { openIdx = -1; for (var k = 0; k < tasks.length; k++) { if (!has(k)) { openIdx = k; break; } } }
+    var box = $("tasks"); box.textContent = "";
+    tasks.forEach(function (t, i) {
+      var lines = t.d.split(NL), time = lines[0], steps = lines.slice(1).join(NL).trim();
+      var card = el("article", "task" + (has(i) ? " done" : ""));
+      var head = el("button", "task-head"); head.type = "button";
+      head.setAttribute("aria-expanded", openIdx === i ? "true" : "false");
+      head.appendChild(el("span", "mark", has(i) ? "✓" : String(i + 1)));
+      var wrap = el("span", "");
+      wrap.appendChild(el("span", "task-title", t.t));
+      wrap.appendChild(el("span", "task-time", time + (openIdx === i ? "" : " Tap to see the steps.")));
+      head.appendChild(wrap);
+      head.addEventListener("click", function () { openIdx = openIdx === i ? -1 : i; drawTasks(); });
+      card.appendChild(head);
+      if (openIdx === i) {
+        var body = el("div", "steps");
+        body.appendChild(el("pre", "", steps));
+        var b = el("button", "btn " + (has(i) ? "ghost" : "good"), has(i) ? "Mark not done" : "Mark done"); b.type = "button";
+        b.addEventListener("click", function () {
+          var cur = (S.done[key] && S.done[key].items) || [];
+          var next = cur.indexOf(i) >= 0 ? cur.filter(function (x) { return x !== i; }) : cur.concat([i]);
+          store.setDone(key, next); toast(cur.indexOf(i) >= 0 ? "Marked not done." : "Done. Well done.");
+        });
+        body.appendChild(b); card.appendChild(body);
+      }
+      box.appendChild(card);
+    });
+  }
+
+  function drawComing() {
+    var box = $("coming"); box.textContent = "";
+    for (var i = 1; i <= 5; i++) {
+      var d = new Date(today); d.setDate(d.getDate() + i);
+      var row = el("div", "cday");
+      row.appendChild(el("b", "", d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })));
+      row.appendChild(el("span", "", tasksFor(d).map(function (x) { return x.t; }).join(" · ")));
+      box.appendChild(row);
+    }
+  }
+
+  function drawCheckpoints(t) {
+    var box = $("checkpoints"); box.textContent = "";
+    var flagged = false;
+    CHECKPOINTS.forEach(function (c) {
+      var goal = cumulativeTarget(c.end), state = "ahead or on track";
+      if (c.end < t.mk) state = t.earned >= goal ? "met" : t.earned < goal / 2 ? "under half" : "missed";
+      else if (c.end === t.mk && t.earned < goal / 2) state = "under half so far";
+      var bad = state.indexOf("under half") === 0; if (bad) flagged = true;
+      box.appendChild(el("p", "cp" + (bad ? " bad" : ""), c.end + ": " + gbp(goal) + ", " + c.note + " (" + state + ")"));
+    });
+    if (flagged) box.appendChild(el("p", "cp bad", "Under half a checkpoint. Switch to idea 3: contract analyst work through agencies, and keep the service running on the side."));
+  }
+
+  function drawRecent() {
+    var box = $("recent"); box.textContent = "";
+    if (!live().length) { box.appendChild(el("p", "empty", "No payments yet. Log your first one above.")); return; }
+    live().slice(-5).reverse().forEach(function (p) {
+      var r = el("div", "pay"); r.appendChild(el("span", "", p.date + (p.client ? " · " + p.client : ""))); r.appendChild(el("b", "", gbp(p.amount))); box.appendChild(r);
+    });
+  }
+
+  function renderAll() {
+    var t = totals();
+    drawHero(t); drawFacts(t); drawChart(t); drawTasks(); drawComing(); drawWeek(); drawCheckpoints(t); drawRecent();
+    firstPaint = false;
+  }
+
+  /* ---------- forms ---------- */
+  function field(id, label, type, value, mode, ph) {
+    var w = el("div"); var l = el("label", "", label); l.htmlFor = id; w.appendChild(l);
+    var i = el("input"); i.id = id; i.type = type; if (mode) i.inputMode = mode; if (ph) i.placeholder = ph; if (value !== undefined) i.value = value; w.appendChild(i); return w;
+  }
+  function drawForm() {
+    var box = $("forms"); box.textContent = "";
+    if (form === "pay") {
+      var f = el("div", "form");
+      f.appendChild(field("amt", "Amount in £, revenue before tax", "number", undefined, "decimal", "750"));
+      f.appendChild(field("cli", "Client", "text", undefined, "", "Client name"));
+      var s = el("button", "btn good", "Save payment"); s.type = "button";
+      s.addEventListener("click", function () {
+        var a = parseFloat(String($("amt").value).replace(/[^0-9.]/g, ""));
+        if (!(a > 0)) { toast("Enter an amount above zero.", true); return; }
+        store.addPayment({ date: dayKey(today), amount: a, client: $("cli").value.trim() });
+        toast(gbp(a) + " saved."); form = ""; drawForm();
+      });
+      f.appendChild(s); box.appendChild(f);
+    } else if (form === "week") {
+      var wk = S.weeks[mondayKey(today)] || {};
+      var g = el("div", "form"), grid = el("div", "grid2");
+      grid.appendChild(field("w0", "Messages sent", "number", wk.messages || 0, "numeric"));
+      grid.appendChild(field("w1", "Replies", "number", wk.replies || 0, "numeric"));
+      grid.appendChild(field("w2", "Calls held", "number", wk.calls || 0, "numeric"));
+      grid.appendChild(field("w3", "Paid clients", "number", wk.paid || 0, "numeric"));
+      g.appendChild(grid);
+      var sv = el("button", "btn good", "Save week"); sv.type = "button";
+      sv.addEventListener("click", function () {
+        var n = function (id) { return Math.max(0, parseInt($(id).value, 10) || 0); };
+        store.setWeek(mondayKey(today), { messages: n("w0"), replies: n("w1"), calls: n("w2"), paid: n("w3") });
+        toast("Week saved."); form = ""; drawForm();
+      });
+      g.appendChild(sv); box.appendChild(g);
+    } else if (form === "undo") {
+      var u = el("div", "form"); var lp = live(), last = lp[lp.length - 1];
+      if (!last) { u.appendChild(el("p", "empty", "No payments are logged.")); }
+      else {
+        u.appendChild(el("p", "", "Remove " + gbp(last.amount) + " on " + last.date + (last.client ? " from " + last.client : "") + "?"));
+        var r = el("div", "row"); var y = el("button", "btn warn", "Remove it"); y.type = "button"; var no = el("button", "btn ghost", "Keep it"); no.type = "button";
+        y.addEventListener("click", function () { store.delPayment(last.id); toast("Last payment removed."); form = ""; drawForm(); });
+        no.addEventListener("click", function () { form = ""; drawForm(); });
+        r.appendChild(y); r.appendChild(no); u.appendChild(r);
+      }
+      box.appendChild(u);
+    }
+  }
+  function toggleForm(name) { form = form === name ? "" : name; drawForm(); }
+
+  /* ---------- start ---------- */
+  $("when").textContent = today.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  $("bPay").addEventListener("click", function () { toggleForm("pay"); });
+  $("bWeek").addEventListener("click", function () { toggleForm("week"); });
+  $("bUndo").addEventListener("click", function () { toggleForm("undo"); });
+  var tokOpen = false, keyOpen = false;
+  $("bKey").addEventListener("click", function () { keyOpen = !keyOpen; drawKeyForm(keyOpen); });
+  $("bTok").addEventListener("click", function () { tokOpen = !tokOpen; drawTokenForm(tokOpen); });
+  loadLocal();
+  renderAll(); drawSync(); drawKeyForm(false);
+  if (token) syncNow();
+  setInterval(function () { if (!document.hidden && token) syncNow(); }, 45000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && token) syncNow(); });
+  window.addEventListener("online", function () { if (token) syncNow(); });
+  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(function () {}); }
+})();
+</script>
+</body>
+</html>

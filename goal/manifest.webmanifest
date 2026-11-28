@@ -1,0 +1,16 @@
+{
+  "name": "Goal Home",
+  "short_name": "Goal Home",
+  "description": "Countdown to £100,000 by 31 December 2027, with daily tasks and a payment ledger.",
+  "start_url": "/goal/",
+  "scope": "/goal/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1b0733",
+  "theme_color": "#1b0733",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
