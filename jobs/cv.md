@@ -1,6 +1,6 @@
 # CV -- Chigozie R. Nkwopara
 
-**Location:** Newcastle upon Tyne, NE6 2RP, UK
+**Location:** Newcastle upon Tyne, UK
 **Email:** nkwoparachigozie@gmail.com
 **Phone:** +44 7874 813428
 **LinkedIn:** linkedin.com/in/chigozie-nkwopara-52000469
