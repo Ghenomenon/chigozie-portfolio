@@ -10,14 +10,18 @@ Source for [chigozie-nkwopara.netlify.app](https://chigozie-nkwopara.netlify.app
 - The pricing and cost scenario explorer runs on `assets/pricing-data.json`: order totals by category and month from a public 240-order sample, plus the stated cost assumptions. The SQL script and CSVs are in `downloads/`.
 - The USAID dashboard runs on `assets/usaid-shipments.csv`, four fields derived from the public USAID Supply Chain Shipment Pricing dataset.
 
+## Navigation
+
+The nav leads with work for hiring managers: Work, Tools, About, Experience, Contact and CV. The freelance page is linked from the footer only.
+
 ## Side apps
 
-- `jobs/`: Job Radar. A daily job list with a sponsor check.
-- `sponsor-radar/`: Sponsor Radar. Licensed sponsor employers and their job boards.
+- `sponsor-radar/`: Sponsor Radar. Licensed sponsor employers and their job boards. Linked from the Tools section on the home page.
+- `jobs/`: Job Radar. A daily job list with a sponsor check. Linked from the Tools section.
 - `goal/` and `scriptable/`: a private goal tracker for tablet and iPhone.
 - `netlify/functions/`: two functions, `advert.mjs` and `goal-sync.mjs`. Run their tests with `npm test`.
 
-These apps are not in the sitemap and carry `noindex`.
+The apps are not in the sitemap and carry `noindex`. The goal tracker is not linked from the site.
 
 ## Deploy
 

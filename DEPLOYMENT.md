@@ -13,13 +13,15 @@ The site is plain HTML, CSS and JavaScript. It has no build step.
 
 `netlify.toml` returns 404 for repo internals that nothing on the site fetches:
 
-- `/docs/`, `/netlify/` and `/.github/`
+- `/netlify/`, `/.github/` and `/scripts/`
 - `package.json`, `package-lock.json`, `README.md` and `DEPLOYMENT.md`
 - the README and task files inside `jobs/`, `sponsor-radar/` and `goal/`
 
 The apps still fetch their own data, service workers and iPhone scripts. Do not block `/scriptable/`, `/jobs/data/` or `/sponsor-radar/data/`.
 
 ## Keep out of the public repo
+
+- Working notes, audits, CV drafts and design specs. Keep them in a private repo or on your own machine, not here.
 
 - Home address, postcode and other private details. `jobs/cv.md` is fetched by the Job Radar app, so write only what you are happy to publish.
 - Secrets. Set them in Netlify environment variables. `.env*` is ignored by Git.
@@ -31,6 +33,6 @@ Two GitHub Actions commit fresh data to the main branch each day: `daily-jobs.ym
 ## Checks before you deploy
 
 1. Run `npm test`.
-2. Open the home page, `/cv`, `/work-with-me` and all five case studies. Switch the theme and test the explorers.
+2. Open the home page, `/cv`, `/work-with-me` and all six case studies. Switch the theme and test the explorers.
 3. Confirm the share preview shows the current `assets/social-preview.png`.
-4. Open a private path such as `/docs/` and confirm it returns the 404 page.
+4. Open a private path such as `/netlify/` and confirm it returns the 404 page.

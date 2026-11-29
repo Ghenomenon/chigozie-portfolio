@@ -1,209 +1,262 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>USAID Delivery Performance: where are late deliveries concentrated? | Chigozie Nkwopara</title><meta name="description" content="Where are late deliveries concentrated? An interactive view of 10,324 USAID shipment records across 43 countries, plus a Random Forest check with ROC-AUC 0.82 on a held-out split."><link rel="canonical" href="https://chigozie-nkwopara.netlify.app/usaid-case-study"><meta property="og:title" content="USAID Delivery Performance: where are late deliveries concentrated?"><meta property="og:description" content="Where are late deliveries concentrated? An interactive view of 10,324 USAID shipment records across 43 countries, plus a Random Forest check with ROC-AUC 0.82 on a held-out split."><meta property="og:type" content="website"><meta property="og:url" content="https://chigozie-nkwopara.netlify.app/usaid-case-study"><meta property="og:image" content="https://chigozie-nkwopara.netlify.app/assets/share/usaid.png"><meta property="og:image:alt" content="Share card: where late deliveries are concentrated, with a late-rate chart by fulfilment route"><meta property="og:site_name" content="Chigozie Nkwopara"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="USAID Delivery Performance: where are late deliveries concentrated?"><meta name="twitter:description" content="Where are late deliveries concentrated? An interactive view of 10,324 USAID shipment records across 43 countries, plus a Random Forest check with ROC-AUC 0.82 on a held-out split."><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><style>@scope (.case-body) { 
-      :root {
-        --ink: #17212f;
-        --muted: #5f6b78;
-        --line: #d6dfda;
-        --paper: #fff;
-        --wash: #f5f7f4;
-        --blue: #1d4f91;
-        --red: #b44b43;
-      }
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        margin: 0;
-        background: var(--wash);
-        color: var(--ink);
-        font:
-          16px/1.55 Arial,
-          sans-serif;
-      }
-      header,
-      main,
-      footer {
-        max-width: 1120px;
-        margin: auto;
-        padding: 24px;
-      }
-      header {
-        display: flex;
-        justify-content: space-between;
-      }
-      a {
-        color: var(--blue);
-      }
-      h1 {
-        font-size: clamp(32px, 5vw, 52px);
-        line-height: 1.1;
-        margin: 0.35em 0;
-      }
-      .tag {
-        font-size: 13px;
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
-        color: #355f5b;
-      }
-      h2 {
-        margin-top: 44px;
-        border-top: 1px solid var(--line);
-        padding-top: 22px;
-      }
-      .intro {
-        max-width: 760px;
-        font-size: 18px;
-      }
-      .dashboard {
-        background: var(--paper);
-        border: 1px solid var(--line);
-        padding: 24px;
-        margin: 32px 0;
-      }
-      .dash-head {
-        display: flex;
-        justify-content: space-between;
-        gap: 20px;
-        align-items: end;
-        flex-wrap: wrap;
-      }
-      .dash-head h2 {
-        border: 0;
-        padding: 0;
-        margin: 0;
-      }
-      .filters {
-        display: flex;
-        gap: 10px;
-        flex-wrap: wrap;
-        margin: 20px 0;
-      }
-      .filters label {
-        font-size: 12px;
-        color: var(--muted);
-        display: grid;
-        gap: 4px;
-      }
-      .filters select {
-        font: inherit;
-        padding: 8px;
-        border: 1px solid #aebbb5;
-        background: #fff;
-      }
-      .cards {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 12px;
-      }
-      .card,
-      .panel {
-        border: 1px solid var(--line);
-        padding: 16px;
-        background: #fbfcfb;
-      }
-      .card small {
-        color: var(--muted);
-        display: block;
-      }
-      .value {
-        font-size: 28px;
-        font-weight: bold;
-        margin-top: 5px;
-      }
-      .delta,
-      .note {
-        font-size: 13px;
-        color: var(--muted);
-      }
-      .charts {
-        display: grid;
-        grid-template-columns: 1.15fr 0.85fr;
-        gap: 12px;
-        margin-top: 12px;
-      }
-      .panel h3 {
-        font-size: 15px;
-        margin: 0 0 12px;
-      }
-      .bar {
-        display: grid;
-        grid-template-columns: 150px 1fr 60px;
-        align-items: center;
-        gap: 8px;
-        margin: 10px 0;
-        font-size: 13px;
-      }
-      .track {
-        height: 16px;
-        background: #e8eeeb;
-      }
-      .fill {
-        height: 100%;
-        background: var(--red);
-      }
-      .table-wrap {
-        overflow: auto;
-      }
-      .detail {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 14px;
-      }
-      .detail th,
-      .detail td {
-        border-bottom: 1px solid var(--line);
-        padding: 9px;
-        text-align: left;
-        white-space: nowrap;
-      }
-      .detail th {
-        color: var(--muted);
-        font-weight: normal;
-      }
-      .pill {
-        color: var(--red);
-        font-weight: bold;
-      }
-      @media (max-width: 760px) {
-        .cards {
-          grid-template-columns: repeat(2, 1fr);
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>USAID Delivery Performance: where are late deliveries concentrated? | Chigozie Nkwopara</title>
+    <meta
+      name="description"
+      content="Where are late deliveries concentrated? An interactive view of 10,324 USAID shipment records across 43 countries, plus a Random Forest check with ROC-AUC 0.82 on a held-out split."
+    />
+    <link rel="canonical" href="https://chigozie-nkwopara.netlify.app/usaid-case-study" />
+    <meta property="og:title" content="USAID Delivery Performance: where are late deliveries concentrated?" />
+    <meta
+      property="og:description"
+      content="Where are late deliveries concentrated? An interactive view of 10,324 USAID shipment records across 43 countries, plus a Random Forest check with ROC-AUC 0.82 on a held-out split."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://chigozie-nkwopara.netlify.app/usaid-case-study" />
+    <meta property="og:image" content="https://chigozie-nkwopara.netlify.app/assets/share/usaid.png" />
+    <meta
+      property="og:image:alt"
+      content="Share card: where late deliveries are concentrated, with a late-rate chart by fulfilment route"
+    />
+    <meta property="og:site_name" content="Chigozie Nkwopara" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="USAID Delivery Performance: where are late deliveries concentrated?" />
+    <meta
+      name="twitter:description"
+      content="Where are late deliveries concentrated? An interactive view of 10,324 USAID shipment records across 43 countries, plus a Random Forest check with ROC-AUC 0.82 on a held-out split."
+    />
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <style>
+      @scope (.case-body) {
+        :root {
+          --ink: #17212f;
+          --muted: #5f6b78;
+          --line: #d6dfda;
+          --paper: #fff;
+          --wash: #f5f7f4;
+          --blue: #1d4f91;
+          --red: #b44b43;
         }
-        .charts {
-          grid-template-columns: 1fr;
+        * {
+          box-sizing: border-box;
         }
-        .bar {
-          grid-template-columns: 110px 1fr 54px;
+        body {
+          margin: 0;
+          background: var(--wash);
+          color: var(--ink);
+          font:
+            16px/1.55 Arial,
+            sans-serif;
         }
-      }
-      @media (max-width: 480px) {
         header,
         main,
         footer {
-          padding: 16px;
+          max-width: 1120px;
+          margin: auto;
+          padding: 24px;
+        }
+        header {
+          display: flex;
+          justify-content: space-between;
+        }
+        a {
+          color: var(--blue);
+        }
+        h1 {
+          font-size: clamp(32px, 5vw, 52px);
+          line-height: 1.1;
+          margin: 0.35em 0;
+        }
+        .tag {
+          font-size: 13px;
+          text-transform: uppercase;
+          letter-spacing: 0.1em;
+          color: #355f5b;
+        }
+        h2 {
+          margin-top: 44px;
+          border-top: 1px solid var(--line);
+          padding-top: 22px;
+        }
+        .intro {
+          max-width: 760px;
+          font-size: 18px;
         }
         .dashboard {
-          padding: 14px;
+          background: var(--paper);
+          border: 1px solid var(--line);
+          padding: 24px;
+          margin: 32px 0;
+        }
+        .dash-head {
+          display: flex;
+          justify-content: space-between;
+          gap: 20px;
+          align-items: end;
+          flex-wrap: wrap;
+        }
+        .dash-head h2 {
+          border: 0;
+          padding: 0;
+          margin: 0;
+        }
+        .filters {
+          display: flex;
+          gap: 10px;
+          flex-wrap: wrap;
+          margin: 20px 0;
+        }
+        .filters label {
+          font-size: 12px;
+          color: var(--muted);
+          display: grid;
+          gap: 4px;
+        }
+        .filters select {
+          font: inherit;
+          padding: 8px;
+          border: 1px solid #aebbb5;
+          background: #fff;
+        }
+        .cards {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 12px;
+        }
+        .card,
+        .panel {
+          border: 1px solid var(--line);
+          padding: 16px;
+          background: #fbfcfb;
+        }
+        .card small {
+          color: var(--muted);
+          display: block;
+        }
+        .value {
+          font-size: 28px;
+          font-weight: bold;
+          margin-top: 5px;
+        }
+        .delta,
+        .note {
+          font-size: 13px;
+          color: var(--muted);
+        }
+        .charts {
+          display: grid;
+          grid-template-columns: 1.15fr 0.85fr;
+          gap: 12px;
+          margin-top: 12px;
+        }
+        .panel h3 {
+          font-size: 15px;
+          margin: 0 0 12px;
+        }
+        .bar {
+          display: grid;
+          grid-template-columns: 150px 1fr 60px;
+          align-items: center;
+          gap: 8px;
+          margin: 10px 0;
+          font-size: 13px;
+        }
+        .track {
+          height: 16px;
+          background: #e8eeeb;
+        }
+        .fill {
+          height: 100%;
+          background: var(--red);
+        }
+        .table-wrap {
+          overflow: auto;
+        }
+        .detail {
+          width: 100%;
+          border-collapse: collapse;
+          font-size: 14px;
+        }
+        .detail th,
+        .detail td {
+          border-bottom: 1px solid var(--line);
+          padding: 9px;
+          text-align: left;
+          white-space: nowrap;
+        }
+        .detail th {
+          color: var(--muted);
+          font-weight: normal;
+        }
+        .pill {
+          color: var(--red);
+          font-weight: bold;
+        }
+        @media (max-width: 760px) {
+          .cards {
+            grid-template-columns: repeat(2, 1fr);
+          }
+          .charts {
+            grid-template-columns: 1fr;
+          }
+          .bar {
+            grid-template-columns: 110px 1fr 54px;
+          }
+        }
+        @media (max-width: 480px) {
+          header,
+          main,
+          footer {
+            padding: 16px;
+          }
+          .dashboard {
+            padding: 14px;
+          }
         }
       }
-     }</style><link rel="stylesheet" href="/assets/site.css"><script>try{var t=localStorage.getItem('theme');if(t==='dark'||(t===null&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark'}catch(e){}</script><script src="/assets/site.js" defer></script></head><body class=""><a class="skip" href="#main">Skip to content</a><header class="nav"><a class="brand" href="/" aria-label="Chigozie Nkwopara home"><span class="monogram">CN<span>.</span></span><span>Chigozie Nkwopara</span></a><button class="menu-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button><nav id="nav-links" aria-label="Main navigation"><a href="/#projects">Work</a><a href="/#about">About</a><a href="/#experience">Experience</a><a href="/#contact">Contact</a><a class="nav-cv" href="/cv">View CV <span aria-hidden="true">↗</span></a><button class="theme-toggle" aria-label="Switch to dark theme">Dark</button></nav></header><main id="main" class="case-body"><a class="crumb" href="/#projects">← Back to selected work</a>
-      <p class="tag">
-        USAID Delivery Performance · Public-data project · R · SQL · Power BI · Python
-      </p>
+    </style>
+    <link rel="stylesheet" href="/assets/site.css" />
+    <script>
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "dark" || (t === null && matchMedia("(prefers-color-scheme: dark)").matches))
+          document.documentElement.dataset.theme = "dark";
+      } catch (e) {}
+    </script>
+    <script src="/assets/site.js" defer></script>
+  </head>
+  <body class="">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Chigozie Nkwopara home"
+        ><span class="monogram">CN<span>.</span></span
+        ><span>Chigozie Nkwopara</span></a
+      ><button class="menu-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <nav id="nav-links" aria-label="Main navigation">
+        <a href="/#projects">Work</a><a href="/#tools">Tools</a><a href="/#about">About</a
+        ><a href="/#experience">Experience</a><a href="/#contact">Contact</a
+        ><a class="nav-cv" href="/cv">View CV <span aria-hidden="true">↗</span></a
+        ><button class="theme-toggle" aria-label="Switch to dark theme">Dark</button>
+      </nav>
+    </header>
+    <main id="main" class="case-body">
+      <a class="crumb" href="/#projects">← Back to selected work</a>
+      <p class="tag">USAID Delivery Performance · Public-data project · R · SQL · Power BI · Python</p>
       <h1>Where are late deliveries concentrated?</h1>
       <p class="intro">
-        Using 10,324 shipment records across 43 countries to identify delivery
-        risks and prioritise operational investigation.
+        Using 10,324 shipment records across 43 countries to identify delivery risks and prioritise operational
+        investigation.
       </p>
       <section class="dashboard" aria-labelledby="dashboard-title">
         <div class="dash-head">
           <div>
             <p class="tag">Interactive evidence view</p>
-            <h2 id="dashboard-title">
-              Where are delivery delays concentrated?
-            </h2>
+            <h2 id="dashboard-title">Where are delivery delays concentrated?</h2>
           </div>
-          <p class="note">
-            Source: USAID Supply Chain Shipment Pricing Data · observed records
-          </p>
+          <p class="note">Source: USAID Supply Chain Shipment Pricing Data · observed records</p>
         </div>
         <div class="filters">
           <label
@@ -267,8 +320,8 @@
           </div>
         </div>
         <p class="note" style="margin-bottom: 0">
-          Late means the recorded delivery date is after the scheduled delivery
-          date. Group differences are associations, not proof of causation.
+          Late means the recorded delivery date is after the scheduled delivery date. Group differences are
+          associations, not proof of causation.
         </p>
       </section>
       <section class="dashboard" aria-labelledby="model-check-title">
@@ -280,45 +333,61 @@
           <p class="note">Reported from the project’s Python analysis</p>
         </div>
         <div class="cards">
-          <div class="card"><small>Random Forest ROC-AUC</small><div class="value">0.82</div><div class="delta">held-out test set</div></div>
-          <div class="card"><small>Late shipments recalled</small><div class="value">90%</div><div class="delta">default 0.5 cut-off, 23% precision</div></div>
-          <div class="card"><small>Validation approach</small><div class="value" style="font-size:20px">80/20 split</div><div class="delta">stratified; preprocessing fitted on training data only</div></div>
+          <div class="card">
+            <small>Random Forest ROC-AUC</small>
+            <div class="value">0.82</div>
+            <div class="delta">held-out test set</div>
+          </div>
+          <div class="card">
+            <small>Late shipments recalled</small>
+            <div class="value">90%</div>
+            <div class="delta">default 0.5 cut-off, 23% precision</div>
+          </div>
+          <div class="card">
+            <small>Validation approach</small>
+            <div class="value" style="font-size: 20px">80/20 split</div>
+            <div class="delta">stratified; preprocessing fitted on training data only</div>
+          </div>
         </div>
-        <p class="note" style="margin-bottom:0"><strong>Use with care:</strong> this model supports prioritisation and proactive review, not operational deployment. The result comes from one held-out split. Balanced class weights push the model towards catching late shipments, so most flags are false alarms. Validate on later shipments and check calibration before using predictions in production decisions. Feature importance shows what the model uses to predict, not what causes delays.</p>
+        <p class="note" style="margin-bottom: 0">
+          <strong>Use with care:</strong> this model supports prioritisation and proactive review, not operational
+          deployment. The result comes from one held-out split. Balanced class weights push the model towards catching
+          late shipments, so most flags are false alarms. Validate on later shipments and check calibration before using
+          predictions in production decisions. Feature importance shows what the model uses to predict, not what causes
+          delays.
+        </p>
       </section>
       <h2>Problem</h2>
       <p>
-        Late health-commodity shipments can disrupt supply planning. Which
-        delivery patterns warrant closer investigation, and how can analysis
-        support more reliable fulfilment?
+        Late health-commodity shipments can disrupt supply planning. Which delivery patterns warrant closer
+        investigation, and how can analysis support more reliable fulfilment?
       </p>
       <h2>Analysis</h2>
       <p>
-        The project combines data preparation, SQL analysis, statistical
-        testing, dashboard reporting and predictive modelling. Delivery
-        performance is compared across fulfilment routes to help focus an
-        operational review.
+        The project combines data preparation, SQL analysis, statistical testing, dashboard reporting and predictive
+        modelling. Delivery performance is compared across fulfilment routes to help focus an operational review.
       </p>
       <h2>Data integrity: two faults found and fixed</h2>
       <p>
-        I rebuilt every headline number in at least two tools, and the cross-checks
-        exposed two faults that would have changed the results.
+        I rebuilt every headline number in at least two tools, and the cross-checks exposed two faults that would have
+        changed the results.
       </p>
       <ul>
-        <li><strong>Freight-cost averages 30–40% too low.</strong> R wrote missing
-        values as the text "NA". SQLite then read them as zero instead of leaving
-        them out. I traced the gap between the R and SQL figures and fixed it with a
-        targeted update.</li>
-        <li><strong>Every row counted twice.</strong> Windows line endings in the
-        CSV export made Power Query load each shipment twice. That inflated total
-        shipments and diluted the late rate until I fixed the import.</li>
+        <li>
+          <strong>Freight-cost averages 30–40% too low.</strong> R wrote missing values as the text "NA". SQLite then
+          read them as zero instead of leaving them out. I traced the gap between the R and SQL figures and fixed it
+          with a targeted update.
+        </li>
+        <li>
+          <strong>Every row counted twice.</strong> Windows line endings in the CSV export made Power Query load each
+          shipment twice. That inflated total shipments and diluted the late rate until I fixed the import.
+        </li>
       </ul>
       <h2>Insight</h2>
       <p>
-        <strong>The clearest difference is by fulfilment route.</strong> Shipments
-        routed through a regional distribution centre with no defined Incoterm were
-        late 17.2% of the time, against 5.3% for shipments sent directly from the
-        vendor.
+        <strong>The clearest difference is by fulfilment route.</strong> Shipments routed through a regional
+        distribution centre with no defined Incoterm were late 17.2% of the time, against 5.3% for shipments sent
+        directly from the vendor.
       </p>
       <img
         src="assets/usaid-fulfill-via-chart.png"
@@ -327,30 +396,37 @@
         style="max-width: 100%; height: auto"
       />
       <p>
-        These are observed group differences. Order size, product, destination, customs
-        and other factors may contribute; the comparison alone cannot establish
-        causation.
+        These are observed group differences. Order size, product, destination, customs and other factors may
+        contribute; the comparison alone cannot establish causation.
       </p>
       <h2>Recommendation</h2>
       <p>
-        Prioritise a review of the highest-risk route and countries. Examine
-        customs and handoff delays, compare like-for-like shipments, and
-        identify where delivery exceptions accumulate before proposing changes
-        to routing.
+        Prioritise a review of the highest-risk route and countries. Examine customs and handoff delays, compare
+        like-for-like shipments, and identify where delivery exceptions accumulate before proposing changes to routing.
       </p>
       <h2>Business value</h2>
       <p>
-        The analysis helps an operations team focus its investigation and decide
-        which delivery measures to monitor. Recommendations are analytical
-        proposals; no implemented savings or delivery improvements are claimed.
+        The analysis helps an operations team focus its investigation and decide which delivery measures to monitor.
+        Recommendations are analytical proposals; no implemented savings or delivery improvements are claimed.
       </p>
       <h2>Explore the evidence</h2>
       <p>
-        <a href="https://github.com/Ghenomenon/usaid-supply-chain-analytics"
-          >Repository and analysis files</a
-        >
+        <a href="https://github.com/Ghenomenon/usaid-supply-chain-analytics">Repository and analysis files</a>
       </p>
-    </main><footer class="footer"><div><a class="brand" href="/">Chigozie Nkwopara<span class="accent">.</span></a><p>Business analysis. Data. Decisions.</p></div><div><a href="mailto:nkwoparachigozie@gmail.com">Email</a><a href="/work-with-me">Freelance reporting</a><a href="https://www.linkedin.com/in/chigozie-nkwopara/" target="_blank" rel="noopener">LinkedIn ↗</a><a href="https://github.com/Ghenomenon" target="_blank" rel="noopener">GitHub ↗</a></div><p class="small">© 2026 Chigozie Nkwopara</p></footer><script>
+    </main>
+    <footer class="footer">
+      <div>
+        <a class="brand" href="/">Chigozie Nkwopara<span class="accent">.</span></a>
+        <p>Business analysis. Data. Decisions.</p>
+      </div>
+      <div>
+        <a href="mailto:nkwoparachigozie@gmail.com">Email</a><a href="/work-with-me">Freelance reporting</a
+        ><a href="https://www.linkedin.com/in/chigozie-nkwopara/" target="_blank" rel="noopener">LinkedIn ↗</a
+        ><a href="https://github.com/Ghenomenon" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+      <p class="small">© 2026 Chigozie Nkwopara</p>
+    </footer>
+    <script>
       const s = {
           rows: [],
           country: "All countries",
@@ -377,9 +453,7 @@
           out.push(a);
         }
         const h = out.shift();
-        return out.map((r) =>
-          Object.fromEntries(h.map((k, i) => [k, clean(r[i])])),
-        );
+        return out.map((r) => Object.fromEntries(h.map((k, i) => [k, clean(r[i])])));
       }
       // Delay in days (delivered minus scheduled), calculated in Python from the source dates
       function day(r) {
@@ -387,9 +461,7 @@
       }
       function fill(id, key) {
         const e = document.querySelector(id);
-        [...new Set(s.rows.map((r) => r[key]).filter(Boolean))]
-          .sort()
-          .forEach((v) => e.add(new Option(v, v)));
+        [...new Set(s.rows.map((r) => r[key]).filter(Boolean))].sort().forEach((v) => e.add(new Option(v, v)));
       }
       function bars(id, rows, key) {
         const g = {};
@@ -425,13 +497,10 @@
           ),
           d = r.map((x) => ({ ...x, n: day(x) })).filter((x) => x.n !== null),
           l = d.filter((x) => x.n > 0);
-        document.querySelector("#shipments").textContent =
-          r.length.toLocaleString();
+        document.querySelector("#shipments").textContent = r.length.toLocaleString();
         document.querySelector("#late-rate").textContent =
           (d.length ? (l.length / d.length) * 100 : 0).toFixed(1) + "%";
-        document.querySelector("#countries").textContent = new Set(
-          r.map((x) => x.Country),
-        ).size;
+        document.querySelector("#countries").textContent = new Set(r.map((x) => x.Country)).size;
         document.querySelector("#delay").textContent = (
           l.length ? l.reduce((a, x) => a + x.n, 0) / l.length : 0
         ).toFixed(1);
@@ -480,4 +549,6 @@
           );
           render();
         });
-    </script></body></html>
+    </script>
+  </body>
+</html>
