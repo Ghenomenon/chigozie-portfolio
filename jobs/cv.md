@@ -1,66 +1,121 @@
-# CV -- Chigozie R. Nkwopara
+# CV: Chigozie R. Nkwopara
+Business & Commercial Analyst | Reporting / MI | Power BI
+Newcastle upon Tyne, UK · Open to relocation · UK right to work
+nkwoparachigozie@gmail.com · +44 7874 813428  
+chigozie-nkwopara.netlify.app · linkedin.com/in/chigozie-nkwopara · github.com/Ghenomenon
 
-**Location:** Newcastle upon Tyne, NE6 2RP, UK
-**Email:** nkwoparachigozie@gmail.com
-**Phone:** +44 7874 813428
-**LinkedIn:** linkedin.com/in/chigozie-nkwopara-52000469
+## Profile
 
-## Professional Summary
-
-Data analyst with an MSc in Business Analytics (Northumbria University) and hands-on experience using Microsoft Excel as a primary analysis tool in fast-paced business environments. Skilled in data cleaning, validation, and reporting, with a record of turning operational data into measurable outcomes: a 15% reduction in stock discrepancies, 10% faster order fulfilment, and 8% lower logistics costs. Known for exceptional attention to detail and for communicating findings clearly to technical and non-technical audiences. Available for remote contract work.
-
-## Work Experience
-
-### P.N. Igweh Merchants -- Owerri, Nigeria
-
-**Branch and Logistics Coordinator**
-January 2020 - October 2023
-
-- Reduced stock discrepancies by 15% by building Excel-based inventory tracking and reconciling data across a diverse product range with meticulous attention to detail
-- Identified data inconsistencies between warehouse records, supplier invoices, and delivery logs, and implemented corrective checks that improved data integrity
-- Improved order fulfilment speed by 10% by analysing operational bottlenecks in Excel and redesigning workflows
-- Cut logistics costs by 8% and improved on-time delivery by 12% through data-informed routing and transportation analysis
-- Developed and maintained Excel reporting frameworks tracking KPIs across branch operations, giving management clear, decision-ready summaries
-- Collaborated with cross-functional teams and external suppliers to translate business requirements into practical analyses and resolve issues promptly
-
-### Country Style Foods -- Newcastle upon Tyne, UK
-
-**Hygiene Assistant**
-2024 - Present
-
-- Maintain compliance with strict food safety standards in a fast-paced production environment, where accuracy and consistency are audited daily
-- Support operational teams with documentation standards, applying rigorous attention to detail to records and checklists
-
-### B&M Retail -- Washington, UK
-
-**Team Member**
-November 2023 - 2024
-
-- Tracked inventory levels across multiple departments, flagging discrepancies early to maintain product availability
-- Worked with team leads to meet daily operational targets, applying structured problem-solving to recurring stock issues
-
-## Education
-
-### Northumbria University -- Newcastle upon Tyne, UK
-
-**MSc Business Analytics**
-Graduated June 2024
-
-- Modules: Business Statistics and Data Analysis, Data Management and Visualisation, Forecasting and Predictive Analytics, Machine Learning and Business, Analytics for Comparative Advantage
-- Built analysis and forecasting projects in Excel, SQL, R, and Tableau, presenting insights and recommendations to mixed technical and non-technical audiences
+Business and commercial analyst with nearly four years of operational analytics at a logistics business: built stock and delivery KPI reports, gathered requirements and used route and delivery analysis. Branch tracking showed 12% higher on-time delivery and 8% lower logistics costs. MSc Business Analytics (Commendation) and earlier brewery sales experience. Works with Power BI, SQL, Excel and requirements and process analysis. Portfolio projects cover pricing and margin, healthcare, delivery performance and inventory, with assumptions and limitations documented. Seeking UK Business Analyst, Commercial Analyst, Reporting / MI Analyst and Data / BI Analyst roles.
 
 ## Skills
 
-- **Microsoft Excel (Advanced):** PivotTables, XLOOKUP/VLOOKUP, INDEX-MATCH, conditional formatting, data validation, Power Query, charts and dashboards, What-If analysis
-- **Data quality:** dataset review, cleaning, validation, identifying and correcting inconsistencies, reconciliation across sources
-- **Reporting and visualisation:** Excel dashboards, Tableau, Power BI (working knowledge)
-- **Additional analysis tools:** SQL (MS SQL Server), R, Python (foundational), Oracle
-- **Collaboration:** stakeholder engagement, cross-functional teamwork, requirements gathering, documentation, Google Workspace, Microsoft Office Suite
+**Data and reporting:** SQL (SQL Server, SQLite), Python (pandas, scikit-learn), R, Power BI, DAX, Power Query, Excel (VLOOKUP, XLOOKUP, pivot tables, SUMIFS, conditional formatting, charts), Tableau, data modelling, KPI reporting
 
-## Key Strengths
+**Analytics:** descriptive (mean, median, percentiles, KPI reporting), diagnostic (statistical testing, root-cause and subgroup analysis), predictive (regression and classification models, forecasting), prescriptive (scenario and capacity modelling, recommendations)
 
-- Excel-first analysis: extracting trends and actionable insights from large operational datasets using formulas, PivotTables, and dashboards
-- Data cleaning and validation: spotting inconsistencies, tracing root causes, and implementing corrective measures
-- Clear communication: reported analytical findings in writing and verbally to managers, suppliers, and frontline teams
-- Stakeholder collaboration: gathered data requirements from diverse stakeholders and translated them into meaningful analyses
-- Documentation: recorded methodologies, results, and recommendations consistently and accurately
+**Business analysis:** requirements elicitation, stakeholder interviews, as-is and to-be process mapping, gap analysis, MoSCoW prioritisation, user stories and acceptance criteria, UAT scenarios, business cases
+
+## Projects
+
+### 30-Day Readmissions · Who should receive follow-up after discharge?
+Independent project · Oct 2026
+
+- Cleaned 101,766 hospital encounters (UCI public data) to 69,987 patients and built a logistic regression risk model in Python (test AUC 0.65): following up the highest-risk 20% reaches 37% of 30-day readmissions
+- Mapped the as-is and to-be discharge process, ran a gap analysis and wrote 15 MoSCoW-prioritised requirements with acceptance criteria, owners and traceability to the evidence
+- Found that the model flagged African American patients less often than white patients despite equal readmission rates (9.1%), and built a quarterly fairness check into the requirements
+- Built a 7-page Power BI report (DAX, Power Query) and an interactive web dashboard covering capacity planning, subgroup checks and a hypothetical business case
+chigozie-nkwopara.netlify.app/readmissions-case-study
+
+### Online Sales Pricing & Cost · Where does an online shop actually make its money?
+Independent project, public sample data · 2026
+
+- Built a SQL Server cost model over 240 orders, with data checks, an assumptions table and one cost view that every query reads from
+- Showed that electronics brings 43% of revenue but 28% of estimated contribution, and that a 5% electronics discount cuts its contribution by about 30%
+- Tested the cost assumptions across 10,000 scenarios: the electronics finding held in 99.9%, and the study flags which findings need real costs
+- Built a web scenario explorer to test discount, shipping and product-cost changes
+chigozie-nkwopara.netlify.app/pricing-cost-case-study
+
+### USAID Delivery Performance · Where are late deliveries concentrated?
+Independent project · 2026
+
+- Analysed 10,324 health-commodity shipments to 43 countries using R, SQL, Power BI and Python
+- Showed a 17.2% late-delivery rate for regional distribution centre shipments with no defined Incoterm, against 5.3% for direct vendor delivery, and recommended a targeted route and customs review
+- Found and fixed 2 data-integrity faults that distorted freight-cost averages by 30–40% and doubled row counts in Power Query
+- Built a Random Forest classifier with training-only preprocessing (ROC-AUC 0.82, 90% recall on late shipments)
+chigozie-nkwopara.netlify.app/usaid-case-study
+
+### Stockroom Inventory Diagnostic · Which inventory issues deserve attention first?
+Independent project, synthetic data · 2026
+
+- Built a 5-page Power BI report with a star-schema model, DAX and Power Query across 3,204 SKUs
+- Wrote Pearson correlation measures in DAX and tested a slotting hypothesis (near-zero link between popularity and pick time)
+chigozie-nkwopara.netlify.app/warehouse-case-study
+
+## Professional Experience
+
+### Hygiene Assistant · Country Style Foods, Newcastle upon Tyne
+Jun 2025 – Present
+
+- Maintain food-safety compliance and documentation standards in a high-volume production environment
+- Record and report process data used in hygiene audits and reviews
+
+### Retail Team Member · B&M Retail
+Nov 2023 – Jun 2025
+
+- Tracked inventory and flagged stock discrepancies
+- Resolved customer queries and supported store operations
+
+### Branch & Logistics Coordinator (Operations and Data Analysis) · P.N. Igweh Merchants, Nigeria
+Jan 2020 – Oct 2023
+
+- Reduced stock discrepancies by 15% (relative change in branch tracking) by introducing regular inventory reconciliation
+- Increased orders processed per day by 10% (relative change in branch tracking) through changes to the picking and dispatch workflow
+- Raised the on-time delivery rate by 12% and cut logistics costs by 8% (relative changes in branch tracking) through route and delivery analysis
+- Gathered requirements from suppliers, managers and warehouse staff and built KPI reports for stock and delivery performance
+- Analysed stock and delivery data in Microsoft Excel using VLOOKUP and XLOOKUP and descriptive statistics (mean, median, percentiles), with pivot tables, SUMIFS, conditional formatting and charts for reporting
+
+### Career break
+2017 – 2019
+
+Travelled to Vietnam and volunteered teaching English to children before returning to Nigeria.
+
+### Sales Executive · Nigerian Breweries Plc
+Jan 2015 – Apr 2017
+
+- Managed 200+ retail, wholesale and hospitality outlets, achieving 95–110% of monthly volume and revenue targets
+- Grew territory sales by about 15% a year, opening 30+ new outlets in 12 months
+- Tracked sales KPIs to prioritise underperforming accounts, improving their sales by 10–12%
+- Used SAP ERP for weekly sales reporting and KPI review; supported forecasting, market intelligence and customer and distributor relationships
+
+### Senior Sales Officer · Consolidated Breweries Plc (Heineken)
+Mar 2013 – Dec 2014
+
+- Led four sales representatives across 150+ accounts, achieving 95–105% of monthly targets
+- Reviewed daily and monthly sales data and reported target achievement, volumes and competitor activity
+- Supported forecasting using historical sales, seasonal demand and stock movement; used SAP ERP for weekly reporting and KPI review
+
+## Education
+
+### MSc Business Analytics, with Commendation · Northumbria University
+Oct 2023 – Jun 2025
+
+Data modelling, forecasting, business statistics and data visualisation.
+
+### MSc coursework · Sales forecasting and customer segmentation
+- Modelled historical sales demand in Python and R and presented forecasts in Tableau
+- Modelled customer data in SQL and presented segment insights and recommendations in Power BI
+
+### MSc consultancy projects · Three client engagements
+- Lamesley Childcare Services: worked with stakeholders to identify operational inefficiencies and proposed data-driven improvements to service delivery
+- Northumbria University Incubator: analysed business processes and recommended ways to support start-up growth in the incubator programme
+- Newcastle United Foundation: used market research and data analysis to find ways to improve community engagement programmes, and presented recommendations
+
+### BSc Economics · Imo State University, Nigeria
+Graduated 2010 · Second Class Lower (2:2)
+
+## Certifications
+
+- IEUK 2024: Business, Operations & Marketing · Bright Network · Jun 2024 (credential ID NZCXBF48KFFQBQ)
+- Microsoft Power BI Data Analyst (PL-300) · in progress
+- Google Data Analytics Professional Certificate · in progress

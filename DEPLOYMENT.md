@@ -1,26 +1,36 @@
-# Deploy to the existing Netlify portfolio
+# Deploying the site
 
-1. Extract Chigozie-Portfolio-Revision.zip.
-2. Open your existing chigozie-nkwopara site in Netlify.
-3. Open its Deploys page and upload the entire portfolio folder to the manual deploy area.
-4. The folder must contain index.html, _redirects, assets and downloads at its top level.
-5. After deployment, open /readmissions-case-study and test the capacity slider.
+The site is plain HTML, CSS and JavaScript. It has no build step.
 
-The site is plain HTML, CSS and JavaScript. No build command or script launcher is needed. For a Git-connected site, copy the contents of portfolio into the current publish directory and deploy through the existing workflow.
+## How it deploys
 
-## Included changes
+- Netlify builds from the Git repository. Pushing to the production branch publishes the site.
+- `netlify.toml` sets the publish directory to the repository root and the functions folder to `netlify/functions`.
+- `_redirects` serves the clean page URLs, such as `/cv` and `/work-with-me`.
+- Branch pushes and pull requests can use Netlify deploy previews. Check the preview before you merge.
 
-- Redesigned home page with a featured healthcare project and project category filters.
-- Dedicated readmissions case study with an aggregate capacity explorer, PDF and CSV downloads.
-- Existing USAID, stockroom and fulfilment case studies retained.
-- USAID dashboard controls retained. The page now loads a 0.3 MB file of four fields (country, mode, route, delay days) instead of the 3.8 MB source extract.
-- Shared desktop/mobile navigation, light/dark theme, keyboard focus styles and reduced-motion handling.
-- Updated social preview, sitemap, page metadata and CV PDF.
-- Readmissions explorer data, CSV download and PDF rebuilt from the current case-study pipeline.
-- Interactive patient dashboard on the readmissions page (age, gender, race and discharge filters), built from aggregate counts in assets/overview-data.json.
+## What stays off the live site
 
-The Power BI image is a screenshot of the Patient overview page from Power BI Desktop. The web capacity explorer is a separate view of aggregate model results, not an embedded Power BI service report. No patient-level healthcare records are included in this public site.
+`netlify.toml` returns 404 for repo internals that nothing on the site fetches:
 
-## Validation
+- `/docs/`, `/netlify/` and `/.github/`
+- `package.json`, `package-lock.json`, `README.md` and `DEPLOYMENT.md`
+- the README and task files inside `jobs/`, `sponsor-radar/` and `goal/`
 
-Six routes checked on desktop and 390px mobile layouts. Internal resources and links passed. No horizontal overflow or JavaScript errors were found. Project filters, mobile menu, theme switch, capacity slider, age filter, reset and USAID country filter passed browser tests. All-age 20% capacity reproduces 4,200 flags, 699 captured readmissions, 37.1% recall and 16.6% precision, matching the case study and the Power BI report.
+The apps still fetch their own data, service workers and iPhone scripts. Do not block `/scriptable/`, `/jobs/data/` or `/sponsor-radar/data/`.
+
+## Keep out of the public repo
+
+- Home address, postcode and other private details. `jobs/cv.md` is fetched by the Job Radar app, so write only what you are happy to publish.
+- Secrets. Set them in Netlify environment variables. `.env*` is ignored by Git.
+
+## Daily automation
+
+Two GitHub Actions commit fresh data to the main branch each day: `daily-jobs.yml` and `daily-sponsor-radar.yml`. Rebase your branch on main before you merge.
+
+## Checks before you deploy
+
+1. Run `npm test`.
+2. Open the home page, `/cv`, `/work-with-me` and all five case studies. Switch the theme and test the explorers.
+3. Confirm the share preview shows the current `assets/social-preview.png`.
+4. Open a private path such as `/docs/` and confirm it returns the 404 page.

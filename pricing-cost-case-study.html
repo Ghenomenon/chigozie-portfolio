@@ -1,17 +1,17 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Online Sales Pricing &amp; Cost Analysis | Chigozie Nkwopara</title><meta name="description" content="Pricing and cost analysis of 240 online orders: where revenue comes from, where margin is made, and what a discount or shipping change would do. SQL cost model and scenario explorer.">
-<link rel="canonical" href="https://chigozie-nkwopara.netlify.app/pricing-cost-case-study"><meta property="og:title" content="Online Sales Pricing &amp; Cost Analysis"><meta property="og:description" content="Where an online shop makes its margin, and what a discount or shipping change would do. SQL cost model and scenario explorer."><meta property="og:type" content="website"><meta property="og:url" content="https://chigozie-nkwopara.netlify.app/pricing-cost-case-study"><meta property="og:image" content="https://chigozie-nkwopara.netlify.app/assets/social-preview.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css">
+<link rel="canonical" href="https://chigozie-nkwopara.netlify.app/pricing-cost-case-study"><meta property="og:title" content="Online Sales Pricing &amp; Cost Analysis"><meta property="og:description" content="Where an online shop makes its margin, and what a discount or shipping change would do. SQL cost model and scenario explorer."><meta property="og:type" content="website"><meta property="og:url" content="https://chigozie-nkwopara.netlify.app/pricing-cost-case-study"><meta property="og:image" content="https://chigozie-nkwopara.netlify.app/assets/social-preview.png"><meta property="og:image:alt" content="Chigozie Nkwopara, business and commercial analyst. Portfolio preview card."><meta property="og:site_name" content="Chigozie Nkwopara"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Online Sales Pricing &amp; Cost Analysis"><meta name="twitter:description" content="Where an online shop makes its margin, and what a discount or shipping change would do. SQL cost model and scenario explorer."><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css">
 <style>@scope (.case-body) {
 .pc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px;margin:25px 0}
 .pc-controls{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;align-items:end}
 .pc-controls label{font-size:12px;font-weight:600;display:grid;gap:8px}
 .pc-controls output{font:22px Georgia,serif;font-weight:400}
-.pc-controls input[type=range]{width:100%;accent-color:var(--green)}
+.pc-controls input[type=range]{width:100%;accent-color:var(--brand)}
 .pc-controls select{width:100%;padding:9px;background:var(--paper);border:1px solid var(--line);border-radius:4px;color:var(--ink);font:inherit;font-weight:400}
 .pc-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}
 .pc-card,.pc-panel{border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:var(--paper)}
-.pc-card span{display:block;font-size:11px;color:var(--muted)}
+.pc-card span{display:block;font-size:12px;color:var(--muted)}
 .pc-card strong{display:block;font:28px Georgia,serif;margin-top:4px;font-variant-numeric:tabular-nums}
-.pc-card em{display:block;font-style:normal;font-size:11px;margin-top:2px;color:var(--muted)}
+.pc-card em{display:block;font-style:normal;font-size:12px;margin-top:2px;color:var(--muted)}
 .pc-card em.down{color:var(--red)}
 .pc-charts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 .pc-panel h3{font-size:15px!important;margin:0 0 4px!important}
@@ -19,13 +19,13 @@
 .pc-bar{display:grid;grid-template-columns:120px 1fr 52px;align-items:center;gap:8px;margin:6px 0;font-size:12px}
 .pc-bar>span:first-child{color:var(--muted)}
 .pc-track{height:14px;background:var(--soft);border-radius:2px;overflow:hidden;position:relative}
-.pc-fill{display:block;height:100%;background:var(--green)}
+.pc-fill{display:block;height:100%;background:var(--brand)}
 .pc-fill.low{background:var(--red)}
 .pc-fill.muted,.pc-legend i.m{background:var(--muted);opacity:.45}
 .pc-pair>span:nth-child(2){display:grid;gap:3px}
 .pc-pair .pc-track{height:7px}
 .pc-bar strong{font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
-.pc-legend{display:flex;gap:16px;font-size:11px;color:var(--muted);margin:0 0 8px}
+.pc-legend{display:flex;gap:16px;font-size:12px;color:var(--muted);margin:0 0 8px}
 .pc-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .pc-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px;font-size:12px;color:var(--muted)}
 .pc-foot button{font:inherit;font-size:12px;padding:8px 12px;border:1px solid var(--line);border-radius:4px;background:var(--paper);color:var(--ink);cursor:pointer}
@@ -33,22 +33,22 @@
 .tz-row{display:grid;grid-template-columns:230px 1fr 80px;gap:10px;align-items:center;margin:7px 0}
 .tz-row>span:first-child{color:var(--muted)}
 .tz-track{position:relative;height:16px;background:var(--soft);border-radius:2px}
-.tz-bar{position:absolute;top:0;bottom:0;background:var(--green);border-radius:2px}
+.tz-bar{position:absolute;top:0;bottom:0;background:var(--brand);border-radius:2px}
 .tz-base{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);margin-left:-1px}
 .tz-row strong{font-variant-numeric:tabular-nums;text-align:right}
 .tz-axis .tz-ticks{position:relative;height:16px;color:var(--muted)}
 .tz-ticks span{position:absolute;transform:translateX(-50%)}
-@media (max-width:760px){.tz-row strong{white-space:nowrap;font-size:11px}.tz-row{grid-template-columns:1fr 84px;gap:4px 8px}.tz-row>span:first-child{grid-column:1/-1}.tz-row .tz-track,.tz-axis .tz-ticks{grid-column:1}}
+@media (max-width:760px){.tz-row strong{white-space:nowrap;font-size:12px}.tz-row{grid-template-columns:1fr 84px;gap:4px 8px}.tz-row>span:first-child{grid-column:1/-1}.tz-row .tz-track,.tz-axis .tz-ticks{grid-column:1}}
 @media (max-width:1000px){.pc-controls{grid-template-columns:1fr 1fr}}@media (max-width:760px){.pc{padding:16px}.pc-controls{grid-template-columns:1fr}.pc-cards{grid-template-columns:repeat(2,1fr)}.pc-charts{grid-template-columns:1fr}.pc-bar{grid-template-columns:100px 1fr 46px}.pc-card strong{font-size:24px}}
 }</style>
-<script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script><script src="/assets/site.js" defer></script></head>
+<script>try{var t=localStorage.getItem('theme');if(t==='dark'||(t===null&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark'}catch(e){}</script><script src="/assets/site.js" defer></script></head>
 <body class=""><a class="skip" href="#main">Skip to content</a><header class="nav"><a class="brand" href="/" aria-label="Chigozie Nkwopara home"><span class="monogram">CN<span>.</span></span><span>Chigozie Nkwopara</span></a><button class="menu-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button><nav id="nav-links" aria-label="Main navigation"><a href="/#projects">Work</a><a href="/#about">About</a><a href="/#experience">Experience</a><a href="/work-with-me">Work with me</a><a href="/#contact">Contact</a><a class="nav-cv" href="/cv">View CV <span aria-hidden="true">↗</span></a><button class="theme-toggle" aria-label="Switch to dark theme">Dark</button></nav></header>
 <main id="main" class="case-body">
 <a class="crumb" href="/#projects">← Back to selected work</a>
 <p class="tag">Online Sales Pricing &amp; Cost · Public sample data · SQL · Cost modelling · Scenario and sensitivity analysis</p>
 <h1>Where does an online shop actually make its money?</h1>
 <p>A pricing and cost review of 240 online orders across six product categories. Revenue tells one story. Contribution after product cost, payment fees and shipping tells another.</p>
-<p class="note">This is an independent analysis of a public sample dataset, not a client engagement. The dataset has no cost data, so every cost figure rests on stated benchmark assumptions. The model is built so real costs can replace them, and a <a href="#sensitivity">sensitivity check</a> shows which findings depend on them.</p>
+<p class="note">All money figures on this page are in US dollars, as in the source dataset and the SQL model. They are not converted to pounds. This is an independent analysis of a public sample dataset, not a client engagement. The dataset has no cost data, so every cost figure rests on stated benchmark assumptions. The model is built so real costs can replace them, and a <a href="#sensitivity">sensitivity check</a> shows which findings depend on them.</p>
 <p class="actions"><a class="btn" href="#explorer">Try the scenario explorer ↓</a><a class="btn secondary" href="https://github.com/Ghenomenon/online-sales-pricing-cost" target="_blank" rel="noopener">View the SQL on GitHub ↗</a></p>
 
 <h2>Business question</h2>
@@ -81,9 +81,9 @@
 </div>
 <div class="pc-charts">
 <div class="pc-panel"><h3>Contribution margin by category</h3><p class="caption">Red marks a margin under 20%.</p><div id="pc-margin"></div></div>
-<div class="pc-panel"><h3>Share of revenue vs share of contribution</h3><div class="pc-legend"><span><i class="m"></i>Revenue</span><span><i style="background:var(--green)"></i>Contribution</span></div><div id="pc-share"></div></div>
+<div class="pc-panel"><h3>Share of revenue vs share of contribution</h3><div class="pc-legend"><span><i class="m"></i>Revenue</span><span><i style="background:var(--brand)"></i>Contribution</span></div><div id="pc-share"></div></div>
 <div class="pc-panel"><h3>Revenue by month</h3><p class="caption">August covers 27 days.</p><div id="pc-month"></div></div>
-<div class="pc-panel"><h3>Orders vs revenue, by unit price</h3><div class="pc-legend"><span><i class="m"></i>Share of orders</span><span><i style="background:var(--green)"></i>Share of revenue</span></div><div id="pc-band"></div></div>
+<div class="pc-panel"><h3>Orders vs revenue, by unit price</h3><div class="pc-legend"><span><i class="m"></i>Share of orders</span><span><i style="background:var(--brand)"></i>Share of revenue</span></div><div id="pc-band"></div></div>
 </div>
 <div class="pc-foot"><span id="pc-status">Loading the order summary…</span><button id="pc-reset" type="button">Reset</button></div>
 </section>

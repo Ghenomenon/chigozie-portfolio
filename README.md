@@ -10,9 +10,18 @@ Source for [chigozie-nkwopara.netlify.app](https://chigozie-nkwopara.netlify.app
 - The pricing and cost scenario explorer runs on `assets/pricing-data.json`: order totals by category and month from a public 240-order sample, plus the stated cost assumptions. The SQL script and CSVs are in `downloads/`.
 - The USAID dashboard runs on `assets/usaid-shipments.csv`, four fields derived from the public USAID Supply Chain Shipment Pricing dataset.
 
+## Side apps
+
+- `jobs/`: Job Radar. A daily job list with a sponsor check.
+- `sponsor-radar/`: Sponsor Radar. Licensed sponsor employers and their job boards.
+- `goal/` and `scriptable/`: a private goal tracker for tablet and iPhone.
+- `netlify/functions/`: two functions, `advert.mjs` and `goal-sync.mjs`. Run their tests with `npm test`.
+
+These apps are not in the sitemap and carry `noindex`.
+
 ## Deploy
 
-Publish this folder to Netlify. `netlify.toml` sets the publish directory to the repository root, and `_redirects` serves the clean page URLs.
+Netlify deploys from Git. `netlify.toml` sets the publish directory to the repository root, blocks repo internals and adds security headers. `_redirects` serves the clean page URLs. See `DEPLOYMENT.md`.
 
 ## Related repositories
 
