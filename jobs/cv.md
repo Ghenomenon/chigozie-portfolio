@@ -106,8 +106,8 @@ Data modelling, forecasting, business statistics and data visualisation.
 - Modelled historical sales demand in Python and R and presented forecasts in Tableau
 - Modelled customer data in SQL and presented segment insights and recommendations in Power BI
 
-### MSc consultancy projects · Three client engagements
-- Lamesley Childcare Services: worked with stakeholders to identify operational inefficiencies and proposed data-driven improvements to service delivery
+### MSc consultancy projects · Three team projects
+- UK out-of-school childcare provider: desk-based staff retention business case. Reviewed public research and supplied case materials, costed a staged 12-month pilot (£20,000 illustrative cap) and set release gates and measures. chigozie-nkwopara.netlify.app/childcare-retention-case-study
 - Northumbria University Incubator: analysed business processes and recommended ways to support start-up growth in the incubator programme
 - Newcastle United Foundation: used market research and data analysis to find ways to improve community engagement programmes, and presented recommendations
 
