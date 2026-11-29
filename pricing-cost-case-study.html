@@ -5,13 +5,13 @@
 .pc-controls{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;align-items:end}
 .pc-controls label{font-size:12px;font-weight:600;display:grid;gap:8px}
 .pc-controls output{font:22px Georgia,serif;font-weight:400}
-.pc-controls input[type=range]{width:100%;accent-color:var(--green)}
+.pc-controls input[type=range]{width:100%;accent-color:var(--brand)}
 .pc-controls select{width:100%;padding:9px;background:var(--paper);border:1px solid var(--line);border-radius:4px;color:var(--ink);font:inherit;font-weight:400}
 .pc-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}
 .pc-card,.pc-panel{border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:var(--paper)}
-.pc-card span{display:block;font-size:11px;color:var(--muted)}
+.pc-card span{display:block;font-size:12px;color:var(--muted)}
 .pc-card strong{display:block;font:28px Georgia,serif;margin-top:4px;font-variant-numeric:tabular-nums}
-.pc-card em{display:block;font-style:normal;font-size:11px;margin-top:2px;color:var(--muted)}
+.pc-card em{display:block;font-style:normal;font-size:12px;margin-top:2px;color:var(--muted)}
 .pc-card em.down{color:var(--red)}
 .pc-charts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 .pc-panel h3{font-size:15px!important;margin:0 0 4px!important}
@@ -19,13 +19,13 @@
 .pc-bar{display:grid;grid-template-columns:120px 1fr 52px;align-items:center;gap:8px;margin:6px 0;font-size:12px}
 .pc-bar>span:first-child{color:var(--muted)}
 .pc-track{height:14px;background:var(--soft);border-radius:2px;overflow:hidden;position:relative}
-.pc-fill{display:block;height:100%;background:var(--green)}
+.pc-fill{display:block;height:100%;background:var(--brand)}
 .pc-fill.low{background:var(--red)}
 .pc-fill.muted,.pc-legend i.m{background:var(--muted);opacity:.45}
 .pc-pair>span:nth-child(2){display:grid;gap:3px}
 .pc-pair .pc-track{height:7px}
 .pc-bar strong{font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
-.pc-legend{display:flex;gap:16px;font-size:11px;color:var(--muted);margin:0 0 8px}
+.pc-legend{display:flex;gap:16px;font-size:12px;color:var(--muted);margin:0 0 8px}
 .pc-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .pc-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px;font-size:12px;color:var(--muted)}
 .pc-foot button{font:inherit;font-size:12px;padding:8px 12px;border:1px solid var(--line);border-radius:4px;background:var(--paper);color:var(--ink);cursor:pointer}
@@ -33,12 +33,12 @@
 .tz-row{display:grid;grid-template-columns:230px 1fr 80px;gap:10px;align-items:center;margin:7px 0}
 .tz-row>span:first-child{color:var(--muted)}
 .tz-track{position:relative;height:16px;background:var(--soft);border-radius:2px}
-.tz-bar{position:absolute;top:0;bottom:0;background:var(--green);border-radius:2px}
+.tz-bar{position:absolute;top:0;bottom:0;background:var(--brand);border-radius:2px}
 .tz-base{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);margin-left:-1px}
 .tz-row strong{font-variant-numeric:tabular-nums;text-align:right}
 .tz-axis .tz-ticks{position:relative;height:16px;color:var(--muted)}
 .tz-ticks span{position:absolute;transform:translateX(-50%)}
-@media (max-width:760px){.tz-row strong{white-space:nowrap;font-size:11px}.tz-row{grid-template-columns:1fr 84px;gap:4px 8px}.tz-row>span:first-child{grid-column:1/-1}.tz-row .tz-track,.tz-axis .tz-ticks{grid-column:1}}
+@media (max-width:760px){.tz-row strong{white-space:nowrap;font-size:12px}.tz-row{grid-template-columns:1fr 84px;gap:4px 8px}.tz-row>span:first-child{grid-column:1/-1}.tz-row .tz-track,.tz-axis .tz-ticks{grid-column:1}}
 @media (max-width:1000px){.pc-controls{grid-template-columns:1fr 1fr}}@media (max-width:760px){.pc{padding:16px}.pc-controls{grid-template-columns:1fr}.pc-cards{grid-template-columns:repeat(2,1fr)}.pc-charts{grid-template-columns:1fr}.pc-bar{grid-template-columns:100px 1fr 46px}.pc-card strong{font-size:24px}}
 }</style>
 <script>try{var t=localStorage.getItem('theme');if(t==='dark'||(t===null&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark'}catch(e){}</script><script src="/assets/site.js" defer></script></head>
@@ -81,9 +81,9 @@
 </div>
 <div class="pc-charts">
 <div class="pc-panel"><h3>Contribution margin by category</h3><p class="caption">Red marks a margin under 20%.</p><div id="pc-margin"></div></div>
-<div class="pc-panel"><h3>Share of revenue vs share of contribution</h3><div class="pc-legend"><span><i class="m"></i>Revenue</span><span><i style="background:var(--green)"></i>Contribution</span></div><div id="pc-share"></div></div>
+<div class="pc-panel"><h3>Share of revenue vs share of contribution</h3><div class="pc-legend"><span><i class="m"></i>Revenue</span><span><i style="background:var(--brand)"></i>Contribution</span></div><div id="pc-share"></div></div>
 <div class="pc-panel"><h3>Revenue by month</h3><p class="caption">August covers 27 days.</p><div id="pc-month"></div></div>
-<div class="pc-panel"><h3>Orders vs revenue, by unit price</h3><div class="pc-legend"><span><i class="m"></i>Share of orders</span><span><i style="background:var(--green)"></i>Share of revenue</span></div><div id="pc-band"></div></div>
+<div class="pc-panel"><h3>Orders vs revenue, by unit price</h3><div class="pc-legend"><span><i class="m"></i>Share of orders</span><span><i style="background:var(--brand)"></i>Share of revenue</span></div><div id="pc-band"></div></div>
 </div>
 <div class="pc-foot"><span id="pc-status">Loading the order summary…</span><button id="pc-reset" type="button">Reset</button></div>
 </section>
