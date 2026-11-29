@@ -5,7 +5,7 @@ Source for [chigozie-nkwopara.netlify.app](https://chigozie-nkwopara.netlify.app
 ## Pages
 
 - A Work with me page (`/work-with-me`) for small-business reporting clients, with packages, terms and questions.
-- Home, CV and five case studies: 30-day readmissions, USAID supply-chain delivery, warehouse inventory, fulfilment process improvement, and online sales pricing and cost.
+- Home, CV and six case studies: 30-day readmissions, USAID supply-chain delivery, warehouse inventory, fulfilment process improvement, online sales pricing and cost, and a desk-based staff retention business case (`/childcare-retention-case-study`, with the anonymised deck in `downloads/`).
 - The readmissions page has an interactive patient dashboard and a follow-up capacity explorer. Both run on aggregate counts in `assets/overview-data.json` and `assets/capacity-data.json`, which are produced by [the analysis code](https://github.com/Ghenomenon/readmissions-case-study). No patient-level records are included.
 - The pricing and cost scenario explorer runs on `assets/pricing-data.json`: order totals by category and month from a public 240-order sample, plus the stated cost assumptions. The SQL script and CSVs are in `downloads/`.
 - The USAID dashboard runs on `assets/usaid-shipments.csv`, four fields derived from the public USAID Supply Chain Shipment Pricing dataset.
