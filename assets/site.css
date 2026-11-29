@@ -74,3 +74,5 @@ main.case-body .track{background:var(--soft)}
 @media(max-width:700px){.wm-grid,.wm-steps,.wm-terms,.wm-band{grid-template-columns:1fr}.wm-band{padding:24px}.wm-hero{padding-block:40px 20px}}
 .nav nav a{white-space:nowrap}
 @media(min-width:701px) and (max-width:860px){.nav{padding-inline:24px;gap:12px}.nav nav{gap:10px;font-size:12px}.nav .brand{white-space:nowrap}}
+
+.hero-result{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin-top:22px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:inherit;text-decoration:none;max-width:560px;font-size:14px;line-height:1.5}.hero-result:hover{border-color:var(--brand)}.hero-result-num{font:400 clamp(24px,3vw,32px)/1.1 Georgia,serif;letter-spacing:-.03em;color:var(--brand);white-space:nowrap}.hero-result u{text-underline-offset:3px}@media(max-width:700px){.hero-result{grid-template-columns:1fr;gap:8px}}
