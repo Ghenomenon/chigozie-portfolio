@@ -9,9 +9,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-@font-face{font-family:Fraunces;src:url(/assets/fonts/fraunces-wght.woff2) format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:"Bricolage Grotesque";src:url(/assets/fonts/bricolage-wght.woff2) format("woff2");font-weight:200 800;font-display:swap}
 /* Layout: three parts. Where you stand (open on the silk), Today (large task panels), Record it (one ruled ledger).
    Gold is the star: only the days-left number is foil. Everything else stays quiet. */
 :root{
@@ -26,7 +27,7 @@
   --hair:rgba(255,215,94,.34);
   --panel:rgba(22,6,44,.55);
   --serif:"Fraunces","Iowan Old Style",Georgia,serif;
-  --sans:"Bricolage Grotesque","Segoe UI",system-ui,-apple-system,sans-serif;
+  --sans:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
