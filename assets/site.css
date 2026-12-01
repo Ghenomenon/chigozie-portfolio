@@ -89,3 +89,18 @@ main.case-body .track{background:var(--soft)}
 .availability .dot{display:none}
 @media(prefers-reduced-motion:reduce){.availability{transform:none}}
 @media(max-width:700px){.hero h1{font-size:38px}.hero .intro{font-size:16px}}
+
+/* Palette C: one heading system across every page */
+h1,h2,h3{font-weight:700;letter-spacing:-.02em}
+h1 em,h2 em{font-style:italic;color:var(--amber-big)}
+.wm-hero h1 em{color:var(--amber-big)}
+.footer .brand{gap:0}
+.notfound{max-width:720px;margin:0 auto;padding:12vh 24px 0}
+.notfound h1{font-size:clamp(44px,8vw,84px);line-height:1.04;margin:18px 0 22px}
+.notfound p{font-size:19px;max-width:520px}
+main.case-body h1{font-size:clamp(34px,4.6vw,56px);line-height:1.08;margin:18px 0 20px}
+.cv-body main.case-body h1{font-size:42px}
+@media print{.cv-body main.case-body h1{font-size:22pt}}
+.mini-metrics strong,.case-kpis strong,.explorer-result strong,.wm-card .wm-price,.process-art{font-weight:700}
+.case-kpis strong,.mini-metrics strong{color:var(--ink)}
+.feature .mini-metrics strong{color:#F5EFE3}
