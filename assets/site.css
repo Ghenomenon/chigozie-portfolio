@@ -24,7 +24,7 @@
 @media(max-width:700px){.portrait{max-width:260px;justify-self:center;margin:0 14px 14px 0}.portrait::before{inset:12px -12px -12px 12px}.portrait-caption{left:-14px;bottom:20px;font-size:12px;padding:10px 12px}.portrait-caption strong{font-size:13px}.portrait img{height:auto}}
 
 /* Palette C: warm paper, ink blue and amber */
-:root{--paper:#F5EFE3;--surface:#FBF7EE;--ink:#16233A;--muted:#4F5A6E;--line:#D3C8B3;--brand:#16233A;--soft:#EBE2D0;--accent:#C26F0E;--amber:#9F580A;--amber-big:#C26F0E;--dark:#16233A;--on-dark:#F5EFE3;color-scheme:light}
+:root{--paper:#F5EFE3;--surface:#FBF7EE;--ink:#16233A;--muted:#4F5A6E;--line:#D3C8B3;--brand:#16233A;--soft:#EBE2D0;--accent:#C26F0E;--amber:#8F4F08;--amber-big:#BA680C;--dark:#16233A;--on-dark:#F5EFE3;color-scheme:light}
 :root[data-theme=dark]{--paper:#111A2B;--surface:#17233A;--ink:#F3EAD8;--muted:#A3AEC2;--line:#2C3A55;--brand:#F0A23A;--soft:#1E2C47;--accent:#F0A23A;--amber:#F0A23A;--amber-big:#F0A23A;--dark:#17233A;--on-dark:#F3EAD8;color-scheme:dark}
 .hero h1 em,.section-title h2 em{color:var(--amber-big)}
 .eyebrow{color:var(--amber)}
