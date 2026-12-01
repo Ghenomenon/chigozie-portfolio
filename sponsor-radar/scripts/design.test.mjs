@@ -27,8 +27,8 @@ for (const [name, rel] of Object.entries(apps)) {
   test(`${name}: every colour used in light has a dark counterpart`, () => {
     const lightOnly = tokensAfter(text, ':root {').map((t) => t.split(':')[0]);
     const dark = new Set(tokensAfter(text, ':root[data-theme="dark"]', text.indexOf('Dark colours')).map((t) => t.split(':')[0]));
-    // brand colours that are the same in both themes need no dark copy
-    const sameInBoth = new Set(['--brand', '--on-brand', '--display', '--text', '--ease', '--paint-1', '--paint-2', '--paint-3', '--paint-4']);
+    // brand colours, fonts and shape sizes that are the same in both themes need no dark copy
+    const sameInBoth = new Set(['--brand', '--on-brand', '--display', '--text', '--ease', '--r', '--r-pill', '--paint-1', '--paint-2', '--paint-3', '--paint-4']);
     const missing = lightOnly.filter((t) => !dark.has(t) && !sameInBoth.has(t));
     assert.deepEqual(missing, [], `no dark value for ${missing.join(', ')}`);
   });

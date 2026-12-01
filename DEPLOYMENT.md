@@ -37,6 +37,6 @@ Two GitHub Actions commit fresh data to the main branch each day: `daily-jobs.ym
 
 ## Fonts
 
-The site loads Fraunces, Bricolage Grotesque and IBM Plex Mono from `assets/fonts`. Job Radar and Sponsor Radar keep their own copy of Bricolage Grotesque in `jobs/fonts` and `sponsor-radar/fonts`. If you change that font, update all three copies. After a deploy, check that a font file returns `Cache-Control: public, max-age=31536000, immutable`.
+The site loads Fraunces, Bricolage Grotesque and IBM Plex Mono from `assets/fonts`. Job Radar and Sponsor Radar keep their own copies of Fraunces and Bricolage Grotesque in `jobs/fonts` and `sponsor-radar/fonts`. If you change either font, update all three folders. After a deploy, check that a font file returns `Cache-Control: public, max-age=31536000, immutable`.
 
 When you change `assets/social-preview.png`, raise the `?v=` number on the `og:image` URL in `index.html`. Social sites cache previews by URL.
