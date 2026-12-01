@@ -7,6 +7,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const img = (f) => 'file://' + path.join(ROOT, 'assets', f);
+const font = (f) => 'file://' + path.join(ROOT, 'assets', 'fonts', f);
 
 const cards = [
   { slug: 'readmissions', eyebrow: 'Case study · Healthcare analytics', title: 'Who should receive follow-up after discharge?',
@@ -33,21 +34,25 @@ const cards = [
 ];
 
 const html = (c) => `<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:"Fraunces Variable";font-weight:100 900;src:url(${font('fraunces-wght.woff2')}) format("woff2")}
+@font-face{font-family:"Bricolage Grotesque Variable";font-weight:200 800;src:url(${font('bricolage-wght.woff2')}) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:400;src:url(${font('ibm-plex-mono-400.woff2')}) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:500 700;src:url(${font('ibm-plex-mono-500.woff2')}) format("woff2")}
 *{box-sizing:border-box;margin:0}
-body{width:1200px;height:630px;background:#F1F1F1;color:#1D3557;font-family:system-ui,'Segoe UI',sans-serif;display:flex;overflow:hidden}
-.l{width:610px;padding:60px 56px;display:flex;flex-direction:column;justify-content:space-between;background:#1D3557;color:#F1F1F1}
-.eyebrow{font:600 15px ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:#A8D8B9}
-h1{font:400 ${c.title.length > 48 ? 46 : 54}px/1.1 Georgia,serif;letter-spacing:-.03em;margin-top:22px}
-.sub{font-size:21px;line-height:1.5;color:#c9d3e0;margin-top:22px}
-.name{font:600 22px system-ui;display:flex;gap:14px;align-items:center}
-.mono{font:30px Georgia,serif}.mono span{color:#A8D8B9}
-.r{flex:1;padding:32px;background:#DDF0E4;display:flex;align-items:center;justify-content:center}
-.chart{width:100%;background:#fff;border:1px solid #c5d8cd;border-radius:10px;overflow:hidden;box-shadow:0 8px 24px #1d355722;display:flex;align-items:center;justify-content:center}
+body{width:1200px;height:630px;background:#F5EFE3;color:#16233A;font-family:'Bricolage Grotesque Variable',sans-serif;display:flex;overflow:hidden}
+.l{width:610px;padding:60px 56px;display:flex;flex-direction:column;justify-content:space-between;background:#16233A;color:#F5EFE3}
+.eyebrow{font:500 15px 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#F0A23A}
+h1{font:650 ${c.title.length > 48 ? 42 : 50}px/1.1 'Fraunces Variable',serif;letter-spacing:-.015em;margin-top:22px;text-wrap:balance}
+.sub{font-size:21px;line-height:1.5;color:#CBD3E1;margin-top:22px}
+.name{font:600 22px 'Bricolage Grotesque Variable',sans-serif;display:flex;gap:14px;align-items:center}
+.mono{font:600 30px 'Fraunces Variable',serif}.mono span{color:#F0A23A}
+.r{flex:1;padding:32px;background:#EBE2D0;display:flex;align-items:center;justify-content:center}
+.chart{width:100%;background:#FBF7EE;border:1px solid #D3C8B3;border-radius:2px;overflow:hidden;box-shadow:0 8px 24px #16233A22;display:flex;align-items:center;justify-content:center}
 .chart img{display:block;width:100%;height:auto}
 .tiles{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.tile{background:#fff;border:1px solid #c5d8cd;border-radius:10px;padding:28px 24px;box-shadow:0 8px 24px #1d355722}
-.tile b{display:block;font:400 46px Georgia,serif;letter-spacing:-.02em;color:#1D3557}
-.tile span{display:block;margin-top:8px;font-size:18px;line-height:1.35;color:#4A5B73}
+.tile{background:#FBF7EE;border:1px solid #D3C8B3;border-radius:2px;padding:28px 24px;box-shadow:0 8px 24px #16233A22}
+.tile b{display:block;white-space:nowrap;font:650 40px 'Fraunces Variable',serif;letter-spacing:-.015em;color:#16233A}
+.tile span{display:block;margin-top:8px;font-size:18px;line-height:1.35;color:#4F5A6E}
 </style></head><body>
 <div class="l"><div><div class="eyebrow">${c.eyebrow}</div><h1>${c.title}</h1><p class="sub">${c.sub}</p></div>
 <div class="name"><span class="mono">CN<span>.</span></span>Chigozie Nkwopara</div></div>
@@ -63,6 +68,7 @@ h1{font:400 ${c.title.length > 48 ? 46 : 54}px/1.1 Georgia,serif;letter-spacing:
     fs.writeFileSync(tmp, html(c));
     await page.goto('file://' + tmp);
     await page.waitForLoadState('load');
+    await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: path.join(ROOT, 'assets', 'share', c.slug + '.png') });
     fs.unlinkSync(tmp);
     console.log('wrote assets/share/' + c.slug + '.png');
