@@ -73,6 +73,8 @@ class CvParser(HTMLParser):
                 self.kind = 'p'
         elif tag == 'b' and self.kind:
             self.buf.append('<b>')
+        elif tag == 'a' and self.kind and a.get('href'):
+            self.buf.append('<a href="%s">' % escape(a['href'], quote=True))
         elif tag == 'br' and self.kind:
             self.buf.append('<br/>')
 
@@ -83,6 +85,8 @@ class CvParser(HTMLParser):
             self._flush()
         elif tag == 'b' and self.kind:
             self.buf.append('</b>')
+        elif tag == 'a' and self.kind:
+            self.buf.append('</a>')
 
     def handle_data(self, data):
         if self.in_main and self.started and self.kind:
@@ -95,14 +99,35 @@ def parse():
     return p.blocks
 
 
+LINK = re.compile(r'<a href="([^"]*)">(.*?)</a>')
+
+
+def _is_address(text):
+    """Link text that already shows where it points, such as a bare domain or an email."""
+    return bool(re.match(r'^[\w.+-]+(@|\.[a-z]{2,}(/|$)|/)', text.strip()))
+
+
+def links(markup, mode):
+    """Resolve <a> tags. Descriptive links also show their address so print and PDF readers can use them."""
+    def sub(m):
+        href, text = m.group(1).replace('&amp;', '&'), m.group(2).replace(' \u2197', '').strip()
+        if href.startswith('mailto:') or _is_address(text):
+            return text if mode != 'pdf' else '<a href="%s" color="#1D3557">%s</a>' % (m.group(1), text)
+        shown = re.sub(r'^https?://', '', href).rstrip('/')
+        if mode == 'pdf':
+            return '<a href="%s" color="#1D3557">%s</a> (%s)' % (m.group(1), text, shown)
+        return '%s (%s)' % (text, href)
+    return LINK.sub(sub, markup)
+
+
 def plain(markup):
     """ReportLab markup to plain text."""
-    t = markup.replace('<br/>', '\n').replace('<b>', '').replace('</b>', '')
+    t = links(markup, 'md').replace('<br/>', '\n').replace('<b>', '').replace('</b>', '')
     return t.replace('&amp;', '&').replace('&lt;', '<').replace('&gt;', '>')
 
 
 def md_inline(markup):
-    t = markup.replace('<b>', '**').replace('</b>', '**').replace('<br/>', '\n')
+    t = links(markup, 'md').replace('<b>', '**').replace('</b>', '**').replace('<br/>', '\n')
     return t.replace('&amp;', '&').replace('&lt;', '<').replace('&gt;', '>')
 
 
@@ -141,12 +166,12 @@ def build_pdf(blocks, path):
 
     navy = colors.HexColor('#1D3557')
     grey = colors.HexColor('#555555')
-    base = dict(fontName='Helvetica', fontSize=8.6, leading=11.2, textColor=colors.black)
+    base = dict(fontName='Helvetica', fontSize=8.6, leading=10.8, textColor=colors.black)
     st = {
         'h1': ParagraphStyle('h1', fontName='Helvetica-Bold', fontSize=21, leading=24, textColor=colors.black),
         'subtitle': ParagraphStyle('sub', fontName='Helvetica', fontSize=9, leading=12, textColor=navy, spaceAfter=3),
         'p': ParagraphStyle('p', spaceAfter=4, **base),
-        'contact': ParagraphStyle('c', spaceAfter=3, **{**base, 'leading': 11.2}),
+        'contact': ParagraphStyle('c', spaceAfter=3, **{**base, 'leading': 10.8}),
         'h2': ParagraphStyle('h2', fontName='Helvetica-Bold', fontSize=12, leading=15, spaceBefore=9, spaceAfter=3),
         'h3': ParagraphStyle('h3', fontName='Helvetica-Bold', fontSize=9, leading=11.5, textColor=navy, spaceBefore=6),
         'dates': ParagraphStyle('d', fontName='Helvetica', fontSize=8.2, leading=10.5, textColor=grey, spaceAfter=2),
@@ -161,7 +186,7 @@ def build_pdf(blocks, path):
         canvas.restoreState()
 
     doc = SimpleDocTemplate(str(path), pagesize=A4, leftMargin=16 * mm, rightMargin=16 * mm,
-                            topMargin=14 * mm, bottomMargin=16 * mm, title='Chigozie Nkwopara CV',
+                            topMargin=14 * mm, bottomMargin=14 * mm, title='Chigozie Nkwopara CV',
                             author='Chigozie Nkwopara')
     story, bullets = [], []
 
@@ -173,6 +198,7 @@ def build_pdf(blocks, path):
                                       bulletOffsetY=0))
             bullets = []
 
+    blocks = [(k, links(t, 'pdf')) for k, t in blocks]
     for kind, text in blocks:
         if kind != 'li':
             flush_bullets()

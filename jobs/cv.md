@@ -18,14 +18,14 @@ Business and commercial analyst with nearly four years of operational analytics 
 
 ## Projects
 
-### 30-Day Readmissions · Who should receive follow-up after discharge?
+### 30-Day Readmissions · What share of readmissions fell in the highest-risk fifth?
 Independent project · Oct 2026
 
 - Cleaned 101,766 hospital encounters (UCI public data) to 69,987 patients and built a logistic regression risk model in Python (test AUC 0.65): in the test set, the highest-risk fifth of patients accounted for 37.1% of recorded 30-day readmissions
 - Mapped the as-is and to-be discharge process, ran a gap analysis and wrote 15 MoSCoW-prioritised requirements with acceptance criteria, owners and traceability to the evidence
 - Found that the model flagged African American patients less often than white patients despite equal readmission rates (9.1%), and built a quarterly fairness check into the requirements
 - Built a 7-page Power BI report (DAX, Power Query) and an interactive web dashboard covering capacity planning, subgroup checks and a hypothetical business case
-chigozie-nkwopara.netlify.app/readmissions-case-study
+View readmissions dashboard and discharge process redesign (https://chigozie-nkwopara.netlify.app/readmissions-case-study)
 
 ### Online Sales Pricing & Cost · Where does an online shop actually make its money?
 Independent project, public sample data · 2026
@@ -34,7 +34,7 @@ Independent project, public sample data · 2026
 - Showed that electronics brings 43% of revenue but 28% of estimated contribution, and that a 5% electronics discount cuts its contribution by about 30%
 - Tested the cost assumptions across 10,000 scenarios: the electronics finding held in 99.9%, and the study flags which findings need real costs
 - Built a web scenario explorer to test discount, shipping and product-cost changes
-chigozie-nkwopara.netlify.app/pricing-cost-case-study
+View pricing analysis and discount scenario explorer (https://chigozie-nkwopara.netlify.app/pricing-cost-case-study)
 
 ### USAID Delivery Performance · Where are late deliveries concentrated?
 Independent project · 2026
@@ -43,14 +43,14 @@ Independent project · 2026
 - Showed a 17.2% late-delivery rate for regional distribution centre shipments with no defined Incoterm, against 5.3% for direct vendor delivery, and recommended a targeted route and customs review
 - Found and fixed 2 data-integrity faults that distorted freight-cost averages by 30–40% and doubled row counts in Power Query
 - Built a Random Forest classifier with training-only preprocessing (ROC-AUC 0.82, 90% recall on late shipments)
-chigozie-nkwopara.netlify.app/usaid-case-study
+View delivery performance analysis and data-quality fixes (https://chigozie-nkwopara.netlify.app/usaid-case-study)
 
 ### Stockroom Inventory Diagnostic · Which inventory issues deserve attention first?
 Independent project, synthetic data · 2026
 
 - Built a 5-page Power BI report with a star-schema model, DAX and Power Query across 3,204 SKUs
 - Wrote Pearson correlation measures in DAX and tested a slotting hypothesis (near-zero link between popularity and pick time)
-chigozie-nkwopara.netlify.app/warehouse-case-study
+View stockroom inventory diagnostic report (https://chigozie-nkwopara.netlify.app/warehouse-case-study)
 
 ## Professional Experience
 
@@ -74,6 +74,7 @@ Jan 2020 – Oct 2023
 - Raised the on-time delivery rate by 12% and cut logistics costs by 8% (relative changes in branch tracking) through route and delivery analysis
 - Gathered requirements from suppliers, managers and warehouse staff and built KPI reports for stock and delivery performance
 - Analysed stock and delivery data in Microsoft Excel using VLOOKUP and XLOOKUP and descriptive statistics (mean, median, percentiles), with pivot tables, SUMIFS, conditional formatting and charts for reporting
+How I changed stock checks before dispatch (https://chigozie-nkwopara.netlify.app/fulfilment-case-study)
 
 ### Career break
 2017 – 2019
@@ -84,7 +85,7 @@ Travelled to Vietnam and volunteered teaching English to children before returni
 Jan 2015 – Apr 2017
 
 - Managed 200+ retail, wholesale and hospitality outlets, achieving 95–110% of monthly volume and revenue targets
-- When daily figures showed missed targets, reviewed visit patterns with van sales reps, found routes that doubled back and outlets needing morning visits, revised the routes together and tracked daily sales against target
+- Reviewed missed daily targets with van sales reps, found routes that doubled back and outlets needing morning visits, revised routes together and tracked daily sales against target
 - Grew territory sales by about 15% a year, opening 30+ new outlets in 12 months
 - Tracked sales KPIs to prioritise underperforming accounts, improving their sales by 10–12%
 - Used SAP ERP for weekly sales reporting and KPI review; supported forecasting, market intelligence and customer and distributor relationships
