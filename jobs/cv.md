@@ -21,7 +21,7 @@ Business and commercial analyst with nearly four years of operational analytics 
 ### 30-Day Readmissions · Who should receive follow-up after discharge?
 Independent project · Oct 2026
 
-- Cleaned 101,766 hospital encounters (UCI public data) to 69,987 patients and built a logistic regression risk model in Python (test AUC 0.65): following up the highest-risk 20% reaches 37% of 30-day readmissions
+- Cleaned 101,766 hospital encounters (UCI public data) to 69,987 patients and built a logistic regression risk model in Python (test AUC 0.65): in the test set, the highest-risk fifth of patients accounted for 37.1% of recorded 30-day readmissions
 - Mapped the as-is and to-be discharge process, ran a gap analysis and wrote 15 MoSCoW-prioritised requirements with acceptance criteria, owners and traceability to the evidence
 - Found that the model flagged African American patients less often than white patients despite equal readmission rates (9.1%), and built a quarterly fairness check into the requirements
 - Built a 7-page Power BI report (DAX, Power Query) and an interactive web dashboard covering capacity planning, subgroup checks and a hypothetical business case
