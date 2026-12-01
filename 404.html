@@ -6,12 +6,16 @@
 <meta name="robots" content="noindex">
 <title>Page not found | Chigozie Nkwopara</title>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="preload" href="/assets/fonts/fraunces-wght.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/bricolage-wght.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/site.css">
+<script>try{var t=localStorage.getItem('theme');if(t==='dark'||(t===null&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark'}catch(e){}</script>
 </head>
 <body>
-<main id="main" style="max-width:36rem;margin:20vh auto;padding:0 1rem">
-<h1>Page not found</h1>
-<p>That page does not exist. Try the <a href="/">home page</a> or the <a href="/cv">CV</a>.</p>
+<header class="nav"><a class="brand" href="/" aria-label="Chigozie Nkwopara home"><span class="monogram">CN<span>.</span></span><span>Chigozie Nkwopara</span></a><nav aria-label="Main navigation"><a href="/#projects">Work</a><a href="/work-with-me">Work with me</a><a class="nav-cv" href="/cv">View CV <span aria-hidden="true">↗</span></a></nav></header>
+<main id="main" class="notfound">
+<p class="eyebrow">Error 404</p>
+<h1>That page is <em>missing</em>.</h1>
+<p>It may have moved or never existed. Try the <a href="/">home page</a> or the <a href="/cv">CV</a>.</p>
+<div class="actions"><a class="btn" href="/">Back to home <span aria-hidden="true">↗</span></a><a class="btn secondary" href="/cv">View my CV ↗</a></div>
 </main>
 </body>
 </html>
