@@ -1,0 +1,35 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap');
+#warehouse-story{color-scheme:light dark;font:1rem/1.4 "Instrument Sans",Arial,sans-serif}
+#warehouse-story :is(p,h2,dl,dd){margin:0}
+#warehouse-story .scene{color:#f8efd8;background:radial-gradient(ellipse at top right,#2c5142,#172d27 70%);padding:clamp(16px,4vw,36px)}
+#warehouse-story .label{font-size:.75rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase}
+#warehouse-story h2{font-family:"Bricolage Grotesque Variable","Instrument Sans",Arial,sans-serif;font-size:clamp(1.65rem,5.4vw,3.4rem);font-weight:700;line-height:1.06;letter-spacing:-.025em;margin:.25em 0 .65em}
+#warehouse-story .layout{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:clamp(12px,4vw,40px)}
+#warehouse-story .rack{border-inline:2px solid #789888;padding:.45em .55em 0}
+#warehouse-story .shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35em;border-bottom:3px solid #789888;padding:.5em 0 .25em}
+#warehouse-story .shelf b{min-height:clamp(28px,6vw,58px);border-radius:2px;background:linear-gradient(90deg,transparent 44%,#846b44 44% 56%,transparent 56%),#cfad79}
+#warehouse-story .shelf .missing{display:grid;place-items:center;background:none;border:1px dashed #f1b970;color:#f1b970}
+#warehouse-story .ticket{background:#f7efd9;color:#243329;padding:clamp(8px,2vw,20px);transform:rotate(2deg);box-shadow:3px 6px 0 #15241c}
+#warehouse-story .ticket dl{margin:.4em 0}
+#warehouse-story .ticket dl div{display:flex;gap:.3em;justify-content:space-between;border-bottom:1px dotted #8a8b78;padding:.22em 0;font-size:.85rem}
+#warehouse-story .ticket dd{font-weight:700;font-variant-numeric:tabular-nums}
+#warehouse-story .stamp{color:#874121;font-weight:700;font-size:.8rem}
+#warehouse-story[data-revised] .stamp{color:#245b3d}
+#warehouse-story .route{position:relative;display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:2.2em;margin:1.4em 0 .75em;text-align:center}
+#warehouse-story .route>span{display:grid;justify-items:center;gap:.2em;border-bottom:1px solid #789888;padding:.35em;font-size:.85rem}
+#warehouse-story .flag{position:absolute;bottom:0;width:33.333%;transform:translateX(100%);transition:transform .7s cubic-bezier(.2,.85,.28,1)}
+#warehouse-story .flag b{display:inline-block;background:#f1b970;color:#213227;padding:.3em .45em;border-radius:2px;font-size:.8rem}
+#warehouse-story[data-revised] .flag{transform:translateX(0)}
+#warehouse-story[data-revised] .flag b{background:#ade2bd}
+#warehouse-story button{font:inherit;font-size:.88rem;font-weight:700;color:#213227;background:#f8efd8;border:0;padding:.7em .85em;min-height:44px;border-radius:3px}
+#warehouse-story .caption{font-size:.88rem;margin-top:.5em}
+#warehouse-story footer{display:flex;flex-wrap:wrap;gap:.25em 1.2em;background:light-dark(#eee8d8,#263b32);color:light-dark(#243329,#f8f0d9);padding:.7em clamp(16px,4vw,36px)}
+#warehouse-story footer small{flex-basis:100%}
+@media(prefers-reduced-motion:reduce){#warehouse-story .flag{transition:none}}
+
+#warehouse-story{margin:1.25rem 0}
+#warehouse-story .scene p{color:inherit}
+#warehouse-story .ticket .stamp{color:#874121}
+#warehouse-story[data-revised] .ticket .stamp{color:#245b3d}
+#warehouse-story .station-icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}
+#warehouse-story button[hidden]{display:none}
