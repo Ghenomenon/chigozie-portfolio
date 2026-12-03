@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Chigozie Nkwopara, a business and commercial analyst in Newcastle. Case studies in stock, sales and healthcare data.">
+<title>Chigozie Nkwopara | Business and commercial analyst</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<header class="container nav">
+  <b>Chigozie Nkwopara</b>
+  <nav aria-label="Main"><ul><li><a href="#work">Work</a></li><li><a href="#tools">Tools</a></li><li><a href="#contact">Contact</a></li></ul></nav>
+</header>
+<main>
+<section class="container hero">
+  <div>
+    <h1>Sales and stock data, read plainly.</h1>
+    <p class="lead">Business analyst in Newcastle, open to UK analyst roles.</p>
+    <div class="actions"><a class="btn btn--primary" href="#work">Read the case studies</a><a class="btn" href="/cv">View CV</a></div>
+  </div>
+  <div class="sheet">
+    <table>
+      <thead><tr><th>Case study results</th><th class="num">Result</th></tr></thead>
+      <tbody>
+        <tr class="point"><td>Stock discrepancies</td><td class="num">15% fewer</td></tr>
+        <tr><td>On-time delivery</td><td class="num">12% higher</td></tr>
+        <tr><td>USAID shipments analysed</td><td class="num">10,324</td></tr>
+        <tr><td>Readmissions, riskiest fifth</td><td class="num">37.1%</td></tr>
+        <tr><td>Territory covered</td><td class="num">200+ outlets</td></tr>
+      </tbody>
+      <caption>Branch figures from internal tracking, 2020 to 2023.</caption>
+    </table>
+  </div>
+</section>
+
+<section class="band" id="work"><div class="container split">
+  <h2>Selected work</h2>
+  <div class="index">
+    <a href="/fulfilment-case-study"><strong>Fulfilment</strong><span>Catching stock discrepancies before picking.</span><em>Operations</em></a>
+    <a href="/pricing-cost-case-study#explorer"><strong>Pricing</strong><span>How does a discount change what an online shop keeps?</span><em>240 orders</em></a>
+    <a href="/usaid-case-study"><strong>Deliveries</strong><span>Where were late deliveries concentrated?</span><em>10,324 shipments</em></a>
+    <a href="/warehouse-case-study"><strong>Inventory</strong><span>Which stock issues need attention first?</span><em>3,204 SKUs</em></a>
+    <a href="/readmissions-case-study"><strong>Readmissions</strong><span>Where did readmissions concentrate?</span><em>Power BI, Python</em></a>
+    <a href="/childcare-retention-case-study"><strong>Childcare</strong><span>Should a provider fund a £20,000 retention pilot?</span><em>12 months</em></a>
+  </div>
+</div></section>
+
+<section class="band"><div class="container split">
+  <div><h2>Electronics earned less than it sold</h2><p style="margin-top:var(--space-lg)">Across 240 sample orders, electronics made 43% of revenue and 28% of estimated contribution.</p></div>
+  <figure class="chart" style="margin:0">
+    <svg viewBox="0 0 640 220" role="img" aria-label="Electronics share of revenue 43 percent, share of estimated contribution 28 percent, on a 0 to 100 percent scale">
+      <g class="grid"><line x1="150" y1="20" x2="150" y2="180"/><line x1="310" y1="20" x2="310" y2="180"/><line x1="470" y1="20" x2="470" y2="180"/><line x1="630" y1="20" x2="630" y2="180"/></g>
+      <text class="lab" x="150" y="204" text-anchor="middle">0%</text><text class="lab" x="310" y="204" text-anchor="middle">25%</text><text class="lab" x="470" y="204" text-anchor="middle">50%</text><text class="lab" x="630" y="204" text-anchor="end">100%</text>
+      <text class="lab" x="0" y="62">Revenue</text><rect class="bar" x="150" y="40" width="206" height="40"/><text x="366" y="67">43%</text>
+      <text class="lab" x="0" y="132">Contribution</text><rect class="bar bar--a" x="150" y="110" width="134" height="40"/><text x="294" y="137">28%</text>
+    </svg>
+  </figure>
+</div></section>
+
+<section class="band" id="tools"><div class="container split">
+  <h2>Tools I built</h2>
+  <figure class="shot"><div data-slot="shot" data-alt="Warehouse inventory dashboard"></div><figcaption>Warehouse inventory dashboard, from the inventory case study.</figcaption></figure>
+</div></section>
+</main>
+
+<footer class="foot" id="contact"><div class="container">
+  <h2>Open to UK analyst roles.</h2>
+  <div class="actions"><a class="btn btn--on-ink" href="mailto:nkwoparachigozie@gmail.com">Email me</a><a class="btn" href="https://www.linkedin.com/in/chigozie-nkwopara/">LinkedIn</a></div>
+  <small>Chigozie Nkwopara, Newcastle upon Tyne.</small>
+</div></footer>
+<script>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
+document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });
+hallmarkSlots({shot: '../../assets/warehouse-overview.png'});</script>
+</body>
+</html>

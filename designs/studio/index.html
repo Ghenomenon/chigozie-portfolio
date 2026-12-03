@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Chigozie Nkwopara, a business and commercial analyst in Newcastle. Case studies in stock, sales and healthcare data.">
+<title>Chigozie Nkwopara | Business and commercial analyst</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hedvig+Letters+Serif:opsz@12..24&family=Geist:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<div class="top">
+<div class="proof" aria-hidden="true"></div>
+<header class="container nav">
+  <b>Chigozie Nkwopara</b>
+  <nav aria-label="Main"><ul><li><a href="#index">Work</a></li><li><a href="#tools">Tools</a></li><li><a href="#about">About</a></li><li><a href="#contact">Contact</a></li></ul></nav>
+</header>
+<main>
+<section class="container hero">
+  <h1 class="name">Chigozie Nkwopara</h1>
+  <p class="lead">Business analyst turning sales and stock data into decisions.</p>
+  <div class="actions"><a class="btn btn--primary" href="#index">See the work</a><a class="btn" href="/cv">View CV</a></div>
+</section>
+</div>
+
+<section class="section" id="index"><div class="container">
+  <h2>Selected work</h2>
+  <div class="set">
+    <details open><summary><span class="t">Inventory</span><span class="m">Power BI, 3,204 simulated SKUs</span></summary>
+      <div class="case"><div class="crop"><div data-slot="inv" data-alt="Warehouse inventory dashboard"></div></div><p>Which stock issues need attention first? <a href="/warehouse-case-study">Read the case</a></p></div></details>
+    <details><summary><span class="t">Readmissions</span><span class="m">Power BI and Python</span></summary>
+      <div class="case"><div class="crop"><div data-slot="rea" data-alt="Readmissions dashboard"></div></div><p>37.1% of readmissions fell in the highest-risk fifth. <a href="/readmissions-case-study">Read the case</a></p></div></details>
+    <details><summary><span class="t">Pricing</span><span class="m">SQL, 240 sample orders</span></summary>
+      <div class="case"><p>What does a discount leave after cost, fees and shipping? <a href="/pricing-cost-case-study#explorer">Open the explorer</a></p></div></details>
+    <details><summary><span class="t">Deliveries</span><span class="m">10,324 USAID shipments</span></summary>
+      <div class="case"><p>Where were late deliveries concentrated? <a href="/usaid-case-study">Read the case</a></p></div></details>
+    <details><summary><span class="t">Fulfilment</span><span class="m">P.N. Igweh Merchants</span></summary>
+      <div class="case"><p>Discrepancies fell 15%, on-time delivery rose 12%. <a href="/fulfilment-case-study">Read the case</a></p></div></details>
+  </div>
+</div></section>
+
+<section class="section" id="tools"><div class="container">
+  <h2>Tools I built</h2>
+  <div class="set"><a class="row" href="/jobs/"><span class="t">Job Radar</span><span class="m">UK analyst vacancies, scored daily</span></a><a class="row" href="/sponsor-radar/"><span class="t">Sponsor Radar</span><span class="m">Employers checked against the sponsor register</span></a></div>
+</div></section>
+
+<section class="section about" id="about"><div class="container">
+  <h2>About</h2>
+  <p>Sales and logistics taught me how decisions reach customers, stock and deliveries. An MSc in Business Analytics at Northumbria University added the training.</p>
+</div></section>
+</main>
+<footer class="foot" id="contact"><div class="container">
+  <h2>Open to UK analyst roles.</h2>
+  <div class="actions"><a class="btn btn--primary" href="mailto:nkwoparachigozie@gmail.com">Email me</a><a class="btn" href="https://www.linkedin.com/in/chigozie-nkwopara/">LinkedIn</a></div>
+</div></footer>
+<script>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
+document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });
+hallmarkSlots({inv:'../../assets/warehouse-overview.png', rea:'../../assets/readmissions-dashboard.png'});</script>
+</body>
+</html>
