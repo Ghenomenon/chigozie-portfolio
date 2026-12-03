@@ -1,0 +1,9 @@
+import {defineConfig} from 'vite';
+import react from '@vitejs/plugin-react';
+
+// Built output goes to ../app-dist so it never mixes with the static site.
+export default defineConfig({
+  plugins: [react()],
+  base: './',
+  build: {outDir: '../app-dist', emptyOutDir: true},
+});
