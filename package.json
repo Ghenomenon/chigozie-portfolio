@@ -7,6 +7,12 @@
     "test": "node --test netlify/lib/*.test.mjs"
   },
   "dependencies": {
-    "@netlify/blobs": "8.2.0"
+    "@astryxdesign/core": "^0.7.17",
+    "@astryxdesign/theme-neutral": "^0.7.17",
+    "@netlify/blobs": "8.2.0",
+    "@stylexjs/stylex": "^0.19.2"
+  },
+  "devDependencies": {
+    "@astryxdesign/cli": "^0.7.17"
   }
 }
