@@ -11,3 +11,6 @@ export default async (req) => {
   const result = await readAdvert(url);
   return new Response(JSON.stringify(result), { status: 200, headers });
 };
+
+// At most 20 calls a minute per visitor address. Stops anyone using this as a free page fetcher.
+export const config = { rateLimit: { windowLimit: 20, windowSize: 60, aggregateBy: ['ip', 'domain'] } };

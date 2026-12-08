@@ -20,3 +20,6 @@ export default async (req) => {
   });
   return new Response(JSON.stringify(json), { status, headers });
 };
+
+// At most 30 calls a minute per address. Slows down anyone guessing the token.
+export const config = { rateLimit: { windowLimit: 30, windowSize: 60, aggregateBy: ['ip', 'domain'] } };
