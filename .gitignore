@@ -3,3 +3,7 @@ Thumbs.db
 node_modules/
 .netlify/
 .env*
+.dev.vars
+*.pem
+*.key
+*.p12
