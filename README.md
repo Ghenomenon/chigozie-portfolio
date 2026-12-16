@@ -14,10 +14,11 @@ Source for [chigozie-nkwopara.netlify.app](https://chigozie-nkwopara.netlify.app
 
 - `jobs/`: Job Radar. A daily job list with a sponsor check.
 - `sponsor-radar/`: Sponsor Radar. Licensed sponsor employers and their job boards.
+- `rotary-hybrid/`: a rotary range extender simulator. One self-contained page with exact Wankel geometry and an estimated efficiency model. It is indexed and in the sitemap.
 - `goal/` and `scriptable/`: a private goal tracker for tablet and iPhone.
 - `netlify/functions/`: two functions, `advert.mjs` and `goal-sync.mjs`. Run their tests with `npm test`.
 
-These apps are not in the sitemap and carry `noindex`.
+Job Radar, Sponsor Radar and the goal tracker are not in the sitemap and carry `noindex`.
 
 ## Deploy
 
