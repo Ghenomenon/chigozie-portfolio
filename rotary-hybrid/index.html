@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rotary range extender simulator | Chigozie Nkwopara</title>
+<meta name="description" content="An interactive model of a Wankel rotary engine used as a hybrid range extender. Change the rotor geometry and battery size and compare fuel use with a stock 13B.">
+<link rel="canonical" href="https://chigozie-nkwopara.netlify.app/rotary-hybrid/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script>try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: instrument panel. Summary strip first, controls left, live charts right. */
+:root{
+  --bg:#f3f4f6; --panel:#ffffff; --panel2:#eef0f3; --ink:#15171c; --ink2:#5a606b; --line:#dcdfe5;
+  --accent:#257de0;
+  --s-stock:#8a909b; --s-yours:#6a4ce2; --s-hyb:#257de0;
+  --ph-intake:#00b894; --ph-comp:#f2a600; --ph-power:#ec4647; --ph-exh:#8a909b;
+  --good:#008a17; --warn:#b36b00;
+  --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1115; --panel:#171a20; --panel2:#1e222a; --ink:#eceef2; --ink2:#9aa1ad; --line:#2a2f38;
+    --accent:#338ced;
+    --s-stock:#8a909b; --s-yours:#9887ef; --s-hyb:#338ced;
+    --ph-intake:#00a888; --ph-comp:#d28e05; --ph-power:#eb6263; --ph-exh:#7b8190;
+    --good:#0aac23; --warn:#e0a030;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1115; --panel:#171a20; --panel2:#1e222a; --ink:#eceef2; --ink2:#9aa1ad; --line:#2a2f38;
+  --accent:#338ced;
+  --s-stock:#8a909b; --s-yours:#9887ef; --s-hyb:#338ced;
+  --ph-intake:#00a888; --ph-comp:#d28e05; --ph-power:#eb6263; --ph-exh:#7b8190;
+  --good:#0aac23; --warn:#e0a030;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:26px;line-height:1.2;margin:0 0 4px;font-weight:600;text-wrap:balance}
+h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin:0 0 10px;font-weight:600}
+p{margin:0}
+.sub{color:var(--ink2);max-width:70ch}
+.num{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+header{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.back{font-size:13px;color:var(--ink2);text-decoration:none;width:fit-content}
+.back:hover{color:var(--accent);text-decoration:underline}
+
+/* summary */
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.scn{display:flex;flex-direction:column;gap:6px}
+.scn .name{display:flex;align-items:center;gap:8px;font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.scn .big{font-size:34px;line-height:1.1;font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-weight:500}
+.scn .big small{font-size:13px;color:var(--ink2);font-weight:400;margin-left:6px}
+.bar{height:8px;border-radius:4px;background:var(--panel2);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;transition:width .25s}
+.delta{font-size:13px;color:var(--ink2)}
+.delta b{font-weight:600}
+.good{color:var(--good)}
+.warn{color:var(--warn)}
+
+/* main grid */
+.main{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:start}
+.controls{display:flex;flex-direction:column;gap:14px;position:sticky;top:12px}
+.group{display:flex;flex-direction:column;gap:10px}
+.field{display:flex;flex-direction:column;gap:2px}
+.field label{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.field label span.v{font-family:var(--font-mono);font-variant-numeric:tabular-nums;color:var(--ink)}
+.field .hint{font-size:12px;color:var(--ink2)}
+input[type=range]{width:100%;accent-color:var(--accent);margin:2px 0}
+select,button{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+button{cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.check{display:flex;align-items:flex-start;gap:8px;font-size:13px}
+.check input{margin-top:3px;accent-color:var(--accent)}
+.check small{display:block;color:var(--ink2);font-size:12px}
+.readouts{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;font-size:13px}
+.readouts div{display:flex;flex-direction:column}
+.readouts span.k{color:var(--ink2);font-size:12px}
+
+.charts{display:flex;flex-direction:column;gap:16px;min-width:0}
+.chart-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.chart-head h2{margin:0}
+.row2{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px}
+canvas{display:block;width:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin-top:6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.read{font-size:12px;color:var(--ink2);min-height:18px;margin-top:4px}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--ink2);font-weight:500;font-size:12px}
+.tablewrap{overflow-x:auto}
+details{font-size:13px;color:var(--ink2)}
+details summary{cursor:pointer;color:var(--ink)}
+details ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+
+@media (max-width:980px){
+  .main{grid-template-columns:minmax(0,1fr)}
+  .controls{position:static}
+  .row2{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .summary{grid-template-columns:minmax(0,1fr)}
+  .scn .big{font-size:30px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="/tools">&larr; Tools I built</a>
+    <h1>Rotary range extender simulator</h1>
+    <p class="sub">A Wankel engine runs as a generator at its best speed and load. A battery and electric motor drive the car. Change the rotor geometry and the hybrid layout. Compare fuel use and seal wear with a stock 13B driving the wheels directly. This is a modelling exercise. The efficiency figures are estimates, not test results.</p>
+  </header>
+
+  <section class="summary" aria-label="Fuel use summary" id="summary"></section>
+
+  <div class="main">
+    <aside class="card controls" aria-label="Controls">
+      <div class="group">
+        <h2>Rotor geometry</h2>
+        <div class="field"><label for="K">Ratio K = R / e <span class="v" id="vK"></span></label><input id="K" type="range" min="6" max="10" step="0.1"><span class="hint">Higher K lowers seal tilt. It lengthens the chamber.</span></div>
+        <div class="field"><label for="R">Rotor radius R <span class="v" id="vR"></span></label><input id="R" type="range" min="80" max="130" step="1"></div>
+        <div class="field"><label for="L">Rotor width L <span class="v" id="vL"></span></label><input id="L" type="range" min="50" max="130" step="1"></div>
+        <div class="field"><label for="CR">Compression ratio <span class="v" id="vCR"></span></label><input id="CR" type="range" min="8" max="13" step="0.1"><span class="hint">Higher ratio gives more cycle efficiency and a thinner chamber at top dead center.</span></div>
+      </div>
+      <div class="group">
+        <h2>Combustion and materials</h2>
+        <label class="check"><input type="checkbox" id="DI"><span>Direct injection, stratified<small>Less quench loss. Less pumping loss.</small></span></label>
+        <label class="check"><input type="checkbox" id="EGR"><span>Cooled exhaust gas recirculation<small>Lower pumping and heat loss.</small></span></label>
+        <label class="check"><input type="checkbox" id="MIL"><span>Late intake closing (Miller timing)<small>Higher expansion ratio. About 14 percent less peak torque.</small></span></label>
+        <label class="check"><input type="checkbox" id="CER"><span>Ceramic apex seals and coated housing<small>15 percent less friction. 40 percent less wear.</small></span></label>
+      </div>
+      <div class="group">
+        <h2>Hybrid layout</h2>
+        <div class="field"><label for="rotors">Rotors in the generator <span class="v" id="vrotors"></span></label><input id="rotors" type="range" min="1" max="2" step="1"></div>
+        <div class="field"><label for="bat">Battery <span class="v" id="vbat"></span></label><input id="bat" type="range" min="1" max="20" step="0.5"></div>
+        <div class="field"><label for="N">Generator speed <span class="v" id="vN"></span></label><input id="N" type="range" min="1500" max="6000" step="50"></div>
+        <div class="field"><label for="load">Generator load <span class="v" id="vload"></span></label><input id="load" type="range" min="0.3" max="1" step="0.01"></div>
+        <div class="tools"><button id="auto" class="primary" type="button">Find best set point</button><span class="hint" style="font-size:12px;color:var(--ink2)">Keeps load at or below 90 percent</span></div>
+        <div class="field"><label for="cycle">Drive cycle</label>
+          <select id="cycle"><option value="mixed">Mixed (city, road, motorway)</option><option value="urban">City stop and go</option><option value="highway">Motorway at 115 km/h</option></select></div>
+      </div>
+      <div class="group">
+        <h2>Your engine</h2>
+        <div class="readouts" id="readouts"></div>
+      </div>
+    </aside>
+
+    <div class="charts">
+      <section class="card">
+        <div class="chart-head"><h2>Rotor and chamber volume</h2>
+          <div class="tools"><button id="play" type="button">Pause</button>
+          <label style="font-size:13px;display:flex;gap:6px;align-items:center" for="spd">Speed <input id="spd" type="range" min="0.1" max="3" step="0.1" value="1" style="width:90px"></label></div></div>
+        <div class="row2">
+          <div><canvas id="rotor" aria-label="Rotor turning inside the epitrochoid housing"></canvas>
+            <div class="legend"><span><i style="background:var(--ph-intake)"></i>Intake</span><span><i style="background:var(--ph-comp)"></i>Compression</span><span><i style="background:var(--ph-power)"></i>Power</span><span><i style="background:var(--ph-exh)"></i>Exhaust</span></div>
+            <div class="read num" id="rotorRead"></div></div>
+          <div><canvas id="vol" aria-label="Chamber volume against shaft angle"></canvas>
+            <div class="read num" id="volRead">Hover the curve to read it.</div></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="chart-head"><h2>Brake efficiency map of your engine</h2></div>
+        <canvas id="map" aria-label="Efficiency against engine speed and load"></canvas>
+        <div class="legend"><span><i style="background:var(--s-yours);border-radius:50%"></i>Your engine driving the wheels, each second of the cycle</span><span><i style="background:var(--s-hyb);transform:rotate(45deg)"></i>Generator set point</span></div>
+        <div class="read num" id="mapRead">Hover the map to read it.</div>
+      </section>
+
+      <section class="card">
+        <div class="chart-head"><h2>Drive cycle, engine on-time and battery</h2></div>
+        <canvas id="cyc" aria-label="Speed, generator on-time and battery charge over the cycle"></canvas>
+        <div class="legend"><span><i style="background:var(--s-hyb);opacity:.25"></i>Generator running</span><span><i style="background:var(--ink)"></i>Speed</span><span><i style="background:var(--s-hyb)"></i>Battery charge</span></div>
+      </section>
+
+      <section class="card">
+        <div class="chart-head"><h2>Results</h2></div>
+        <div class="tablewrap"><table id="tbl"></table></div>
+        <details style="margin-top:12px"><summary>Model assumptions</summary>
+          <ul>
+            <li>Geometry is exact. Chamber area comes from the epitrochoid between two apex seals. Displacement per chamber matches 3&radic;3 &middot; L &middot; R &middot; e.</li>
+            <li>The efficiency model is a calibrated estimate, not a measurement. It combines an Otto cycle, a heat loss term that grows with the surface-to-volume ratio at top dead center, a quench factor and friction. The stock 13B peaks near 24 percent brake efficiency.</li>
+            <li>The car weighs 1,300 kg. Drag area is 0.62 m&sup2;. Rolling resistance is 0.010. The motor makes 90 kW. Regeneration recovers 65 percent of braking power.</li>
+            <li>The direct drive car has a fixed gear ratio, fuel cut on overrun and no start-stop. It idles at 900 rpm.</li>
+            <li>Seal wear index is a proxy. It multiplies sliding distance by a tilt factor and a load factor. The stock 13B on this cycle is 100.</li>
+            <li>The hybrid ends each cycle with a charge balance correction. Fuel use includes the cost of any battery energy used or stored.</li>
+          </ul></details>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+const TAU=Math.PI*2;
+function apex(a,k,R,e){const b=a/3+TAU*k/3;return [e*Math.cos(a)+R*Math.cos(b), e*Math.sin(a)+R*Math.sin(b)];}
+function housing(th,R,e){return [R*Math.cos(th)+e*Math.cos(3*th), R*Math.sin(th)+e*Math.sin(3*th)];}
+function chamberArea(a,k,R,e,n=120){
+  const t0=a/3+TAU*k/3, t1=t0+TAU/3; let A=0, prev=housing(t0,R,e), first=prev, arc=0;
+  for(let i=1;i<=n;i++){const p=housing(t0+(t1-t0)*i/n,R,e);A+=prev[0]*p[1]-p[0]*prev[1];arc+=Math.hypot(p[0]-prev[0],p[1]-prev[1]);prev=p;}
+  A+=prev[0]*first[1]-first[0]*prev[1];
+  const chord=Math.hypot(prev[0]-first[0],prev[1]-first[1]);
+  return {A:A/2,arc,chord};
+}
+
+const LHV_L=32.3e6; // J per litre gasoline
+
+function engineGeom(p){
+  const e=p.R/p.K, L=p.L;
+  let mn=1e18,mx=-1e18,lenAtMin=0;
+  for(let d=0;d<=540;d+=2){const c=chamberArea(d*Math.PI/180,0,p.R,e,80);if(c.A<mn){mn=c.A;lenAtMin=c.arc}if(c.A>mx)mx=c.A;}
+  const Vh=(mx-mn)*L;                       // mm3 per chamber
+  const Vmin=Vh/(p.CR-1);
+  // surface-to-volume at TDC, flat-slab model
+  const SV=2*L*lenAtMin/Vmin+2/L;           // 1/mm
+  // piston reference, same swept volume, square-ish bore/stroke 1.1
+  const b=Math.cbrt(4*Vh*1.1/Math.PI), A=Math.PI/4*b*b, h=Vmin/A;
+  const SVp=(2*A+Math.PI*b*h)/Vmin;
+  // seal tilt and perimeter
+  let tilt=0,per=0;const n=720;
+  for(let i=0;i<n;i++){const th=TAU*i/n;
+    const dx=-p.R*Math.sin(th)-3*e*Math.sin(3*th), dy=p.R*Math.cos(th)+3*e*Math.cos(3*th);
+    per+=Math.hypot(dx,dy)*TAU/n;
+    const nx=dy,ny=-dx,nl=Math.hypot(nx,ny); const rx=Math.cos(th),ry=Math.sin(th);
+    const ang=Math.acos(Math.abs((nx*rx+ny*ry)/nl)); if(ang>tilt)tilt=ang;}
+  return {e,Vh,Vmin,SV,SVp,tilt,per,Amin:mn,Amax:mx,Aeff:mn-Vmin/L};
+}
+
+const STOCK={K:7,R:105,L:80,CR:9,DI:false,EGR:false,MIL:false,CER:false};
+
+function engineModel(p,rotors,svRef){
+  const g=engineGeom(p);
+  const IMEPmax=11.5*(p.MIL?0.86:1);
+  const CRe=p.CR+(p.MIL?2.5:0);
+  const etaOtto=1-Math.pow(CRe,-0.3);
+  const q=p.DI?0.95:0.90;
+  const p0=0.7*(p.DI?0.5:1)*(p.EGR?0.7:1);
+  const fr=p.CER?0.85:1;
+  const Vh=g.Vh*1e-9; // m3
+  function FMEP(N){const n=N/1000;return fr*(0.8+0.22*n+0.04*n*n);}
+  function etaGross(N){
+    let hl=0.17*(g.SV/svRef)*Math.sqrt(2500/Math.max(N,800));
+    if(p.EGR)hl*=0.92; hl=Math.min(hl,0.5);
+    return etaOtto*0.78*(1-hl)*q;
+  }
+  function pmax(N){return (IMEPmax-FMEP(N))*1e5*Vh*rotors*N/60/1000;} // kW brake at full load (pumping ~0)
+  // fuel power (kW chemical) for brake power Pb (kW) at N. null if above capacity
+  function fuel(N,Pb){
+    const bmep=Pb*1000/(Vh*rotors*N/60)/1e5; // bar
+    const fm=FMEP(N);
+    // IMEP*(1+p0/IMEPmax)=bmep+fm+p0
+    const imep=(bmep+fm+p0)/(1+p0/IMEPmax);
+    if(imep>IMEPmax*1.0005)return null;
+    const Pind=imep*1e5*Vh*rotors*N/60/1000;
+    return {fuel:Pind/etaGross(N), imep, load:imep/IMEPmax};
+  }
+  function powerAt(N,load){const imep=load*IMEPmax;return (imep-p0*(1-load)-FMEP(N))*1e5*Vh*rotors*N/60/1000;}
+  function eta(N,load){const imep=load*IMEPmax;const bm=imep-p0*(1-load)-FMEP(N);if(bm<=0)return 0;
+    const Pind=imep*1e5*Vh*rotors*N/60/1000;return (Pind*bm/imep)/(Pind/etaGross(N));}
+  return {g,fuel,pmax,eta,powerAt,FMEP,IMEPmax,etaGross,rotors};
+}
+
+// drive cycles ---------------------------------------------------------
+function build(segs){const v=[0];const push=(a,b,t)=>{for(let i=1;i<=t;i++)v.push(a+(b-a)*i/t)};
+  let cur=0;for(const s of segs){const[tv,ta,tc,td,ts]=s;push(cur,tv,ta);push(tv,tv,tc);push(tv,0,td);push(0,0,ts);cur=0;}return v;}
+const CYC={
+ urban:build([[50,14,20,10,15],[35,10,15,8,20],[55,16,25,12,12],[45,12,18,9,25],[50,14,22,10,10],[30,8,12,7,18],[50,14,20,10,15],[40,11,16,9,20]]),
+ mixed:(()=>{const u=build([[50,14,20,10,15],[35,10,15,8,20],[55,16,25,12,12],[45,12,18,9,25]]);
+   const s=build([[70,20,60,15,8],[80,22,70,16,6]]);
+   const h=[0];for(let i=1;i<=30;i++)h.push(110*i/30);for(let i=1;i<=240;i++)h.push(110+8*Math.sin(i/22));for(let i=1;i<=22;i++)h.push(110*(1-i/22));
+   return u.concat(s,h);})(),
+ highway:(()=>{const h=[0];for(let i=1;i<=35;i++)h.push(115*i/35);for(let i=1;i<=420;i++)h.push(115+9*Math.sin(i/30));for(let i=1;i<=28;i++)h.push(115*(1-i/28));for(let i=0;i<10;i++)h.push(0);return h;})()
+};
+
+const VEH={m:1300,CdA:0.62,Crr:0.010,aux:0.5,etaDrive:0.88,etaMot:0.92,regen:0.65,etaGen:0.93,etaBat:0.97,pMot:90};
+function wheelPower(v0,v1){ // km/h -> kW
+  const a=((v1-v0)/3.6), v=(v0+v1)/2/3.6;
+  const F=VEH.m*a+0.5*1.2*VEH.CdA*v*v+VEH.Crr*VEH.m*9.81;
+  return F*v/1000;
+}
+
+function simDD(eng,cycle){
+  let fuelJ=0,dist=0,unmet=0,Eneed=0,Eon=0,wear=0,etaNum=0,etaDen=0;const pts=[];
+  const sv=eng.g.per/1000/180; // seal slide m per (rpm) -> v=sv*N
+  for(let t=1;t<cycle.length;t++){
+    const v0=cycle[t-1],v1=cycle[t],vm=(v0+v1)/2;dist+=vm/3600;
+    let Pw=wheelPower(v0,v1);let N=Math.max(900,35*vm);
+    let Pb=Math.max(0,Pw/VEH.etaDrive)+VEH.aux;
+    if(Pw<0&&vm>15){Pb=0;} // fuel cut on overrun
+    Eneed+=Math.max(0,Pw);
+    if(Pb>0){const cap=eng.pmax(N);let use=Pb;if(Pb>cap){unmet+=(Pb-cap);use=cap;}
+      const f=eng.fuel(N,use);fuelJ+=f.fuel*1000;Eon+=1;
+      wear+=eng.g.per/1000/180*N*(1+4*Math.tan(eng.g.tilt))*(0.4+0.6*f.load);
+      etaNum+=use;etaDen+=f.fuel;pts.push([N,f.load]);}
+  }
+  return {Lper100:fuelJ/LHV_L/dist*100,wear:wear/dist,eta:etaNum/Math.max(etaDen,1e-9),onShare:Eon/(cycle.length-1),unmet:unmet/Math.max(Eneed/0.88,1e-9),dist,pts};
+}
+
+function simHybrid(eng,cycle,bat_kWh,Ngen,loadGen){
+  const Ecap=bat_kWh*3.6e6; let E=0.5*Ecap; const E0=E;
+  const lo=0.45*Ecap, hi=0.58*Ecap;
+  const Pbatmax=Math.max(10,bat_kWh*6)*1000; // W
+  const cap=eng.pmax(Ngen);
+  const Pset=Math.min(cap*0.999,eng.powerAt(Ngen,loadGen));
+  let on=false,fuelJ=0,dist=0,wear=0,Eon=0,unmet=0,Eneed=0,etaN=0,etaD=0;
+  const Pb0=Math.max(0.1,Pset), f0=eng.fuel(Ngen,Pb0);
+  const socA=new Float32Array(cycle.length),onA=new Uint8Array(cycle.length);socA[0]=0.5;
+  for(let t=1;t<cycle.length;t++){
+    const v0=cycle[t-1],v1=cycle[t],vm=(v0+v1)/2;dist+=vm/3600;
+    let Pw=wheelPower(v0,v1)*1000;
+    let Pel=Pw>0?Math.min(Pw,VEH.pMot*1000)/VEH.etaMot:Pw*VEH.etaMot*VEH.regen;
+    if(Pw>VEH.pMot*1000)unmet+=Pw-VEH.pMot*1000;
+    Pel+=VEH.aux*1000; Eneed+=Math.max(0,Pw);
+    if(E<lo)on=true; if(E>hi)on=false;
+    let Pgen=0,fuelP=0,Pbr=0;
+    let needBoost=Pel>Pbatmax;
+    if(on||needBoost){
+      Pbr=Pb0*1000;let N=Ngen;
+      if(needBoost&&!on){ /* engine assists at set point */ }
+      Pgen=Pbr*VEH.etaGen;fuelP=f0.fuel*1000;Eon+=1;
+      wear+=eng.g.per/1000/180*N*(1+4*Math.tan(eng.g.tilt))*(0.4+0.6*f0.load);
+      etaN+=Pb0;etaD+=f0.fuel;
+    }
+    let Pbat=Pel-Pgen; // + discharges battery
+    if(Pbat>Pbatmax){unmet+=(Pbat-Pbatmax);Pbat=Pbatmax;}
+    E-= Pbat>0?Pbat/VEH.etaBat:Pbat*VEH.etaBat;
+    E=Math.max(0,Math.min(Ecap,E));
+    fuelJ+=fuelP;
+    socA[t]=E/Ecap;onA[t]=(on||needBoost)?1:0;
+  }
+  // charge-sustaining correction
+  const dE=E-E0; // + means stored energy gained
+  const etaChain=eng.eta(Ngen,loadGen)*VEH.etaGen*VEH.etaBat;
+  fuelJ-=dE/etaChain;
+  return {Lper100:Math.max(0,fuelJ)/LHV_L/dist*100,wear:wear/dist,eta:etaN/Math.max(etaD,1e-9),onShare:Eon/(cycle.length-1),unmet:unmet/Math.max(Eneed,1),dist,Pset:Pb0,cap,socEnd:E/Ecap,soc:socA,onA};
+}
+
+
+
+(function(){
+const $=id=>document.getElementById(id);
+const S={K:8,R:105,L:90,CR:9.5,DI:true,EGR:true,MIL:true,CER:true,rotors:1,bat:4,N:3000,load:0.85,cycle:'mixed'};
+const stockGeom=engineGeom(STOCK);
+const stockEng=engineModel(STOCK,2,stockGeom.SV);
+let mine=null,res=null,volTab=null,hoverVol=null;
+let playing=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let alpha=0,speedMul=1,last=performance.now();
+const stockCache={};
+
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+function isDark(){const t=document.documentElement.getAttribute('data-theme');if(t)return t==='dark';return window.matchMedia('(prefers-color-scheme: dark)').matches}
+function setup(c,h){const d=Math.min(window.devicePixelRatio||1,2);const w=c.clientWidth;c.style.height=h+'px';c.width=Math.round(w*d);c.height=Math.round(h*d);const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return{x,w,h}}
+const f1=v=>v.toFixed(1), f0=v=>Math.round(v).toLocaleString('en-US');
+function ramp(t){ // blue sequential, t 0..1 ; dark mode: low = dark
+  const steps=['#cce3fd','#b6d5f8','#9dc8f7','#84b9f3','#6aabf1','#519ced','#338ced','#257de0','#2370cd','#1b64be','#1757ac','#0f4a96','#0e3d7e'];
+  t=Math.max(0,Math.min(1,t));if(isDark())t=1-t; // dark: lighter = more
+  const i=Math.min(steps.length-1,Math.floor(t*steps.length));return steps[i];
+}
+function rampInv(t){return ramp(t)}
+
+function params(){return {K:S.K,R:S.R,L:S.L,CR:S.CR,DI:S.DI,EGR:S.EGR,MIL:S.MIL,CER:S.CER}}
+
+function recompute(){
+  const p=params();
+  mine=engineModel(p,S.rotors,stockGeom.SV);
+  const ddEng=engineModel(p,2,stockGeom.SV);
+  const cyc=CYC[S.cycle];
+  if(!stockCache[S.cycle])stockCache[S.cycle]=simDD(stockEng,cyc);
+  const A=stockCache[S.cycle];
+  const B=simDD(ddEng,cyc);
+  const C=simHybrid(mine,cyc,S.bat,S.N,S.load);
+  res={A,B,C,cyc,ddEng};
+  // volume table, one chamber, period 540 deg
+  volTab=new Float32Array(541);const g=mine.g;
+  for(let d=0;d<=540;d++){volTab[d]=Math.max(0,S.L*(chamberArea((d+90)*Math.PI/180,0,S.R,g.e,60).A-g.Aeff)/1000);}
+  render();
+}
+
+function render(){
+  const g=mine.g;
+  for(const k of ['K','R','L','CR','rotors','bat','N','load']){$(k).value=S[k]}
+  for(const k of ['DI','EGR','MIL','CER'])$(k).checked=S[k];
+  $('cycle').value=S.cycle;
+  $('vK').textContent=f1(S.K);$('vR').textContent=S.R+' mm';$('vL').textContent=S.L+' mm';$('vCR').textContent=f1(S.CR)+' : 1';
+  $('vrotors').textContent=S.rotors;$('vbat').textContent=f1(S.bat)+' kWh';$('vN').textContent=f0(S.N)+' rpm';$('vload').textContent=Math.round(S.load*100)+' %';
+  const cap=mine.pmax(S.N), Pb=Math.min(cap*0.999,mine.powerAt(S.N,S.load));
+  $('readouts').innerHTML=[
+    ['Eccentricity e',f1(g.e)+' mm'],['Displacement',S.rotors>1?f0(g.Vh/1000*S.rotors)+' cc, 2 rotors':f0(g.Vh/1000)+' cc'],
+    ['Surface to volume vs piston','x'+(g.SV/g.SVp).toFixed(2)],['Max seal tilt',(g.tilt*180/Math.PI).toFixed(1)+' deg'],
+    ['Seal sliding speed at set point',(g.per/1000/180*S.N).toFixed(1)+' m/s'],['Generator output',f1(Pb*VEH.etaGen)+' kW electric']
+  ].map(r=>'<div><span class="k">'+r[0]+'</span><span class="num">'+r[1]+'</span></div>').join('');
+  renderSummary();renderTable();drawMap();drawCycle();drawVol();drawRotor();
+}
+
+function renderSummary(){
+  const {A,B,C}=res;
+  const max=Math.max(A.Lper100,B.Lper100,C.Lper100)*1.05;
+  const items=[
+    ['Stock 13B, direct drive','var(--s-stock)',A,null],
+    ['Your engine, direct drive','var(--s-yours)',B,A],
+    ['Your engine, hybrid generator','var(--s-hyb)',C,A]];
+  $('summary').innerHTML=items.map(it=>{
+    const r=it[2],ref=it[3];let d='Baseline';
+    if(ref){const pc=(r.Lper100/ref.Lper100-1)*100;d='<b class="'+(pc<0?'good':'warn')+'">'+(pc>0?'+':'')+pc.toFixed(0)+' %</b> fuel against the stock 13B'}
+    return '<div class="card scn"><div class="name"><span class="dot" style="background:'+it[1]+'"></span>'+it[0]+'</div>'+
+     '<div class="big">'+r.Lper100.toFixed(1)+'<small>L / 100 km</small></div>'+
+     '<div class="bar"><i style="width:'+(r.Lper100/max*100)+'%;background:'+it[1]+'"></i></div><div class="delta">'+d+'</div></div>';
+  }).join('');
+}
+
+function renderTable(){
+  const {A,B,C}=res;
+  const w0=A.wear;
+  const rows=[['Stock 13B, direct drive','var(--s-stock)',A],['Your engine, direct drive','var(--s-yours)',B],['Your engine, hybrid generator','var(--s-hyb)',C]];
+  let h='<tr><th>Setup</th><th>Fuel, L/100 km</th><th>Engine efficiency</th><th>Engine on-time</th><th>Seal wear index</th><th>Unmet demand</th></tr>';
+  for(const r of rows){const x=r[2];
+    h+='<tr><td><span class="dot" style="display:inline-block;background:'+r[1]+';margin-right:8px"></span>'+r[0]+'</td><td class="num">'+x.Lper100.toFixed(2)+'</td><td class="num">'+(x.eta*100).toFixed(1)+' %</td><td class="num">'+Math.round(x.onShare*100)+' %</td><td class="num">'+Math.round(x.wear/w0*100)+'</td><td class="num">'+(x.unmet*100).toFixed(1)+' %</td></tr>';}
+  $('tbl').innerHTML=h;
+}
+
+/* ---------- rotor drawing ---------- */
+const PH=['--ph-intake','--ph-comp','--ph-power','--ph-exh'];
+function drawRotor(){
+  const c=$('rotor'),{x,w,h}=setup(c,Math.min(360,Math.max(260,c.clientWidth*0.9)));
+  const g=mine.g,R=S.R,e=g.e,a=alpha;
+  const sc=Math.min(w,h)/2/(R+e*1.1)*0.84, cx=w/2, cy=h/2;
+  const P=(px,py)=>[cx+px*sc,cy-py*sc];
+  const ink2=css('--ink2'),line=css('--line'),panel2=css('--panel2'),panel=css('--panel'),ink=css('--ink');
+  x.clearRect(0,0,w,h);
+  // housing
+  x.beginPath();for(let i=0;i<=360;i++){const t=TAU*i/360,hp=housing(t,R,e),q=P(hp[0],hp[1]);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])}x.closePath();
+  x.fillStyle=panel2;x.fill();x.lineWidth=2;x.strokeStyle=ink2;x.stroke();
+  x.save();x.clip();
+  // apexes
+  const ap=[0,1,2].map(k=>apex(a,k,R,e)); const C0=[e*Math.cos(a),e*Math.sin(a)];
+  const s=1.5*g.Aeff/(Math.sqrt(3)*R);   // flank sagitta from effective bulge area
+  function ctrl(k){const A=ap[k],B=ap[(k+1)%3];const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;let ox=mx-C0[0],oy=my-C0[1];const l=Math.hypot(ox,oy)||1;return[mx+ox/l*2*s,my+oy/l*2*s]}
+  // chambers
+  for(let k=0;k<3;k++){
+    const ph=((a*180/Math.PI+360*k-90)%1080+1080)%1080, st=Math.floor(ph/270);
+    const t0=(a+TAU*k)/3,t1=t0+TAU/3;
+    x.beginPath();
+    for(let i=0;i<=48;i++){const hp=housing(t0+(t1-t0)*i/48,R,e),q=P(hp[0],hp[1]);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])}
+    const cp=P(...ctrl(k)),to=P(...ap[k]);x.quadraticCurveTo(cp[0],cp[1],to[0],to[1]);x.closePath();
+    const burn=(st===2&&ph-540<70);
+    x.globalAlpha=burn?0.85:0.5;x.fillStyle=css(PH[st]);x.fill();x.globalAlpha=1;
+  }
+  // rotor body
+  x.beginPath();const p0=P(...ap[0]);x.moveTo(p0[0],p0[1]);
+  for(let k=0;k<3;k++){const cp=P(...ctrl(k)),to=P(...ap[(k+1)%3]);x.quadraticCurveTo(cp[0],cp[1],to[0],to[1])}
+  x.closePath();x.fillStyle=panel;x.globalAlpha=0.96;x.fill();x.globalAlpha=1;x.lineWidth=2;x.strokeStyle=ink;x.stroke();
+  x.restore();
+  // apex seals
+  for(const q of ap){const pq=P(q[0],q[1]);x.beginPath();x.arc(pq[0],pq[1],3.5,0,TAU);x.fillStyle=ink;x.fill()}
+  // eccentric
+  const o=P(0,0),cc=P(C0[0],C0[1]);
+  x.beginPath();x.arc(o[0],o[1],e*sc,0,TAU);x.setLineDash([3,3]);x.lineWidth=1;x.strokeStyle=ink2;x.stroke();x.setLineDash([]);
+  x.beginPath();x.moveTo(o[0],o[1]);x.lineTo(cc[0],cc[1]);x.lineWidth=2;x.strokeStyle=ink2;x.stroke();
+  x.beginPath();x.arc(o[0],o[1],4,0,TAU);x.fillStyle=ink2;x.fill();
+  x.beginPath();x.arc(cc[0],cc[1],4,0,TAU);x.fillStyle=css('--accent');x.fill();
+  // chamber labels, outside the housing
+  x.font='500 11px '+css('--font-body');x.fillStyle=ink;
+  const names=['Intake','Compression','Power','Exhaust'];
+  for(let k=0;k<3;k++){const ph=((a*180/Math.PI+360*k-90)%1080+1080)%1080,st=Math.floor(ph/270);
+    const tm=(a+TAU*k)/3+TAU/6,hp=housing(tm,R,e),l=Math.hypot(hp[0],hp[1]);const dx=hp[0]/l,dy=hp[1]/l;
+    const lp=P(hp[0]+dx*16/sc,hp[1]+dy*16/sc);
+    x.textAlign=dx>0.35?'left':dx<-0.35?'right':'center';
+    
+    x.fillStyle=ink;x.fillText(names[st],lp[0],lp[1]+4);}
+  const deg=((a*180/Math.PI)%360+360)%360, rot=((a/3*180/Math.PI)%360+360)%360;
+  $('rotorRead').textContent='Shaft '+Math.round(deg)+' deg, rotor '+Math.round(rot)+' deg. The rotor turns once for every three shaft turns.';
+}
+
+/* ---------- volume curve ---------- */
+function volAt(ph){ // ph deg in 0..1080 -> cc
+  const d=((ph%540)+540)%540,i=Math.floor(d),f=d-i;return volTab[i]*(1-f)+volTab[Math.min(540,i+1)]*f}
+function drawVol(){
+  const c=$('vol'),{x,w,h}=setup(c,Math.min(360,Math.max(260,c.clientWidth*0.62)));
+  const ink2=css('--ink2'),line=css('--line'),ink=css('--ink');
+  const m={l:46,r:26,t:26,b:34},pw=w-m.l-m.r,ph=h-m.t-m.b;
+  const vmax=Math.max(...volTab)*1.08;
+  const X=v=>m.l+v/1080*pw, Y=v=>m.t+ph-(v/vmax)*ph;
+  x.clearRect(0,0,w,h);
+  // bands
+  const names=['Intake','Compression','Power','Exhaust'];
+  for(let s=0;s<4;s++){x.globalAlpha=0.16;x.fillStyle=css(PH[s]);x.fillRect(X(s*270),m.t,X(270)-X(0),ph);x.globalAlpha=1;
+    x.fillStyle=ink2;x.font='500 11px '+css('--font-body');x.textAlign='center';x.fillText(names[s],X(s*270+135),m.t-8);}
+  // grid + axes
+  x.strokeStyle=line;x.lineWidth=1;x.font='11px '+css('--font-mono');x.fillStyle=ink2;
+  x.textAlign='right';
+  const vt=[0,Math.round(volAt(0)),Math.round(Math.max(...volTab))];
+  for(const v of [...new Set(vt)]){x.beginPath();x.moveTo(m.l,Y(v));x.lineTo(w-m.r,Y(v));x.stroke();x.fillText(v,m.l-6,Y(v)+4)}
+  x.textAlign='center';for(let d=0;d<=1080;d+=270){x.beginPath();x.moveTo(X(d),m.t);x.lineTo(X(d),m.t+ph+4);x.stroke();x.fillText(d+'°',X(d),h-18)}
+  x.fillText('Chamber phase, degrees of shaft rotation',m.l+pw/2,h-3);
+  x.save();x.translate(11,m.t+ph/2);x.rotate(-Math.PI/2);x.fillText('cc',0,0);x.restore();
+  // curve
+  x.beginPath();for(let d=0;d<=1080;d+=4){const q=[X(d),Y(volAt(d))];d?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])}
+  x.lineWidth=2.2;x.strokeStyle=ink;x.stroke();
+  // chamber dots
+  const a=alpha*180/Math.PI;
+  for(let k=0;k<3;k++){const p=((a+360*k-90)%1080+1080)%1080,st=Math.floor(p/270);
+    x.beginPath();x.arc(X(p),Y(volAt(p)),5.5,0,TAU);x.fillStyle=css(PH[st]);x.fill();x.lineWidth=2;x.strokeStyle=css('--panel');x.stroke();}
+  if(hoverVol!=null){x.strokeStyle=ink2;x.setLineDash([3,3]);x.beginPath();x.moveTo(X(hoverVol),m.t);x.lineTo(X(hoverVol),m.t+ph);x.stroke();x.setLineDash([]);
+    x.beginPath();x.arc(X(hoverVol),Y(volAt(hoverVol)),4,0,TAU);x.fillStyle=ink;x.fill();
+    $('volRead').textContent=names[Math.floor(hoverVol/270)]+' at '+Math.round(hoverVol)+' deg: '+volAt(hoverVol).toFixed(0)+' cc, compression ratio so far '+((volAt(hoverVol)+mine.g.Vmin/1000)/(mine.g.Vmin/1000)).toFixed(1)+' : 1';}
+}
+$('vol').addEventListener('mousemove',ev=>{const r=ev.target.getBoundingClientRect();const px=ev.clientX-r.left;const pw=r.width-46-26;hoverVol=Math.max(0,Math.min(1080,(px-46)/pw*1080));if(!playing)drawVol()});
+$('vol').addEventListener('mouseleave',()=>{hoverVol=null;$('volRead').textContent='Hover the curve to read it.';if(!playing)drawVol()});
+
+/* ---------- efficiency map ---------- */
+let mapGeo=null;
+function drawMap(){
+  const c=$('map'),{x,w,h}=setup(c,Math.min(380,Math.max(260,c.clientWidth*0.42)));
+  const ink2=css('--ink2'),line=css('--line'),ink=css('--ink');
+  const m={l:50,r:62,t:10,b:38},pw=w-m.l-m.r,ph=h-m.t-m.b;
+  const N0=1000,N1=7000,L0=0.1,L1=1.0,Emax=0.30,Emin=0.10;
+  const X=n=>m.l+(n-N0)/(N1-N0)*pw, Y=l=>m.t+ph-(l-L0)/(L1-L0)*ph;
+  mapGeo={m,pw,ph,N0,N1,L0,L1};
+  x.clearRect(0,0,w,h);
+  const cw=6;
+  for(let px=0;px<pw;px+=cw)for(let py=0;py<ph;py+=cw){
+    const n=N0+(px+cw/2)/pw*(N1-N0),l=L1-(py+cw/2)/ph*(L1-L0);
+    const e=mine.eta(n,l);x.fillStyle=ramp((e-Emin)/(Emax-Emin));x.fillRect(m.l+px,m.t+py,cw+0.5,cw+0.5)}
+  // frame, axes
+  x.strokeStyle=line;x.lineWidth=1;x.strokeRect(m.l,m.t,pw,ph);
+  x.font='11px '+css('--font-mono');x.fillStyle=ink2;x.textAlign='center';
+  for(let n=1000;n<=7000;n+=1000){x.fillText(n/1000+'k',X(n),m.t+ph+16)}
+  x.fillText('Engine speed, rpm',m.l+pw/2,h-4);
+  x.textAlign='right';for(let l=0.2;l<=1.001;l+=0.2){x.fillText(Math.round(l*100)+'%',m.l-6,Y(l)+4)}
+  x.save();x.translate(11,m.t+ph/2);x.rotate(-Math.PI/2);x.textAlign='center';x.fillText('Load',0,0);x.restore();
+  // max load line (capability) is the top edge. DD points
+  x.fillStyle=css('--s-yours');
+  const pts=res.B.pts;for(let i=0;i<pts.length;i+=2){const p=pts[i];if(p[0]<N0||p[0]>N1)continue;x.globalAlpha=0.35;x.beginPath();x.arc(X(p[0]),Y(Math.max(L0,p[1])),2.6,0,TAU);x.fill()}
+  x.globalAlpha=1;
+  // set point
+  const sx=X(S.N),sy=Y(S.load);x.save();x.translate(sx,sy);x.rotate(Math.PI/4);x.fillStyle=css('--s-hyb');x.strokeStyle='#fff';x.lineWidth=2;x.fillRect(-7,-7,14,14);x.strokeRect(-7,-7,14,14);x.restore();
+  // colorbar
+  const bx=w-m.r+16,bw=12;for(let i=0;i<ph;i++){const t=1-i/ph;x.fillStyle=ramp(t);x.fillRect(bx,m.t+i,bw,1.5)}
+  x.strokeStyle=line;x.strokeRect(bx,m.t,bw,ph);x.fillStyle=ink2;x.textAlign='left';x.font='11px '+css('--font-mono');
+  for(const e of [0.10,0.20,0.30]){const yy=m.t+ph-(e-Emin)/(Emax-Emin)*ph;x.fillText(Math.round(e*100)+'%',bx+bw+4,yy+4)}
+}
+$('map').addEventListener('mousemove',ev=>{if(!mapGeo)return;const r=ev.target.getBoundingClientRect();const g=mapGeo;const px=ev.clientX-r.left-g.m.l,py=ev.clientY-r.top-g.m.t;
+  if(px<0||py<0||px>g.pw||py>g.ph){$('mapRead').textContent='Hover the map to read it.';return}
+  const n=g.N0+px/g.pw*(g.N1-g.N0),l=g.L1-py/g.ph*(g.L1-g.L0);
+  $('mapRead').textContent=f0(n)+' rpm, '+Math.round(l*100)+'% load: brake efficiency '+(mine.eta(n,l)*100).toFixed(1)+' %'});
+$('map').addEventListener('mouseleave',()=>{$('mapRead').textContent='Hover the map to read it.'});
+
+/* ---------- cycle strip ---------- */
+function drawCycle(){
+  const c=$('cyc'),{x,w,h}=setup(c,300);
+  const ink2=css('--ink2'),line=css('--line'),ink=css('--ink'),hyb=css('--s-hyb');
+  const m={l:46,r:16},pw=w-m.l-m.r;
+  const p1={t:10,h:150},p2={t:196,h:64};
+  const cyc=res.cyc,T=cyc.length-1,vmax=Math.ceil(Math.max(...cyc)*1.05/40)*40;
+  const X=t=>m.l+t/T*pw;
+  x.clearRect(0,0,w,h);
+  const on=res.C.onA;
+  function shade(p){x.fillStyle=hyb;x.globalAlpha=0.2;let t=1;while(t<=T){if(on[t]){let u=t;while(u<=T&&on[u])u++;x.fillRect(X(t-1),p.t,X(u-1)-X(t-1),p.h);t=u}else t++}x.globalAlpha=1;x.strokeStyle=line;x.lineWidth=1;x.strokeRect(m.l,p.t,pw,p.h)}
+  shade(p1);shade(p2);
+  x.font='11px '+css('--font-mono');x.fillStyle=ink2;
+  const Yv=v=>p1.t+p1.h-v/vmax*p1.h, Ys=s=>p2.t+p2.h-s*p2.h;
+  x.textAlign='right';for(let v=0;v<=vmax;v+=40)x.fillText(v,m.l-6,Yv(v)+4);
+  for(const s of [0,0.5,1])x.fillText(Math.round(s*100)+'%',m.l-6,Ys(s)+4);
+  x.textAlign='left';x.fillText('Speed, km/h',m.l+6,p1.t+14);x.fillText('Battery charge',m.l+6,p2.t+14);
+  x.textAlign='center';const step=T>600?200:100;for(let tt=0;tt<=T;tt+=step)x.fillText(tt+' s',X(tt),p2.t+p2.h+16);
+  x.beginPath();for(let i=0;i<=T;i++){i?x.lineTo(X(i),Yv(cyc[i])):x.moveTo(X(i),Yv(cyc[i]))}x.lineWidth=1.6;x.strokeStyle=ink;x.stroke();
+  const soc=res.C.soc;x.beginPath();for(let i=0;i<=T;i++){i?x.lineTo(X(i),Ys(soc[i])):x.moveTo(X(i),Ys(soc[i]))}x.lineWidth=2.2;x.strokeStyle=hyb;x.stroke();
+  x.beginPath();x.arc(X(T),Ys(soc[T]),4,0,TAU);x.fillStyle=hyb;x.fill();
+}
+
+/* ---------- controls ---------- */
+for(const k of ['K','R','L','CR','rotors','bat','N','load']){$(k).addEventListener('input',e=>{S[k]=parseFloat(e.target.value);recompute()})}
+for(const k of ['DI','EGR','MIL','CER']){$(k).addEventListener('change',e=>{S[k]=e.target.checked;recompute()})}
+$('cycle').addEventListener('change',e=>{S.cycle=e.target.value;recompute()});
+$('auto').addEventListener('click',()=>{
+  const eng=mine;let best=-1,bn=S.N,bl=S.load;
+  for(let n=1500;n<=4500;n+=50)for(let l=0.4;l<=0.9001;l+=0.01){const e=eng.eta(n,l);if(e>best&&eng.powerAt(n,l)<eng.pmax(n)){best=e;bn=n;bl=l}}
+  S.N=bn;S.load=Math.round(bl*100)/100;recompute();
+});
+$('play').addEventListener('click',()=>{playing=!playing;$('play').textContent=playing?'Pause':'Play';last=performance.now()});
+$('spd').addEventListener('input',e=>{speedMul=parseFloat(e.target.value)});
+$('play').textContent=playing?'Pause':'Play';
+
+function frame(now){
+  const dt=Math.min(0.05,(now-last)/1000);last=now;
+  if(playing){alpha+=dt*speedMul*TAU*0.6;if(alpha>TAU*3)alpha-=TAU*3;drawRotor();drawVol()}
+  requestAnimationFrame(frame)
+}
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{render()},120)});
+new MutationObserver(()=>render()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>render());
+recompute();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
