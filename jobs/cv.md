@@ -6,7 +6,7 @@ chigozie-nkwopara.netlify.app · linkedin.com/in/chigozie-nkwopara · github.com
 
 ## Profile
 
-Business and commercial analyst with nearly four years of operational analytics at a logistics business: built stock and delivery KPI reports, gathered requirements and used route and delivery analysis. Branch tracking showed 12% higher on-time delivery and 8% lower logistics costs. MSc Business Analytics (Commendation) and earlier brewery sales experience. Works with Power BI, SQL, Excel and requirements and process analysis. Portfolio projects cover pricing and margin, healthcare, delivery performance and inventory, with assumptions and limitations documented. Seeking UK Business Analyst, Commercial Analyst, Reporting / MI Analyst and Data / BI Analyst roles.
+Business and commercial analyst with nearly four years of operational analytics at a logistics business: built stock and delivery KPI reports, gathered requirements and used route and delivery analysis. Branch tracking reported a 12% relative increase in the on-time delivery rate and 8% lower logistics costs. MSc Business Analytics (Commendation) and earlier brewery sales experience. Works with Power BI, SQL, Excel and requirements and process analysis. Portfolio projects cover pricing and margin, healthcare, delivery performance and inventory, with assumptions and limitations documented. Seeking UK Business Analyst, Commercial Analyst, Reporting / MI Analyst and Data / BI Analyst roles.
 
 ## Skills
 
@@ -15,42 +15,6 @@ Business and commercial analyst with nearly four years of operational analytics 
 **Analytics:** descriptive (mean, median, percentiles, KPI reporting), diagnostic (statistical testing, root-cause and subgroup analysis), predictive (regression and classification models, forecasting), prescriptive (scenario and capacity modelling, recommendations)
 
 **Business analysis:** requirements elicitation, stakeholder interviews, as-is and to-be process mapping, gap analysis, MoSCoW prioritisation, user stories and acceptance criteria, UAT scenarios, business cases
-
-## Projects
-
-### 30-Day Readmissions · Who should receive follow-up after discharge?
-Independent project · Oct 2026
-
-- Cleaned 101,766 hospital encounters (UCI public data) to 69,987 patients and built a logistic regression risk model in Python (test AUC 0.65): in the test set, the highest-risk fifth of patients accounted for 37.1% of recorded 30-day readmissions
-- Mapped the as-is and to-be discharge process, ran a gap analysis and wrote 15 MoSCoW-prioritised requirements with acceptance criteria, owners and traceability to the evidence
-- Found that the model flagged African American patients less often than white patients despite equal readmission rates (9.1%), and built a quarterly fairness check into the requirements
-- Built a 7-page Power BI report (DAX, Power Query) and an interactive web dashboard covering capacity planning, subgroup checks and a hypothetical business case
-chigozie-nkwopara.netlify.app/readmissions-case-study
-
-### Online Sales Pricing & Cost · Where does an online shop actually make its money?
-Independent project, public sample data · 2026
-
-- Built a SQL Server cost model over 240 orders, with data checks, an assumptions table and one cost view that every query reads from
-- Showed that electronics brings 43% of revenue but 28% of estimated contribution, and that a 5% electronics discount cuts its contribution by about 30%
-- Tested the cost assumptions across 10,000 scenarios: the electronics finding held in 99.9%, and the study flags which findings need real costs
-- Built a web scenario explorer to test discount, shipping and product-cost changes
-chigozie-nkwopara.netlify.app/pricing-cost-case-study
-
-### USAID Delivery Performance · Where are late deliveries concentrated?
-Independent project · 2026
-
-- Analysed 10,324 health-commodity shipments to 43 countries using R, SQL, Power BI and Python
-- Showed a 17.2% late-delivery rate for regional distribution centre shipments with no defined Incoterm, against 5.3% for direct vendor delivery, and recommended a targeted route and customs review
-- Found and fixed 2 data-integrity faults that distorted freight-cost averages by 30–40% and doubled row counts in Power Query
-- Built a Random Forest classifier with training-only preprocessing (ROC-AUC 0.82, 90% recall on late shipments)
-chigozie-nkwopara.netlify.app/usaid-case-study
-
-### Stockroom Inventory Diagnostic · Which inventory issues deserve attention first?
-Independent project, synthetic data · 2026
-
-- Built a 5-page Power BI report with a star-schema model, DAX and Power Query across 3,204 SKUs
-- Wrote Pearson correlation measures in DAX and tested a slotting hypothesis (near-zero link between popularity and pick time)
-chigozie-nkwopara.netlify.app/warehouse-case-study
 
 ## Professional Experience
 
@@ -69,11 +33,11 @@ Nov 2023 – Jun 2025
 ### Branch & Logistics Coordinator (Operations and Data Analysis) · P.N. Igweh Merchants, Nigeria
 Jan 2020 – Oct 2023
 
-- Reduced stock discrepancies by 15% (relative change in branch tracking) by introducing regular inventory reconciliation
-- Increased orders processed per day by 10% (relative change in branch tracking) through changes to the picking and dispatch workflow
-- Raised the on-time delivery rate by 12% and cut logistics costs by 8% (relative changes in branch tracking) through route and delivery analysis
+- Introduced regular stock reconciliation, updated picking and dispatch, and analysed routes and deliveries
+- Branch tracking reported relative changes of 15% fewer stock discrepancies, 10% more orders processed per day, a 12% higher on-time delivery rate and 8% lower logistics costs
 - Gathered requirements from suppliers, managers and warehouse staff and built KPI reports for stock and delivery performance
 - Analysed stock and delivery data in Microsoft Excel using VLOOKUP and XLOOKUP and descriptive statistics (mean, median, percentiles), with pivot tables, SUMIFS, conditional formatting and charts for reporting
+How I changed stock checks before dispatch (https://chigozie-nkwopara.netlify.app/fulfilment-case-study)
 
 ### Career break
 2017 – 2019
@@ -95,6 +59,48 @@ Mar 2013 – Dec 2014
 - Led four sales representatives across 150+ accounts, achieving 95–105% of monthly targets
 - Reviewed daily and monthly sales data and reported target achievement, volumes and competitor activity
 - Supported forecasting using historical sales, seasonal demand and stock movement; used SAP ERP for weekly reporting and KPI review
+
+## Projects
+
+### 30-Day Readmissions · What share of readmissions fell in the highest-risk fifth?
+Independent project · Oct 2026
+
+- Cleaned 101,766 hospital encounters (UCI public data) to 69,987 patients and built a logistic regression risk model in Python (test AUC 0.65): in the test set, the highest-risk fifth of patients accounted for 37.1% of recorded 30-day readmissions
+- Mapped the as-is and to-be discharge process, ran a gap analysis and wrote 15 MoSCoW-prioritised requirements with acceptance criteria, owners and traceability to the evidence
+- Found that the model flagged African American patients less often than white patients despite equal readmission rates (9.1%), and built a quarterly fairness check into the requirements
+- Built a 7-page Power BI report (DAX, Power Query) and an interactive web dashboard covering capacity planning, subgroup checks and a hypothetical business case
+View readmissions dashboard and discharge process redesign (https://chigozie-nkwopara.netlify.app/readmissions-case-study)
+
+### Online Sales Pricing & Cost · Where does an online shop actually make its money?
+Independent project, public sample data · 2026
+
+- Built a SQL Server cost model over 240 orders, with data checks, an assumptions table and one cost view that every query reads from
+- Showed that electronics brings 43% of revenue but 28% of estimated contribution, and that a 5% electronics discount cuts its contribution by about 30%
+- Tested the cost assumptions across 10,000 scenarios: the electronics finding held in 99.9%, and the study flags which findings need real costs
+- Built a web scenario explorer to test discount, shipping and product-cost changes
+View pricing analysis and discount scenario explorer (https://chigozie-nkwopara.netlify.app/pricing-cost-case-study)
+
+### USAID Delivery Performance · Where are late deliveries concentrated?
+Independent project · 2026
+
+- Analysed 10,324 health-commodity shipments to 43 countries using R, SQL, Power BI and Python
+- Showed a 17.2% late-delivery rate for regional distribution centre shipments with no defined Incoterm, against 5.3% for direct vendor delivery, and recommended a targeted route and customs review
+- Found and fixed 2 data-integrity faults that distorted freight-cost averages by 30–40% and doubled row counts in Power Query
+- Built a Random Forest classifier with training-only preprocessing (ROC-AUC 0.82, 90% recall on late shipments)
+View delivery performance analysis and data-quality fixes (https://chigozie-nkwopara.netlify.app/usaid-case-study)
+
+### Stockroom Inventory Diagnostic · Which inventory issues deserve attention first?
+Independent project, synthetic data · 2026
+
+- Built a 5-page Power BI report with a star-schema model, DAX and Power Query across 3,204 SKUs
+- Wrote Pearson correlation measures in DAX and tested a slotting hypothesis (near-zero link between popularity and pick time)
+View stockroom inventory diagnostic report (https://chigozie-nkwopara.netlify.app/warehouse-case-study)
+
+### MSc Dissertation · Do grocery apps need easier recommendations?
+Northumbria University · 2025
+
+- Surveyed 151 Gen Z online grocery shoppers in Nigeria. In a regression, ease of use (standardised effect 0.637) outweighed usefulness (0.190) in intention to use recommendations. Convenience sample, stated intention only
+View survey analysis and limitations (https://chigozie-nkwopara.netlify.app/recommendation-systems-case-study)
 
 ## Education
 
