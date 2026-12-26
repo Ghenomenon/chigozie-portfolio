@@ -11,6 +11,9 @@ function count(el){
 }
 if(!('IntersectionObserver' in window)){return}
 root.classList.add('js');
+if(!document.querySelector('.reveal')){
+  document.querySelectorAll('main h1,main h2,.wm-card,.wm-faq,.project-card,.case-kpis>*,.experience-row,.wm-price,main figure,.dashboard .panel').forEach(function(el){el.classList.add('reveal')});
+}
 var io=new IntersectionObserver(function(entries){
   entries.forEach(function(en){
     if(!en.isIntersecting)return;
@@ -18,6 +21,6 @@ var io=new IntersectionObserver(function(entries){
     el.querySelectorAll('[data-count]').forEach(count);
     if(el.hasAttribute('data-count'))count(el);
   });
-},{threshold:.15,rootMargin:'0px 0px -40px 0px'});
+},{threshold:0,rootMargin:'0px 0px -40px 0px'});
 document.querySelectorAll('.reveal').forEach(function(el,i){el.style.setProperty('--d',(i%4)*60+'ms');io.observe(el)});
 })();
