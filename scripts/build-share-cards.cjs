@@ -1,5 +1,5 @@
 // Builds one 1200x630 share card per page into assets/share/.
-// Run from the repository root: node scripts/build-share-cards.cjs
+// Run from the repository root: node scripts/build-share-cards.cjs [slug]
 // Needs Playwright (npm i playwright). Charts come from real files in assets/.
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -24,6 +24,9 @@ const cards = [
   { slug: 'fulfilment', eyebrow: 'Case study · Work experience', title: 'How can earlier stock checks make deliveries more reliable?',
     sub: 'Reported results from branch tracking, 2020 to 2023.',
     tiles: [['15%', 'fewer stock discrepancies'], ['10%', 'more orders per day'], ['12%', 'higher on-time rate'], ['8%', 'lower logistics cost']] },
+  { slug: 'recommendations', eyebrow: 'MSc dissertation · Survey analysis', title: 'Should grocery apps make recommendations easier to use before making them smarter?',
+    sub: 'Survey of Gen Z online grocery shoppers in Nigeria. Convenience sample.',
+    tiles: [['151', 'complete survey responses'], ['0.637', 'effect of ease of use on intention'], ['0.190', 'effect of usefulness on intention'], ['62.9%', 'of variation in intention explained']] },
   { slug: 'cv', eyebrow: 'Curriculum vitae', title: 'Chigozie Nkwopara',
     sub: 'Business and Commercial Analyst. Reporting and MI. Power BI.',
     tiles: [['MSc', 'Business Analytics, with Commendation'], ['4 yrs', 'operational analytics in logistics'], ['Power BI', 'DAX, SQL, Python and Excel'], ['UK', 'right to work, open to relocation']] },
@@ -58,7 +61,8 @@ h1{font:400 ${c.title.length > 48 ? 46 : 54}px/1.1 Georgia,serif;letter-spacing:
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
   fs.mkdirSync(path.join(ROOT, 'assets', 'share'), { recursive: true });
-  for (const c of cards) {
+  const only = process.argv[2];
+  for (const c of cards.filter((x) => !only || x.slug === only)) {
     const tmp = path.join(ROOT, 'assets', 'share', '_' + c.slug + '.html');
     fs.writeFileSync(tmp, html(c));
     await page.goto('file://' + tmp);
