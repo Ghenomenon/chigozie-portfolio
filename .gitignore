@@ -15,3 +15,7 @@ node_modules/
 .claude-flow/data/
 .claude-flow/logs/
 .claude-flow/sessions/
+
+# ruflo runtime state
+.swarm/*.db
+.swarm/*.db.ruvector
