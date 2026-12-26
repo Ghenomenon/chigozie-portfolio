@@ -21,3 +21,7 @@ node_modules/
 .swarm/*.db.ruvector
 .claude-flow/mods/session.json
 .claude-flow/protector-mod/
+.claude-flow/swarm/
+.claude-flow/policy/
+.claude-flow/harness-active-policy.json
+.swarm/state.json
