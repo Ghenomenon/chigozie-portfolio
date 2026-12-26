@@ -1,18 +1,19 @@
 import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
-import {Theme} from '@astryxdesign/core/theme';
-import {neutralTheme} from '@astryxdesign/theme-neutral/built';
-import {Button} from '@astryxdesign/core/Button';
-import {Heading} from '@astryxdesign/core/Heading';
-import {VStack} from '@astryxdesign/core/VStack';
+// Keep this first: the theme's CSS must load after the core styles.
 import './styles.css';
+import {Theme} from '@astryxdesign/core/theme';
+import {VStack} from '@astryxdesign/core/VStack';
+import {themes, defaultThemeSlug} from '../../astryx-themes.js';
+import {Sample} from './Sample.jsx';
+
+const theme = themes[defaultThemeSlug];
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <Theme theme={neutralTheme}>
-      <VStack as="main" gap={4} padding={8} hAlign="start">
-        <Heading level={1}>Astryx is running</Heading>
-        <Button label="Hello" />
+    <Theme theme={theme}>
+      <VStack as="main" padding={8} maxWidth={640}>
+        <Sample themeName="Neutral" />
       </VStack>
     </Theme>
   </StrictMode>,
