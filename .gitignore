@@ -19,3 +19,5 @@ node_modules/
 # ruflo runtime state
 .swarm/*.db
 .swarm/*.db.ruvector
+.claude-flow/mods/session.json
+.claude-flow/protector-mod/
