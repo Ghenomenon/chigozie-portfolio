@@ -75,7 +75,7 @@
 </div>
 <div class="pc-cards" aria-live="polite">
 <div class="pc-card"><span>Revenue</span><strong id="pc-rev">—</strong><em id="pc-rev-d">&nbsp;</em></div>
-<div class="pc-card"><span>Estimated total cost</span><strong id="pc-cost">—</strong><em>Product, fees, shipping</em></div>
+<div class="pc-card"><span>Estimated total cost</span><strong id="pc-total">—</strong><em>Product, fees, shipping</em></div>
 <div class="pc-card"><span>Estimated contribution</span><strong id="pc-con">—</strong><em id="pc-con-d">&nbsp;</em></div>
 <div class="pc-card"><span>Contribution margin</span><strong id="pc-mar">—</strong><em id="pc-mar-d">&nbsp;</em></div>
 </div>
@@ -155,7 +155,7 @@ function bars(id,items,fmt,max,cls){$(id).innerHTML=items.map(x=>'<div class="pc
 function pairs(id,items,na,nb){$(id).innerHTML=items.map(x=>'<div class="pc-bar pc-pair"><span>'+esc(x.label)+'</span><span><span class="pc-track"><span class="pc-fill muted" style="width:'+(x.a*100/x.max).toFixed(1)+'%"></span></span><span class="pc-track"><span class="pc-fill" style="width:'+(Math.max(0,x.b)*100/x.max).toFixed(1)+'%"></span></span></span><strong class="pc-two"><span class="pc-a"><span class="sr-only">'+na+' </span>'+pct(x.a)+'</span><span><span class="sr-only">'+nb+' </span>'+pct(x.b)+'</span></strong></div>').join('')}
 function update(){const dp=+disc.value/100,sh=+ship.value,c=cat.value,ca=+cadj.value/100;$('#pc-cost-out').textContent=(cadj.value>0?'+':cadj.value<0?'−':'±')+Math.abs(cadj.value)+' pts';$('#pc-disc-out').textContent=disc.value+'%';$('#pc-ship-out').textContent=usd2(sh);
 const rows=d.rows.filter(r=>!c||r[0]===c),s=calc(rows,dp,sh,ca),b=calc(rows,0,A.fulfilment);
-$('#pc-rev').textContent=usd0(s.rev);$('#pc-cost').textContent=usd0(s.cost);$('#pc-con').textContent=usd0(s.con);$('#pc-mar').textContent=pct(s.mar);
+$('#pc-rev').textContent=usd0(s.rev);$('#pc-total').textContent=usd0(s.cost);$('#pc-con').textContent=usd0(s.con);$('#pc-mar').textContent=pct(s.mar);
 const same=dp===0&&sh===A.fulfilment&&ca===0,set=(id,t,down)=>{const e=$(id);e.textContent=same?'Baseline':t;e.className=!same&&down?'down':''};
 set('#pc-rev-d',sgn(s.rev/b.rev-1)+' vs baseline',s.rev<b.rev);set('#pc-con-d',b.con?sgn((s.con-b.con)/Math.abs(b.con))+' vs baseline':'',s.con<b.con);set('#pc-mar-d',((s.mar-b.mar)*100>=0?'+':'−')+Math.abs((s.mar-b.mar)*100).toFixed(1)+' pts vs baseline',s.mar<b.mar);
 const per=cats.map(k=>({label:k,...calc(d.rows.filter(r=>r[0]===k),dp,sh,ca)})),tr=per.reduce((t,x)=>t+x.rev,0),tc=per.reduce((t,x)=>t+x.con,0);
