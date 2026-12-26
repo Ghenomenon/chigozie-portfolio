@@ -47,3 +47,47 @@ section[id]{padding:45px 0 0}.section-head{display:flex;justify-content:space-be
 .tools-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .tools-grid h3{margin-top:0}
 @media(max-width:700px){.tools-grid{grid-template-columns:1fr}}
+
+/* Redesign: hero, proof row, mini charts, motion */
+.hero{grid-template-columns:1fr;gap:34px;padding:64px 0 44px}
+.hero h1{max-width:900px}
+.proof{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.proof li{border-top:2px solid var(--teal)}
+.proof a{display:block;text-decoration:none;padding:14px 0 4px}
+.proof strong{display:block;font-family:Bricolage,system-ui,sans-serif;font-size:clamp(34px,4vw,54px);line-height:1;letter-spacing:-.04em;color:var(--teal);font-variant-numeric:tabular-nums}
+.proof a>span{display:block;margin-top:8px;font-size:14px;color:var(--muted);max-width:30ch}
+.proof a:hover strong{color:var(--ink)}
+.credentials{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+.credentials strong{color:var(--ink)}
+.credentials .dot{margin-right:9px}
+.fulfilment{align-items:start}
+.featured,.more{align-items:stretch}
+.stat{margin-top:12px;font-size:13px;color:var(--muted)}
+.stat strong{font-family:Bricolage,system-ui,sans-serif;font-size:28px;letter-spacing:-.03em;color:var(--teal);font-variant-numeric:tabular-nums;margin-right:4px}
+.mini{display:block;width:100%;height:auto;margin-top:14px}
+.mini .mt{fill:var(--mist)}
+.mini .sbar{fill:#778982}
+.mini .hot,.mini .seg{fill:var(--teal)}
+.mini .seg{opacity:.85}
+.mini-note{margin-top:6px;font-size:12px!important}
+.timeline{list-style:none;margin:0;padding:0}
+.timeline .role:first-child{border-top:1px solid var(--line)}
+.about{align-items:center}
+.about-portrait{width:min(100%,200px)}
+.tools-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:1100px){.tools-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.hero{padding:34px 0 24px}.proof{grid-template-columns:1fr}.tools-grid{grid-template-columns:1fr}.summary{display:none}}
+@media(max-width:700px){.nav nav .button:not(.outline){padding:8px 10px;font-size:12px}}
+
+/* Fulfilment lead card: text on top, large results at the bottom */
+.fulfilment{grid-template-columns:1fr;align-content:space-between;gap:28px}
+.fulfilment .chart{padding:22px}
+.fulfilment .outcomes{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.fulfilment .outcomes div{display:block;margin:0}
+.fulfilment .outcomes dt{font-size:13px;color:var(--muted)}
+.fulfilment .outcomes dd{font-family:Bricolage,system-ui,sans-serif;font-size:clamp(34px,4vw,52px);letter-spacing:-.04em;line-height:1.05;margin-top:6px}
+@media(max-width:700px){.fulfilment .outcomes{grid-template-columns:1fr}}
+
+.panel{transition:transform .2s ease,box-shadow .2s ease}
+.panel:hover{transform:translateY(-3px);box-shadow:0 10px 24px -14px rgba(0,0,0,.35)}
+@media(prefers-reduced-motion:reduce){.panel,.panel:hover{transition:none;transform:none}}

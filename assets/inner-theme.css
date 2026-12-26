@@ -1,0 +1,26 @@
+/* Inner pages: match the home page (paper, teal, Bricolage). Loaded after site.css. */
+:root{--serif:var(--sans);--paper:#f5f1e8;--surface:#fffdf8;--ink:#1b1a18;--muted:#555950;--line:#d3cabe;--brand:#12675f;--soft:#e5f0eb;--dark:#133b35;--on-dark:#e5f0eb}
+:root[data-theme=dark]{--paper:#171e1c;--surface:#202a27;--ink:#f4efe4;--muted:#c0cbc3;--line:#52625b;--brand:#89cebd;--soft:#293b35;--dark:#163c34;--on-dark:#f4efe4}
+h1,h2,h3{font-weight:800;line-height:1.04;letter-spacing:-.043em}
+.hero h1 em{font-style:normal}
+.case-kpis strong,.explorer-result strong,.mini-metrics strong{font-weight:800;letter-spacing:-.04em;color:var(--brand);font-variant-numeric:tabular-nums}
+.process-art{font-weight:700}
+.nav{border-bottom:1px solid var(--line);background:var(--paper);position:sticky;top:0;z-index:4}
+.monogram{background:var(--dark);color:#fff;padding:7px 8px;border-radius:4px;font:800 17px var(--sans);letter-spacing:-.06em}
+.monogram span{color:#fff}
+.brand{font-family:var(--sans);font-weight:800;font-size:16px;letter-spacing:-.03em}
+.nav nav{font-weight:600}
+.nav-cv,.btn,.filter,.reset,.tag{border-radius:5px}
+.btn{font-weight:700}
+.btn.secondary,.nav-cv{border-color:#9caca4}
+.eyebrow,.crumb{font-family:var(--sans);font-weight:700;letter-spacing:.14em;font-size:11px}
+.project-card,.explorer,.wm-card{border-radius:8px}
+.project-card:hover,.wm-card:hover{box-shadow:0 10px 24px -14px rgba(0,0,0,.35)}
+.feature,.contact{border-radius:8px}
+.case-kpis{border-top:2px solid var(--brand)}
+.case-body table th{background:var(--soft)}
+:root[data-theme=dark] .btn:not(.secondary){color:#142b23}
+:root[data-theme=dark] .feature .btn{color:#142b23}
+:focus-visible{outline-color:var(--brand)}
+h1 em,h2 em{font-style:normal;color:var(--brand)}
+body .eyebrow{color:var(--brand)}

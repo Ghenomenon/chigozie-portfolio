@@ -7,3 +7,21 @@ node_modules/
 *.pem
 *.key
 *.p12
+
+# Ruflo local secrets and runtime data
+.env
+.env.local
+.env.*.local
+.claude-flow/data/
+.claude-flow/logs/
+.claude-flow/sessions/
+
+# ruflo runtime state
+.swarm/*.db
+.swarm/*.db.ruvector
+.claude-flow/mods/session.json
+.claude-flow/protector-mod/
+.claude-flow/swarm/
+.claude-flow/policy/
+.claude-flow/harness-active-policy.json
+.swarm/state.json
