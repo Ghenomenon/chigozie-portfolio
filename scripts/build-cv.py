@@ -166,12 +166,12 @@ def build_pdf(blocks, path):
 
     navy = colors.HexColor('#1D3557')
     grey = colors.HexColor('#555555')
-    base = dict(fontName='Helvetica', fontSize=8.6, leading=10.8, textColor=colors.black)
+    base = dict(fontName='Helvetica', fontSize=8.6, leading=10.5, textColor=colors.black)
     st = {
         'h1': ParagraphStyle('h1', fontName='Helvetica-Bold', fontSize=21, leading=24, textColor=colors.black),
         'subtitle': ParagraphStyle('sub', fontName='Helvetica', fontSize=9, leading=12, textColor=navy, spaceAfter=3),
         'p': ParagraphStyle('p', spaceAfter=4, **base),
-        'contact': ParagraphStyle('c', spaceAfter=3, **{**base, 'leading': 10.8}),
+        'contact': ParagraphStyle('c', spaceAfter=3, **{**base, 'leading': 10.5}),
         'h2': ParagraphStyle('h2', fontName='Helvetica-Bold', fontSize=12, leading=15, spaceBefore=9, spaceAfter=3),
         'h3': ParagraphStyle('h3', fontName='Helvetica-Bold', fontSize=9, leading=11.5, textColor=navy, spaceBefore=6),
         'dates': ParagraphStyle('d', fontName='Helvetica', fontSize=8.2, leading=10.5, textColor=grey, spaceAfter=2),
@@ -186,7 +186,7 @@ def build_pdf(blocks, path):
         canvas.restoreState()
 
     doc = SimpleDocTemplate(str(path), pagesize=A4, leftMargin=16 * mm, rightMargin=16 * mm,
-                            topMargin=14 * mm, bottomMargin=14 * mm, title='Chigozie Nkwopara CV',
+                            topMargin=12 * mm, bottomMargin=13 * mm, title='Chigozie Nkwopara CV',
                             author='Chigozie Nkwopara')
     story, bullets = [], []
 

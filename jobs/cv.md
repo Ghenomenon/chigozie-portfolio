@@ -96,6 +96,12 @@ Independent project, synthetic data · 2026
 - Wrote Pearson correlation measures in DAX and tested a slotting hypothesis (near-zero link between popularity and pick time)
 View stockroom inventory diagnostic report (https://chigozie-nkwopara.netlify.app/warehouse-case-study)
 
+### MSc Dissertation · Do grocery apps need easier recommendations?
+Northumbria University · 2025
+
+- Surveyed 151 Gen Z online grocery shoppers in Nigeria. In a regression, ease of use (standardised effect 0.637) outweighed usefulness (0.190) in intention to use recommendations. Convenience sample, stated intention only
+View survey analysis and limitations (https://chigozie-nkwopara.netlify.app/recommendation-systems-case-study)
+
 ## Education
 
 ### MSc Business Analytics, with Commendation · Northumbria University

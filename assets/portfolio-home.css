@@ -96,3 +96,5 @@ section[id]{padding:45px 0 0}.section-head{display:flex;justify-content:space-be
 .js .panel.reveal.is-in:hover{transform:translateY(-3px);box-shadow:0 10px 24px -14px rgba(0,0,0,.35);transition:transform .2s ease,box-shadow .2s ease}
 @media(prefers-reduced-motion:reduce){.js .panel.reveal.is-in:hover{transform:none!important;box-shadow:none}}
 .proof a>span{max-width:34ch}
+.more .wide{grid-column:1/-1;display:grid;grid-template-columns:1.4fr 1fr;gap:24px;align-items:center}
+@media(max-width:900px){.more .wide{grid-template-columns:1fr}}
