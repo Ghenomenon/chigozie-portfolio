@@ -24,3 +24,5 @@ h1,h2,h3{font-weight:800;line-height:1.04;letter-spacing:-.043em}
 :focus-visible{outline-color:var(--brand)}
 h1 em,h2 em{font-style:normal;color:var(--brand)}
 body .eyebrow{color:var(--brand)}
+#tools .section-title h1{font-size:clamp(32px,4vw,52px);margin-top:12px}
+.project-card h2{font-size:27px;margin:14px 0}
