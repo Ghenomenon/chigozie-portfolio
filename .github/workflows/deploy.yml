@@ -1,0 +1,70 @@
+name: Deploy to Netlify
+
+# Publishes main to production. Netlify's own Git deploys stopped publishing
+# after 21 December 2026, so this workflow deploys with the Netlify CLI.
+# Setup: add a repository secret named NETLIFY_AUTH_TOKEN (a Netlify personal
+# access token). Until it exists, this workflow skips itself and passes.
+
+on:
+  push:
+    branches: [main]
+  # Commits pushed by the daily workflows use GITHUB_TOKEN, which does not
+  # start other workflows. Deploy after each of them finishes instead.
+  workflow_run:
+    workflows: ["Daily job radar", "Daily Sponsor Radar"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # For workflow_run, deploy only after a successful run.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      NETLIFY_SITE_ID: eb3a4613-d34d-41cb-95a2-f20e18c0681a
+    steps:
+      - name: Check for the Netlify token
+        id: token
+        run: |
+          if [ -z "$NETLIFY_AUTH_TOKEN" ]; then
+            echo "::notice::NETLIFY_AUTH_TOKEN is not set. Skipping the deploy."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.token.outputs.ready == 'true'
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        if: steps.token.outputs.ready == 'true'
+        with:
+          node-version: 22
+
+      - name: Install function dependencies
+        if: steps.token.outputs.ready == 'true'
+        run: npm ci
+
+      - name: Run tests
+        if: steps.token.outputs.ready == 'true'
+        run: npm test
+
+      - name: Deploy to production
+        if: steps.token.outputs.ready == 'true'
+        run: >
+          npx --yes netlify-cli@latest deploy --prod
+          --dir=. --functions=netlify/functions
+          --site="$NETLIFY_SITE_ID"
+          --message "GitHub Actions ${{ github.sha }}"
