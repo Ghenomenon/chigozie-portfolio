@@ -10,22 +10,15 @@ import {
   Sparkles,
   Tag,
   Warehouse,
+  Wrench,
 } from 'lucide-react';
-import {Avatar} from '@astryxdesign/core/Avatar';
-import {Card} from '@astryxdesign/core/Card';
-import {HStack} from '@astryxdesign/core/HStack';
 import {
   SideNav,
-  SideNavHeading,
   SideNavItem,
   SideNavSection,
 } from '@astryxdesign/core/SideNav';
 import {Text} from '@astryxdesign/core/Text';
 import {TextInput} from '@astryxdesign/core/TextInput';
-import {VStack} from '@astryxdesign/core/VStack';
-import face from '../../assets/face.jpg';
-
-const SITE = 'https://chigozie-nkwopara.netlify.app';
 
 const CASES = [
   {label: 'Online sales pricing', page: 'pricing-cost-case-study', icon: Tag},
@@ -42,6 +35,7 @@ const CASES = [
 ];
 const PAGES = [
   {label: 'CV', page: 'cv', icon: FileText},
+  {label: 'Tools', page: 'tools', icon: Wrench},
   {label: 'Work with me', page: 'work-with-me', icon: BriefcaseBusiness},
 ];
 
@@ -51,14 +45,13 @@ export function ReportsNav() {
     list.filter(l => l.label.toLowerCase().includes(query.trim().toLowerCase()));
   const links = list =>
     list.map(({label, page, icon}) => (
-      <SideNavItem key={page} label={label} icon={icon} href={`${SITE}/${page}`} />
+      <SideNavItem key={page} label={label} icon={icon} href={`/${page}`} />
     ));
   const cases = matches(CASES);
   const pages = matches(PAGES);
 
   return (
     <SideNav
-      header={<SideNavHeading heading="Portfolio" headingHref={SITE} />}
       topContent={
         <TextInput
           label="Search pages"
@@ -70,19 +63,6 @@ export function ReportsNav() {
           hasClear
           width="100%"
         />
-      }
-      footer={
-        <Card variant="muted" padding={2}>
-          <HStack gap={2} vAlign="center">
-            <Avatar src={face} name="Chigozie Nkwopara" size="md" />
-            <VStack gap={0}>
-              <Text weight="bold">Chigozie Nkwopara</Text>
-              <Text type="supporting" color="secondary">
-                Commercial Analyst
-              </Text>
-            </VStack>
-          </HStack>
-        </Card>
       }>
       <SideNavSection title="Overview">
         <SideNavItem label="Sales report" icon={ChartColumn} isSelected />

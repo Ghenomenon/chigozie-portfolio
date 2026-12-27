@@ -75,7 +75,7 @@ export function Gauge({share, value, detail}) {
         fill="var(--color-background-card)"
         style={{
           filter:
-            'drop-shadow(3px 3px 5px light-dark(#b9bbc4, #14161a)) drop-shadow(-3px -3px 5px light-dark(#ffffff, #333842))',
+            'drop-shadow(3px 3px 5px light-dark(#b9c0ca, #03060a)) drop-shadow(-3px -3px 5px light-dark(#ffffff, #1f2a36))',
         }}
       />
       <circle

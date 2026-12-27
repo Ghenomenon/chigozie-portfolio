@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {Moon, Package, Percent, ShoppingCart, Sun, Table2, Wallet} from 'lucide-react';
+import {Package, Percent, ShoppingCart, Table2, Wallet} from 'lucide-react';
 import {AppShell} from '@astryxdesign/core/AppShell';
 import {Badge} from '@astryxdesign/core/Badge';
 import {Button} from '@astryxdesign/core/Button';
@@ -19,6 +19,7 @@ import {Treemap} from './charts/Treemap.jsx';
 import {TrendChart} from './charts/TrendChart.jsx';
 import {Facts, Legend, Panel, StatCard, Well} from './ReportPanel.jsx';
 import {ReportsNav} from './ReportsNav.jsx';
+import {SiteTopNav} from './SiteTopNav.jsx';
 import {ReportTable} from './ReportTable.jsx';
 import {compactDollars, dollars, percent, whole} from './report-format.js';
 import {
@@ -32,7 +33,7 @@ import {
 } from './reports-data.js';
 
 const ALL = 'All categories';
-const CASE_STUDY = 'https://chigozie-nkwopara.netlify.app/pricing-cost-case-study';
+const CASE_STUDY = '/pricing-cost-case-study';
 const HEAT = [
   {from: 0, color: 'light-dark(#cddcdf, #303c45)', label: 'Under $250'},
   {from: 250, color: 'light-dark(#8cc4c5, #28636c)', label: '$250+'},
@@ -73,10 +74,14 @@ export function Reports({mode, onModeChange}) {
   const best = months.reduce((a, b) => (b.revenue > a.revenue ? b : a));
   const weakest = months.reduce((a, b) => (b.revenue < a.revenue ? b : a));
   const focus = comparison.find(c => c.id === (category ?? comparison[0].id));
-  const isDark = mode === 'dark';
 
   return (
-    <AppShell height="auto" variant="wash" sideNav={<ReportsNav />} contentPadding={isPhone ? 4 : 5}>
+    <AppShell
+      height="auto"
+      variant="wash"
+      topNav={<SiteTopNav mode={mode} onModeChange={onModeChange} />}
+      sideNav={<ReportsNav />}
+      contentPadding={isPhone ? 4 : 5}>
       <VStack gap={5}>
         <HStack gap={4} hAlign="between" vAlign="center" wrap="wrap">
           <VStack gap={0.5}>
@@ -93,12 +98,6 @@ export function Reports({mode, onModeChange}) {
               value={category ?? ALL}
               onChange={value => setCategory(value === ALL ? undefined : value)}
               width={180}
-            />
-            <IconButton
-              label={isDark ? 'Use light mode' : 'Use dark mode'}
-              tooltip={isDark ? 'Use light mode' : 'Use dark mode'}
-              icon={<Icon icon={isDark ? Sun : Moon} />}
-              onClick={() => onModeChange(isDark ? 'light' : 'dark')}
             />
             <IconButton
               label="Show the figures as a table"

@@ -10,7 +10,7 @@ export default defineConfig({
     outDir: '../app-dist',
     emptyOutDir: true,
     rollupOptions: {
-      input: ['index.html', 'stock.html', 'reports.html'].map(file =>
+      input: ['index.html', 'stock.html', 'sales-report.html'].map(file =>
         fileURLToPath(new URL(file, import.meta.url)),
       ),
     },

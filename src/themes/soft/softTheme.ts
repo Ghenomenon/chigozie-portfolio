@@ -1,10 +1,11 @@
 import {defineTheme} from '@astryxdesign/core/theme';
 import {neutralTheme} from '@astryxdesign/theme-neutral';
 
-// Panels share the page color. Paired light and dark shadows make them look
+// The live site's page and text colors, with colorful charts. Panels share the
+// page color. Paired light and dark shadows make them look
 // raised, and inset shadows make them look pressed in.
-const shade = 'light-dark(#c3c5cd, #14161a)';
-const shine = 'light-dark(#ffffff, #333842)';
+const shade = 'light-dark(#c3cad3, #03060a)';
+const shine = 'light-dark(#ffffff, #1f2a36)';
 const raised = `6px 6px 16px ${shade}, -6px -6px 16px ${shine}`;
 const lifted = `3px 3px 8px ${shade}, -3px -3px 8px ${shine}`;
 const pressed = `inset 2px 2px 5px ${shade}, inset -2px -2px 5px ${shine}`;
@@ -17,20 +18,20 @@ export const softTheme = defineTheme({
     heading: {family: 'Hanken Grotesk', fallbacks: 'system-ui, sans-serif'},
   },
   tokens: {
-    '--color-accent': ['#2560c4', '#7aabff'],
-    '--color-text-accent': ['#1f55b0', '#8cb6ff'],
-    '--color-icon-accent': ['#2560c4', '#7aabff'],
-    '--color-accent-muted': ['#2560c41a', '#7aabff26'],
-    '--color-on-accent': ['#ffffff', '#10131a'],
-    '--color-background-body': ['#e6e7eb', '#23262d'],
-    '--color-background-surface': ['#e6e7eb', '#23262d'],
-    '--color-background-card': ['#e6e7eb', '#23262d'],
-    '--color-background-popover': ['#eeeff2', '#2b2f37'],
-    '--color-background-muted': ['#e0e1e6', '#1f2228'],
-    '--color-text-primary': ['#191b21', '#eef0f4'],
-    '--color-text-secondary': ['#555a66', '#a9afbb'],
-    '--color-border': ['#d3d5dc', '#363b45'],
-    '--color-track': ['#d6d8de', '#363b45'],
+    '--color-accent': ['#9e075d', '#f075aa'],
+    '--color-text-accent': ['#9e075d', '#f075aa'],
+    '--color-icon-accent': ['#9e075d', '#f075aa'],
+    '--color-accent-muted': ['#9e075d14', '#f075aa24'],
+    '--color-on-accent': ['#fbf7f8', '#091017'],
+    '--color-background-body': ['#e9edf1', '#111922'],
+    '--color-background-surface': ['#e9edf1', '#111922'],
+    '--color-background-card': ['#e9edf1', '#111922'],
+    '--color-background-popover': ['#f9fbfd', '#1b2530'],
+    '--color-background-muted': ['#e2e7ec', '#0d141b'],
+    '--color-text-primary': ['#07121e', '#ebeff2'],
+    '--color-text-secondary': ['#4a545d', '#a0a9b1'],
+    '--color-border': ['#d0d7de', '#2b3641'],
+    '--color-track': ['#d5dbe2', '#2b3641'],
     '--color-data-categorical-blue': ['#2b6cd4', '#4a8af0'],
     '--color-data-categorical-orange': ['#d18a1f', '#c98a2c'],
     '--color-data-categorical-teal': ['#008577', '#1fa598'],
@@ -84,6 +85,15 @@ export const softTheme = defineTheme({
     'side-nav': {
       base: {borderRadius: '24px', boxShadow: raised},
       'mode:topbar': {borderRadius: '0', boxShadow: 'none'},
+    },
+    'top-nav-item': {
+      selected: {
+        backgroundColor: 'transparent',
+        textDecoration: 'underline',
+        textDecorationColor: 'var(--color-accent)',
+        textDecorationThickness: '2px',
+        textUnderlineOffset: '6px',
+      },
     },
     'side-nav-item': {
       base: {borderRadius: '12px'},
