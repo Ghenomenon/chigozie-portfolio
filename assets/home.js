@@ -15,7 +15,7 @@ kit.forEach((b) => b.addEventListener('click', () => {
   kit.forEach((k) => k.setAttribute('aria-pressed', on && k === b));
   const hits = rows.filter((r) => { const hit = on && r.dataset.tools.split(' ').includes(b.dataset.tool); r.classList.toggle('hit', hit); return hit; });
   idx.classList.toggle('pick', on);
-  $('kitnote').textContent = on ? `${b.textContent.trim()}: used in ${hits.length} case ${hits.length === 1 ? 'study' : 'studies'}` : 'Press a tool to see where I used it';
+  $('kitnote').textContent = on ? `${b.textContent.trim()}: used in ${hits.length} case ${hits.length === 1 ? 'study' : 'studies'}` : 'Select a tool to see the related case studies';
   if (on && !hits.some((r) => r.firstChild.getAttribute('aria-expanded') === 'true')) hits[0].firstChild.click();
 }));
 

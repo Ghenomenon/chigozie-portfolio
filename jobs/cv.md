@@ -6,15 +6,15 @@ chigozie-nkwopara.netlify.app · linkedin.com/in/chigozie-nkwopara · github.com
 
 ## Profile
 
-Business and commercial analyst with nearly four years of operational analytics at a logistics business: built stock and delivery KPI reports, gathered requirements and used route and delivery analysis. Branch tracking reported a 12% relative increase in the on-time delivery rate and 8% lower logistics costs. MSc Business Analytics (Commendation) and earlier brewery sales experience. Works with Power BI, SQL, Excel and requirements and process analysis. Portfolio projects cover pricing and margin, healthcare, delivery performance and inventory, with assumptions and limitations documented. Seeking UK Business Analyst, Commercial Analyst, Reporting / MI Analyst and Data / BI Analyst roles.
+Business and Commercial Analyst with nearly four years of operational analytics in logistics and earlier experience in brewery sales. Gathers stakeholder requirements, improves business processes and builds KPI reports that support commercial decisions. Branch tracking reported a 12% relative increase in the on-time delivery rate and 8% lower logistics costs. MSc Business Analytics (Commendation). Portfolio covers pricing and margin analysis, delivery performance, inventory and healthcare. Seeking UK Business Analyst, Commercial Analyst, Reporting / MI Analyst and Data / BI Analyst roles.
 
 ## Skills
 
-**Data and reporting:** SQL (SQL Server, SQLite), Python (pandas, scikit-learn), R, Power BI, DAX, Power Query, Excel (VLOOKUP, XLOOKUP, pivot tables, SUMIFS, conditional formatting, charts), Tableau, data modelling, KPI reporting
+**Business analysis:** stakeholder engagement, requirements gathering, as-is and to-be process mapping, gap analysis, root cause analysis, process improvement, MoSCoW prioritisation, user stories, acceptance criteria, UAT scenarios, business cases
 
-**Analytics:** descriptive (mean, median, percentiles, KPI reporting), diagnostic (statistical testing, root-cause and subgroup analysis), predictive (regression and classification models, forecasting), prescriptive (scenario and capacity modelling, recommendations)
+**Commercial analysis:** pricing, margin and profitability analysis, cost modelling, scenario and sensitivity analysis, sales performance reporting, KPI tracking, forecasting, commercial recommendations
 
-**Business analysis:** requirements elicitation, stakeholder interviews, as-is and to-be process mapping, gap analysis, MoSCoW prioritisation, user stories and acceptance criteria, UAT scenarios, business cases
+**Data analysis and BI:** Power BI (DAX, Power Query, dashboards), SQL (SQL Server, SQLite), Excel (VLOOKUP, XLOOKUP, pivot tables, SUMIFS, conditional formatting, charts), Python (pandas, scikit-learn), R, Tableau, SAP ERP reporting, data modelling, data quality checks, data visualisation, statistical testing, regression and classification models
 
 ## Professional Experience
 
@@ -37,7 +37,7 @@ Jan 2020 – Oct 2023
 - Branch tracking reported relative changes of 15% fewer stock discrepancies, 10% more orders processed per day, a 12% higher on-time delivery rate and 8% lower logistics costs
 - Gathered requirements from suppliers, managers and warehouse staff and built KPI reports for stock and delivery performance
 - Analysed stock and delivery data in Microsoft Excel using VLOOKUP and XLOOKUP and descriptive statistics (mean, median, percentiles), with pivot tables, SUMIFS, conditional formatting and charts for reporting
-How I changed stock checks before dispatch (https://chigozie-nkwopara.netlify.app/fulfilment-case-study)
+Case study: order fulfilment process improvement (https://chigozie-nkwopara.netlify.app/fulfilment-case-study)
 
 ### Career break
 2017 – 2019

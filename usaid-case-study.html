@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>USAID Delivery Performance: where are late deliveries concentrated? | Chigozie Nkwopara</title>
-<meta name="description" content="Where are late deliveries concentrated? An interactive view of 10,324 USAID shipment records across 43 countries, plus a Random Forest check with ROC-AUC 0.82 on a held-out split.">
+<title>Supply Chain Delivery Performance: Data Analysis Case Study | Chigozie Nkwopara</title>
+<meta name="description" content="Data analysis of 10,324 USAID shipments across 43 countries in R, SQL, Power BI and Python: delivery KPIs, data quality checks, an interactive dashboard and a predictive model.">
 <link rel="canonical" href="https://chigozie-nkwopara.netlify.app/usaid-case-study">
-<meta property="og:title" content="USAID Delivery Performance: where are late deliveries concentrated?">
-<meta property="og:description" content="Where are late deliveries concentrated? An interactive view of 10,324 USAID shipment records across 43 countries, plus a Random Forest check with ROC-AUC 0.82 on a held-out split.">
+<meta property="og:title" content="Supply Chain Delivery Performance: Data Analysis Case Study">
+<meta property="og:description" content="Data analysis of 10,324 USAID shipments across 43 countries in R, SQL, Power BI and Python: delivery KPIs, data quality checks, an interactive dashboard and a predictive model.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://chigozie-nkwopara.netlify.app/usaid-case-study">
-<meta property="og:image" content="https://chigozie-nkwopara.netlify.app/assets/share/usaid.png?v=3">
+<meta property="og:image" content="https://chigozie-nkwopara.netlify.app/assets/share/usaid.png?v=4">
 <meta property="og:image:alt" content="Share card: where late deliveries are concentrated, with a late-rate chart by fulfilment route">
 <meta property="og:site_name" content="Chigozie Nkwopara">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="USAID Delivery Performance: where are late deliveries concentrated?">
-<meta name="twitter:description" content="Where are late deliveries concentrated? An interactive view of 10,324 USAID shipment records across 43 countries, plus a Random Forest check with ROC-AUC 0.82 on a held-out split.">
+<meta name="twitter:title" content="Supply Chain Delivery Performance: Data Analysis Case Study">
+<meta name="twitter:description" content="Data analysis of 10,324 USAID shipments across 43 countries in R, SQL, Power BI and Python: delivery KPIs, data quality checks, an interactive dashboard and a predictive model.">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <script>(function(d){d.classList.add("js");try{var t=localStorage.getItem("theme");if(t)d.dataset.theme=t}catch(e){}if("IntersectionObserver" in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("move")})(document.documentElement)</script>
 <style>@scope (.case-body) { 
@@ -155,28 +155,23 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="mast"><div class="wrap">
 <a class="mark" href="/"><img src="/assets/face.jpg" width="40" height="40" alt=""><span>Chigozie Nkwopara<small>Business &amp; Commercial Analyst</small></span></a>
-<nav id="site-nav" aria-label="Main"><a href="/#work" aria-current="true">Case studies</a><a href="/#method">How I work</a><a href="/#background">Background</a><a href="/#contact">Contact</a><button class="mode" id="theme-toggle" type="button" aria-label="Switch theme"><span class="moon"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#i-moon"/></svg></span><span class="sun"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#i-sun"/></svg></span><span class="lbl">Dark theme</span></button></nav>
+<nav id="site-nav" aria-label="Main"><a href="/#work" aria-current="true">Case studies</a><a href="/#skills">Skills</a><a href="/#method">Approach</a><a href="/#background">Background</a><a href="/#contact">Contact</a><button class="mode" id="theme-toggle" type="button" aria-label="Switch theme"><span class="moon"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#i-moon"/></svg></span><span class="sun"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#i-sun"/></svg></span><span class="lbl">Dark theme</span></button></nav>
 <a class="btn" aria-label="View CV" href="/cv"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#i-file-text"/></svg><span><span class="more">View </span>CV</span></a>
 <button class="menu" id="site-menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><span class="o"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#i-menu"/></svg></span><span class="x"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#i-x"/></svg></span></button>
 </div></header>
 <main id="main" class="page case-body">
 <div class="intro">
 <a class="crumb" href="/#work"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-arrow-left"></use></svg>All case studies</a>
-<h1>Where are late deliveries concentrated?</h1>
-<p class="lead">
-        Using 10,324 shipment records across 43 countries to identify delivery
-        risks and prioritise operational investigation.
-      </p>
-<ul class="meta"><li>USAID Delivery Performance</li><li><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-database"></use></svg>Public-data project</li><li><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-code-xml"></use></svg>R</li><li><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-database"></use></svg>SQL</li><li><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-chart-column"></use></svg>Power BI</li><li><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-code-xml"></use></svg>Python</li></ul>
+<h1>Supply chain delivery performance analysis</h1>
+<p class="lead">Analysis of 10,324 shipment records across 43 countries to identify where late deliveries are concentrated and which routes to investigate first.</p>
+<ul class="meta"><li>Data analysis</li><li><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-database"></use></svg>Public-data project</li><li><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-code-xml"></use></svg>R</li><li><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-database"></use></svg>SQL</li><li><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-chart-column"></use></svg>Power BI</li><li><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-code-xml"></use></svg>Python</li></ul>
 </div>
 <div class="secs">
 <section aria-labelledby="dashboard-title" class="dashboard glass">
 <div class="dash-head">
 <div>
 <p class="tag">Interactive evidence view</p>
-<h2 id="dashboard-title">
-              Where are delivery delays concentrated?
-            </h2>
+<h2 id="dashboard-title">Delivery performance dashboard</h2>
 </div>
 <p class="note">
             Source: USAID Supply Chain Shipment Pricing Data · observed records
@@ -246,7 +241,7 @@
 <div class="dash-head">
 <div>
 <p class="tag">Predictive evidence</p>
-<h2 id="model-check-title">Model check</h2>
+<h2 id="model-check-title">Predictive model validation</h2>
 </div>
 <p class="note">Reported from the project’s Python analysis</p>
 </div>
@@ -257,20 +252,20 @@
 </div>
 <p class="note" style="margin-bottom:0"><strong>Use with care:</strong> this model supports prioritisation and proactive review, not operational deployment. The result comes from one held-out split. Balanced class weights push the model towards catching late shipments, so most flags are false alarms. Validate on later shipments and check calibration before using predictions in production decisions. Feature importance shows what the model uses to predict, not what causes delays.</p>
 </section>
-<details class="fold sec glass"><summary><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-search"></use></svg><h2>Problem</h2><span class="chev"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-chevron-down"></use></svg></span></summary>
+<details class="fold sec glass"><summary><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-search"></use></svg><h2>Business problem</h2><span class="chev"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-chevron-down"></use></svg></span></summary>
 <div class="body"><p>
         Late health-commodity shipments can disrupt supply planning. Which
         delivery patterns warrant closer investigation, and how can analysis
         support more reliable fulfilment?
       </p></div></details>
-<details class="fold sec glass"><summary><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-database"></use></svg><h2>Analysis</h2><span class="chev"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-chevron-down"></use></svg></span></summary>
+<details class="fold sec glass"><summary><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-database"></use></svg><h2>Data analysis</h2><span class="chev"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-chevron-down"></use></svg></span></summary>
 <div class="body"><p>
         The project combines data preparation, SQL analysis, statistical
         testing, dashboard reporting and predictive modelling. Delivery
         performance is compared across fulfilment routes to help focus an
         operational review.
       </p></div></details>
-<details class="fold sec glass" open=""><summary><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-list-checks"></use></svg><h2>Data integrity: two faults found and fixed</h2><span class="chev"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-chevron-down"></use></svg></span></summary>
+<details class="fold sec glass" open=""><summary><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-list-checks"></use></svg><h2>Data quality: two issues identified and resolved</h2><span class="chev"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-chevron-down"></use></svg></span></summary>
 <div class="body"><p>
         I rebuilt every headline number in at least two tools, and the cross-checks
         exposed two faults that would have changed the results.
@@ -283,7 +278,7 @@
         CSV export made Power Query load each shipment twice. That inflated total
         shipments and diluted the late rate until I fixed the import.</li>
 </ul></div></details>
-<details class="fold sec glass" open=""><summary><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-chart-column"></use></svg><h2>Insight</h2><span class="chev"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-chevron-down"></use></svg></span></summary>
+<details class="fold sec glass" open=""><summary><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-chart-column"></use></svg><h2>Key insight</h2><span class="chev"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-chevron-down"></use></svg></span></summary>
 <div class="body"><p>
 <strong>The clearest difference is by fulfilment route.</strong> Shipments
         routed through a regional distribution centre with no defined Incoterm were
@@ -307,12 +302,12 @@
         which delivery measures to monitor. Recommendations are analytical
         proposals; no implemented savings or delivery improvements are claimed.
       </p></div></details>
-<details class="fold sec glass"><summary><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-folder-open"></use></svg><h2>Explore the evidence</h2><span class="chev"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-chevron-down"></use></svg></span></summary>
+<details class="fold sec glass"><summary><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-folder-open"></use></svg><h2>Supporting evidence</h2><span class="chev"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-chevron-down"></use></svg></span></summary>
 <div class="body"><p>
 <a href="https://github.com/Ghenomenon/usaid-supply-chain-analytics">Repository and analysis files</a>
 </p></div></details>
 </div>
-<nav aria-label="More case studies" class="next"><a class="glass" href="/#work"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-layout-list"></use></svg><span><small>Back to</small>All case studies</span><span class="go"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-arrow-right"></use></svg></span></a><a class="glass" href="/warehouse-case-study"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-package-search"></use></svg><span><small>Next case study</small>Stock issues to fix first</span><span class="go"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-arrow-right"></use></svg></span></a></nav>
+<nav aria-label="More case studies" class="next"><a class="glass" href="/#work"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-layout-list"></use></svg><span><small>Back to</small>All case studies</span><span class="go"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-arrow-right"></use></svg></span></a><a class="glass" href="/warehouse-case-study"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-package-search"></use></svg><span><small>Next case study</small>Inventory management dashboard</span><span class="go"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-arrow-right"></use></svg></span></a></nav>
 </main>
 <footer><div class="wrap"><span>Chigozie Nkwopara</span><nav aria-label="Footer"><a href="/#work">Case studies</a><a href="/tools">Tools</a><a href="mailto:nkwoparachigozie@gmail.com"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#i-mail"/></svg>Email</a><a href="https://www.linkedin.com/in/chigozie-nkwopara/"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#i-linkedin"/></svg>LinkedIn</a><a href="https://github.com/Ghenomenon"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#i-github"/></svg>GitHub</a></nav></div></footer>
 <script>
