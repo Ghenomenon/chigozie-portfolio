@@ -5,7 +5,7 @@ const {rows, categories, assumptions} = sales;
 export const categoryNames = Object.keys(categories).sort();
 export const source = sales.source;
 
-const months = [...new Set(rows.map(([, month]) => month))].sort();
+export const months = [...new Set(rows.map(([, month]) => month))].sort();
 
 const monthLabel = new Intl.DateTimeFormat('en-GB', {
   month: 'long',
@@ -14,10 +14,11 @@ const monthLabel = new Intl.DateTimeFormat('en-GB', {
 
 // Same method as the pricing case study: revenue less product cost,
 // payment fees and shipping. The cost rates are assumptions.
-export function summarise(category) {
+export function summarise(category, inMonths) {
   const total = {orders: 0, units: 0, revenue: 0, contribution: 0};
-  for (const [name, , orders, units, revenue] of rows) {
+  for (const [name, month, orders, units, revenue] of rows) {
     if (category && name !== category) continue;
+    if (inMonths && !inMonths.includes(month)) continue;
     const [feeRate, feePerOrder] =
       assumptions.payment[categories[name].payment];
     const cost =
