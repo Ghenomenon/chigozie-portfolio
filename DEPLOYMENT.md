@@ -35,8 +35,10 @@ Two GitHub Actions commit fresh data to the main branch each day: `daily-jobs.ym
 3. Confirm the share preview shows the current `assets/social-preview.png`.
 4. Open a private path such as `/docs/` and confirm it returns the 404 page.
 
-## Fonts
+## Styles and fonts
 
-The site loads Fraunces, Bricolage Grotesque and IBM Plex Mono from `assets/fonts`. Job Radar and Sponsor Radar keep their own copies of Fraunces and Bricolage Grotesque in `jobs/fonts` and `sponsor-radar/fonts`. If you change either font, update all three folders. After a deploy, check that a font file returns `Cache-Control: public, max-age=31536000, immutable`.
+`assets/theme.css` holds the colours, type, glass, header and footer for every page. `portfolio-home.css` adds the home page and `inner-theme.css` adds the other pages. Icons live in `assets/icons.svg`.
+
+The site loads Hanken Grotesk, Newsreader and IBM Plex Mono from `assets/fonts`. Job Radar and Sponsor Radar keep their own copy of Hanken Grotesk in `jobs/fonts` and `sponsor-radar/fonts`. After a deploy, check that a font file returns `Cache-Control: public, max-age=31536000, immutable`.
 
 When you change `assets/social-preview.png`, raise the `?v=` number on the `og:image` URL in `index.html`. Social sites cache previews by URL.

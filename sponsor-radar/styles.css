@@ -1,43 +1,36 @@
 /* Sponsor Radar and Job Radar share this design system. Only the block between the BRAND markers differs.
-   Fonts are self-hosted (SIL Open Font Licence): Fraunces for display, Bricolage Grotesque for text. */
+   Fonts are self-hosted (SIL Open Font Licence): Hanken Grotesk, the same face as the portfolio. */
 
 @font-face {
-  font-family: "Fraunces Variable";
+  font-family: "Hanken Grotesk";
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url(fonts/fraunces-wght.woff2) format("woff2");
-}
-@font-face {
-  font-family: "Bricolage Grotesque Variable";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 200 800;
-  src: url(fonts/bricolage-wght.woff2) format("woff2");
+  src: url(fonts/hanken-grotesk-wght.woff2) format("woff2");
 }
 
 :root {
   /* BRAND-START */
-  --brand: #F0A23A;          /* fills: buttons, active tab dot */
-  --on-brand: #16233A;       /* text on a brand fill */
-  --brand-deep: #8F4F08;     /* brand-coloured text on the page */
-  --tint: #F7E6C8;           /* tinted cards and the active tab */
-  --paint-1: #F0B45A;
-  --paint-2: #E08F3A;
-  --paint-3: #F3D9A4;
-  --paint-4: #F5D9A0;        /* base colour under the blurred paint */
-  --on-paint: #16233A;       /* text on the painted header */
-  --icon-bg: rgba(255, 255, 255, .55);
-  --icon-ink: #16233A;
-  --chip-on: #16233A;        /* selected filter pill */
-  --on-chip-on: #F5EFE3;
+  --brand: #9e075d;          /* fills: buttons, active tab dot */
+  --on-brand: #ffffff;       /* text on a brand fill */
+  --brand-deep: #9e075d;     /* brand-coloured text on the page */
+  --tint: #dfe8f1;           /* tinted cards and the active tab */
+  --paint-1: #9e075d;
+  --paint-2: #23364f;
+  --paint-3: #9e075d;
+  --paint-4: #540a31;        /* base colour under the blurred paint */
+  --on-paint: #ebeff2;       /* text on the painted header */
+  --icon-bg: rgba(235, 239, 242, .16);
+  --icon-ink: #ebeff2;
+  --chip-on: #07121e;        /* selected filter pill */
+  --on-chip-on: #f9fbfd;
   /* BRAND-END */
 
-  --bg: #F5EFE3;
-  --card: #FBF7EE;
-  --ink: #16233A;
-  --muted: #4F5A6E;
-  --line: #D3C8B3;
+  --bg: #e9edf1;
+  --card: #f9fbfd;
+  --ink: #07121e;
+  --muted: #4a545d;
+  --line: #c4ccd2;
   --good-bg: #DDF3E6;
   --good: #0F5132;
   --warn-bg: #FFE9C2;
@@ -46,10 +39,10 @@
   --bad: #8F2412;
   --shadow: 0 10px 30px -12px rgba(22, 35, 58, .28);
 
-  --display: "Fraunces Variable", Georgia, "Times New Roman", serif;
-  --r: 4px;
-  --r-pill: 4px;
-  --text: "Bricolage Grotesque Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Hanken Grotesk", system-ui, sans-serif;
+  --r: 12px;
+  --r-pill: 9px;
+  --text: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
   --ease: cubic-bezier(.2, .7, .2, 1);
   color-scheme: light dark;
 }
@@ -60,25 +53,25 @@
    The two blocks must stay identical: a test checks it. */
 :root[data-theme="dark"] {
   /* BRAND-DARK-START */
-  --on-brand: #111A2B;
-  --brand: #F0A23A;
-  --brand-deep: #F0A23A;
-  --tint: #33291A;
-  --paint-1: #7A4A12;
-  --paint-2: #5C3A12;
-  --paint-3: #3F3A4A;
-  --paint-4: #3A2A12;
-  --on-paint: #F3EAD8;
-  --icon-bg: rgba(0, 0, 0, .3);
-  --icon-ink: #F3EAD8;
-  --chip-on: #F0A23A;
-  --on-chip-on: #111A2B;
+  --on-brand: #091017;
+  --brand: #f075aa;
+  --brand-deep: #f075aa;
+  --tint: #1c2733;
+  --paint-1: #7b0a4a;
+  --paint-2: #23364f;
+  --paint-3: #540a31;
+  --paint-4: #540a31;
+  --on-paint: #ebeff2;
+  --icon-bg: rgba(235, 239, 242, .16);
+  --icon-ink: #ebeff2;
+  --chip-on: #f075aa;
+  --on-chip-on: #091017;
   /* BRAND-DARK-END */
-  --bg: #111A2B;
-  --card: #17233A;
-  --ink: #F3EAD8;
-  --muted: #A3AEC2;
-  --line: #2C3A55;
+  --bg: #091017;
+  --card: #141b24;
+  --ink: #ebeff2;
+  --muted: #a6afb7;
+  --line: #353e47;
   --good-bg: #16382A;
   --good: #BDEBD0;
   --warn-bg: #3D2B0C;
@@ -89,24 +82,24 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --on-brand: #111A2B;
-    --brand: #F0A23A;
-    --brand-deep: #F0A23A;
-    --tint: #33291A;
-    --paint-1: #7A4A12;
-    --paint-2: #5C3A12;
-    --paint-3: #3F3A4A;
-    --paint-4: #3A2A12;
-    --on-paint: #F3EAD8;
-    --icon-bg: rgba(0, 0, 0, .3);
-    --icon-ink: #F3EAD8;
-    --chip-on: #F0A23A;
-    --on-chip-on: #111A2B;
-    --bg: #111A2B;
-    --card: #17233A;
-    --ink: #F3EAD8;
-    --muted: #A3AEC2;
-    --line: #2C3A55;
+    --on-brand: #091017;
+    --brand: #f075aa;
+    --brand-deep: #f075aa;
+    --tint: #1c2733;
+    --paint-1: #7b0a4a;
+    --paint-2: #23364f;
+    --paint-3: #540a31;
+    --paint-4: #540a31;
+    --on-paint: #ebeff2;
+    --icon-bg: rgba(235, 239, 242, .16);
+    --icon-ink: #ebeff2;
+    --chip-on: #f075aa;
+    --on-chip-on: #091017;
+    --bg: #091017;
+    --card: #141b24;
+    --ink: #ebeff2;
+    --muted: #a6afb7;
+    --line: #353e47;
     --good-bg: #16382A;
     --good: #BDEBD0;
     --warn-bg: #3D2B0C;

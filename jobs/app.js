@@ -428,6 +428,7 @@
   // The sheet lives in sponsor-radar/scripts/apply-sheet.mjs, shared with Sponsor Radar. With an API key saved in
   // Settings, Claude writes the CV and letter in the app. Without one, the sheet uses copy and paste.
   const getKey = () => { try { return localStorage.getItem('jr.apikey') || ''; } catch { return ''; } };
+  import('../sponsor-radar/scripts/apply-sheet.mjs').then((m) => m.showWriter('jr')).catch(() => { /* offline: stays hidden */ });
   let openSheet = null;
   async function openApply(j) {
     if (!openSheet) {

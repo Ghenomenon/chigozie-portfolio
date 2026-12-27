@@ -8,6 +8,22 @@
 
 import { docsPrompt, splitDocs, mdToHtml, keywordsIn, addToSkills, keywordsPrompt } from './lib.mjs';
 
+// The document writer is a personal feature, so it stays hidden from visitors. It shows on a device that already
+// uses it (a saved key, CV or documents), or after opening the app once with ?writer=on. ?writer=off hides it again.
+export function showWriter(prefix) {
+  let on = false;
+  try {
+    const flag = new URLSearchParams(location.search).get('writer');
+    if (flag === 'on' || flag === 'off') localStorage.setItem(`${prefix}.writer`, flag);
+    const saved = localStorage.getItem(`${prefix}.writer`);
+    const used = ['apikey', 'cv', 'docs'].some((k) => { const v = localStorage.getItem(`${prefix}.${k}`); return v && v !== '{}' && v !== '""'; });
+    on = saved === 'on' || (saved !== 'off' && used);
+  } catch { /* private mode */ }
+  for (const el of document.querySelectorAll('[data-writer]')) el.hidden = !on;
+  const n = document.querySelector('[data-go="send"] .ap-n'); if (n) n.textContent = on ? '3' : '2';
+  return on;
+}
+
 const READ_REASONS = {
   'bad-url': 'That link is not valid. Add a screenshot instead.',
   'not-allowed': 'This site is not on the list the reader can open. Add a screenshot instead.',
