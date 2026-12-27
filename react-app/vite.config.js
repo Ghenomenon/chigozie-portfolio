@@ -1,3 +1,4 @@
+import {fileURLToPath} from 'node:url';
 import {defineConfig} from 'vite';
 import react from '@vitejs/plugin-react';
 
@@ -5,5 +6,13 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   base: './',
-  build: {outDir: '../app-dist', emptyOutDir: true},
+  build: {
+    outDir: '../app-dist',
+    emptyOutDir: true,
+    rollupOptions: {
+      input: ['index.html', 'stock.html'].map(file =>
+        fileURLToPath(new URL(file, import.meta.url)),
+      ),
+    },
+  },
 });
