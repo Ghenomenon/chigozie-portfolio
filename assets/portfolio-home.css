@@ -52,16 +52,16 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:28px;height:28px;m
 .twice b{display:block;margin-bottom:16px;font-size:clamp(2.25rem,4vw,3.25rem);line-height:1;letter-spacing:-.06em;color:var(--ink);white-space:nowrap}.twice p{margin-top:6px}
 .req{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 32px;margin-top:22px;padding-top:18px;border-top:1px solid var(--rule)}.req dt{display:flex;align-items:center;gap:8px;font:600 1.0625rem/1.2 var(--head);color:var(--ink)}.req dt .ic{color:var(--hot)}.req dd{margin-top:6px}
 #copy{margin:0 0 0 -10px}#copy .b,#copy.ok .a{display:none}#copy.ok .b{display:block;color:var(--hot)}
-.fixed{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font:500 1rem/1 var(--head);color:var(--hot)}
+
 .dbl{position:relative;width:max-content}
 .move .top h1,.move .top>div{animation:rise .7s var(--ease) backwards}.move .top>div{animation-delay:.12s}
 .move .idx .grp,.move .idx .row{animation:rise .55s var(--ease) calc(.15s + var(--n,0)*45ms) backwards}
 .move .row .ic:first-child{transition:transform .3s var(--ease)}.move .row button:hover .ic:first-child{transform:translateX(3px)}
 .move .row button[aria-expanded=true] .ic:first-child{animation:pop .5s var(--ease)}
-.move .wait .flow::after{transform:scaleX(0)}.move .wait .won .ic,.move .wait .fixed{opacity:0}
+.move .wait .flow::after{transform:scaleX(0)}.move .wait .won .ic{opacity:0}
 .move .run .dbl::before{content:"2×";position:absolute;inset:0;color:var(--hot);animation:merge 1s var(--ease) .1s both}
 @keyframes merge{from{opacity:.75;transform:translateX(.55em)}to{opacity:0;transform:none}}
-.move .run .fixed{animation:rise .5s var(--ease) .95s backwards}.move .run .fixed .ic{animation:pop .5s var(--ease) 1.05s backwards}.move .run div+div .fixed{animation-delay:1.2s}
+
 .move .kit button{animation:rise .5s var(--ease) backwards}.move .kit button:nth-child(1){animation-delay:.35s}.move .kit button:nth-child(2){animation-delay:.43s}.move .kit button:nth-child(3){animation-delay:.51s}.move .kit button:nth-child(4){animation-delay:.59s}
 .move .kit .ic{transition:transform .3s var(--ease)}.move .kit button:hover .ic{transform:translateY(-2px)}.move .kit button[aria-pressed=true] .ic{animation:pop .45s var(--ease)}
 .move .idx.pick .row.hit button>.ic:first-child{animation:pop .5s var(--ease)}

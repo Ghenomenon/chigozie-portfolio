@@ -61,6 +61,8 @@ document.querySelectorAll('.case-kpis').forEach((e) => scene(e, () => e.querySel
 document.querySelectorAll('.fold h2').forEach((h) => { if (!moves) return; h.classList.add('wait'); scene(h, () => h.classList.remove('wait'), .6); });
 document.querySelectorAll('.habit>summary').forEach((e) => { if (!moves) return; e.classList.add('wait'); scene(e, () => e.classList.remove('wait'), .3); });
 document.querySelectorAll('.triobody').forEach((e) => { if (!moves) return; e.classList.add('wait'); scene(e, play, .2); });
+// Circular icon links send out three short rings the first time each one is seen.
+document.querySelectorAll('.orb').forEach((e) => scene(e, () => e.classList.add('seen'), .8));
 // Wide tables that scroll sideways can be reached and scrolled with a keyboard.
 const reach = () => document.querySelectorAll('main .table-wrap, main .pm-wrap, main .scroll, main .body > div').forEach((e, i) => {
   if (!/auto|scroll/.test(getComputedStyle(e).overflowX)) return;
