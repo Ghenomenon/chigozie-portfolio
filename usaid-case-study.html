@@ -1,58 +1,24 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>USAID Delivery Performance: where are late deliveries concentrated? | Chigozie Nkwopara</title><meta name="description" content="Where are late deliveries concentrated? An interactive view of 10,324 USAID shipment records across 43 countries, plus a Random Forest check with ROC-AUC 0.82 on a held-out split."><link rel="canonical" href="https://chigozie-nkwopara.netlify.app/usaid-case-study"><meta property="og:title" content="USAID Delivery Performance: where are late deliveries concentrated?"><meta property="og:description" content="Where are late deliveries concentrated? An interactive view of 10,324 USAID shipment records across 43 countries, plus a Random Forest check with ROC-AUC 0.82 on a held-out split."><meta property="og:type" content="website"><meta property="og:url" content="https://chigozie-nkwopara.netlify.app/usaid-case-study"><meta property="og:image" content="https://chigozie-nkwopara.netlify.app/assets/share/usaid.png"><meta property="og:image:alt" content="Share card: where late deliveries are concentrated, with a late-rate chart by fulfilment route"><meta property="og:site_name" content="Chigozie Nkwopara"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="USAID Delivery Performance: where are late deliveries concentrated?"><meta name="twitter:description" content="Where are late deliveries concentrated? An interactive view of 10,324 USAID shipment records across 43 countries, plus a Random Forest check with ROC-AUC 0.82 on a held-out split."><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><style>@scope (.case-body) { 
-      :root {
-        --ink: #17212f;
-        --muted: #5f6b78;
-        --line: #d6dfda;
-        --paper: #fff;
-        --wash: #f5f7f4;
-        --blue: #1d4f91;
-        --red: #b44b43;
-      }
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        margin: 0;
-        background: var(--wash);
-        color: var(--ink);
-        font:
-          16px/1.55 Arial,
-          sans-serif;
-      }
-      header,
-      main,
-      footer {
-        max-width: 1120px;
-        margin: auto;
-        padding: 24px;
-      }
-      header {
-        display: flex;
-        justify-content: space-between;
-      }
-      a {
-        color: var(--blue);
-      }
-      h1 {
-        font-size: clamp(32px, 5vw, 52px);
-        line-height: 1.1;
-        margin: 0.35em 0;
-      }
-      .tag {
-        font-size: 13px;
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
-        color: #355f5b;
-      }
-      h2 {
-        margin-top: 44px;
-        border-top: 1px solid var(--line);
-        padding-top: 22px;
-      }
-      .intro {
-        max-width: 760px;
-        font-size: 18px;
-      }
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>USAID Delivery Performance: where are late deliveries concentrated? | Chigozie Nkwopara</title>
+<meta name="description" content="Where are late deliveries concentrated? An interactive view of 10,324 USAID shipment records across 43 countries, plus a Random Forest check with ROC-AUC 0.82 on a held-out split.">
+<link rel="canonical" href="https://chigozie-nkwopara.netlify.app/usaid-case-study">
+<meta property="og:title" content="USAID Delivery Performance: where are late deliveries concentrated?">
+<meta property="og:description" content="Where are late deliveries concentrated? An interactive view of 10,324 USAID shipment records across 43 countries, plus a Random Forest check with ROC-AUC 0.82 on a held-out split.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://chigozie-nkwopara.netlify.app/usaid-case-study">
+<meta property="og:image" content="https://chigozie-nkwopara.netlify.app/assets/share/usaid.png?v=3">
+<meta property="og:image:alt" content="Share card: where late deliveries are concentrated, with a late-rate chart by fulfilment route">
+<meta property="og:site_name" content="Chigozie Nkwopara">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="USAID Delivery Performance: where are late deliveries concentrated?">
+<meta name="twitter:description" content="Where are late deliveries concentrated? An interactive view of 10,324 USAID shipment records across 43 countries, plus a Random Forest check with ROC-AUC 0.82 on a held-out split.">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script>(function(d){d.classList.add("js");try{var t=localStorage.getItem("theme");if(t)d.dataset.theme=t}catch(e){}if("IntersectionObserver" in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("move")})(document.documentElement)</script>
+<style>@scope (.case-body) { 
       .dashboard {
         background: var(--paper);
         border: 1px solid var(--line);
@@ -175,182 +141,181 @@
         }
       }
       @media (max-width: 480px) {
-        header,
-        main,
-        footer {
-          padding: 16px;
-        }
+        
         .dashboard {
           padding: 14px;
         }
       }
-     }</style><link rel="preload" href="/assets/fonts/fraunces-wght.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/bricolage-wght.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/inner-theme.css"><link rel="stylesheet" href="/assets/motion.css"><script>try{var t=localStorage.getItem('theme');if(t==='dark'||(t===null&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark'}catch(e){}</script><script src="/assets/site.js" defer></script><script src="/assets/home-motion.js" defer></script></head><body class=""><a class="skip" href="#main">Skip to content</a><header class="nav"><a class="brand" href="/" aria-label="Chigozie Nkwopara home"><span class="monogram">CN<span>.</span></span><span>Chigozie Nkwopara</span></a><button class="menu-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button><nav id="nav-links" aria-label="Main navigation"><a href="/#projects">Work</a><a href="/#about">About</a><a href="/#experience">Experience</a><a href="/work-with-me">Work with me</a><a href="/#contact">Contact</a><a class="nav-cv" href="/cv">View CV <span aria-hidden="true">↗</span></a><button class="theme-toggle" aria-label="Switch to dark theme">Dark</button></nav></header><main id="main" class="case-body"><a class="crumb" href="/#projects">← Back to selected work</a>
-      <p class="tag">
-        USAID Delivery Performance · Public-data project · R · SQL · Power BI · Python
-      </p>
-      <h1>Where are late deliveries concentrated?</h1>
-      <p class="intro">
+     }</style>
+<link rel="preload" href="/assets/fonts/hanken-grotesk-wght.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/newsreader-opsz-wght.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/theme.css"><link rel="stylesheet" href="/assets/inner-theme.css">
+<script src="/assets/site.js" defer></script>
+</head>
+<body>
+<svg class="bg" aria-hidden="true" viewBox="0 0 1000 1000" preserveAspectRatio="none"><!-- Revenue building up month by month, January to August, from the pricing case --><path class="area" d="M0 900 C21 882 83 827 125 797 C167 767 208 748 250 719 C292 692 333 658 375 628 C417 598 458 564 500 539 C542 514 583 498 625 478 C667 459 708 442 750 426 C792 408 833 394 875 377 C917 360 979 333 1000 325 V1000 H0 Z"/><path class="line" d="M0 900 C21 882 83 827 125 797 C167 767 208 748 250 719 C292 692 333 658 375 628 C417 598 458 564 500 539 C542 514 583 498 625 478 C667 459 708 442 750 426 C792 408 833 394 875 377 C917 360 979 333 1000 325"/></svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast"><div class="wrap">
+<a class="mark" href="/"><img src="/assets/face.jpg" width="40" height="40" alt=""><span>Chigozie Nkwopara<small>Business &amp; Commercial Analyst</small></span></a>
+<nav id="site-nav" aria-label="Main"><a href="/#work" aria-current="true">Case studies</a><a href="/#method">How I work</a><a href="/#background">Background</a><a href="/#contact">Contact</a><button class="mode" id="theme-toggle" type="button" aria-label="Switch theme"><span class="moon"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#i-moon"/></svg></span><span class="sun"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#i-sun"/></svg></span><span class="lbl">Dark theme</span></button></nav>
+<a class="btn" aria-label="View CV" href="/cv"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#i-file-text"/></svg><span><span class="more">View </span>CV</span></a>
+<button class="menu" id="site-menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><span class="o"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#i-menu"/></svg></span><span class="x"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#i-x"/></svg></span></button>
+</div></header>
+<main id="main" class="page case-body">
+<div class="intro">
+<a class="crumb" href="/#work"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-arrow-left"></use></svg>All case studies</a>
+<h1>Where are late deliveries concentrated?</h1>
+<p class="lead">
         Using 10,324 shipment records across 43 countries to identify delivery
         risks and prioritise operational investigation.
       </p>
-      <section class="dashboard" aria-labelledby="dashboard-title">
-        <div class="dash-head">
-          <div>
-            <p class="tag">Interactive evidence view</p>
-            <h2 id="dashboard-title">
+<ul class="meta"><li>USAID Delivery Performance</li><li><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-database"></use></svg>Public-data project</li><li><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-code-xml"></use></svg>R</li><li><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-database"></use></svg>SQL</li><li><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-chart-column"></use></svg>Power BI</li><li><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-code-xml"></use></svg>Python</li></ul>
+</div>
+<div class="secs">
+<section aria-labelledby="dashboard-title" class="dashboard glass">
+<div class="dash-head">
+<div>
+<p class="tag">Interactive evidence view</p>
+<h2 id="dashboard-title">
               Where are delivery delays concentrated?
             </h2>
-          </div>
-          <p class="note">
+</div>
+<p class="note">
             Source: USAID Supply Chain Shipment Pricing Data · observed records
           </p>
-        </div>
-        <div class="filters">
-          <label
-            >Country<select id="country">
-              <option>All countries</option>
-            </select></label
-          ><label
-            >Shipment mode<select id="mode">
-              <option>All modes</option>
-            </select></label
-          ><label
-            >Fulfilment route<select id="route">
-              <option>All routes</option>
-            </select></label
-          >
-        </div>
-        <div class="cards">
-          <div class="card">
-            <small>Shipments in view</small>
-            <div class="value" id="shipments">—</div>
-          </div>
-          <div class="card">
-            <small>Late-delivery rate</small>
-            <div class="value" id="late-rate">—</div>
-            <div class="delta">delivered after scheduled date</div>
-          </div>
-          <div class="card">
-            <small>Countries in view</small>
-            <div class="value" id="countries">—</div>
-          </div>
-          <div class="card">
-            <small>Average delay</small>
-            <div class="value" id="delay">—</div>
-            <div class="delta">days, late shipments only</div>
-          </div>
-        </div>
-        <div class="charts">
-          <div class="panel">
-            <h3>Late rate by fulfilment route</h3>
-            <div id="route-bars"></div>
-          </div>
-          <div class="panel">
-            <h3>Late rate by shipment mode</h3>
-            <div id="mode-bars"></div>
-          </div>
-        </div>
-        <div class="panel" style="margin-top: 12px">
-          <h3>Highest-risk countries in the selected view</h3>
-          <div class="table-wrap">
-            <table class="detail">
-              <thead>
-                <tr>
-                  <th>Country</th>
-                  <th>Shipments</th>
-                  <th>Late rate</th>
-                  <th>Average delay</th>
-                </tr>
-              </thead>
-              <tbody id="country-rows"></tbody>
-            </table>
-          </div>
-        </div>
-        <p class="note" style="margin-bottom: 0">
+</div>
+<div class="filters">
+<label>Country<select id="country">
+<option>All countries</option>
+</select></label><label>Shipment mode<select id="mode">
+<option>All modes</option>
+</select></label><label>Fulfilment route<select id="route">
+<option>All routes</option>
+</select></label>
+</div>
+<div class="cards">
+<div class="card">
+<small>Shipments in view</small>
+<div class="value" id="shipments">—</div>
+</div>
+<div class="card">
+<small>Late-delivery rate</small>
+<div class="value" id="late-rate">—</div>
+<div class="delta">delivered after scheduled date</div>
+</div>
+<div class="card">
+<small>Countries in view</small>
+<div class="value" id="countries">—</div>
+</div>
+<div class="card">
+<small>Average delay</small>
+<div class="value" id="delay">—</div>
+<div class="delta">days, late shipments only</div>
+</div>
+</div>
+<div class="charts">
+<div class="panel">
+<h3>Late rate by fulfilment route</h3>
+<div id="route-bars"></div>
+</div>
+<div class="panel">
+<h3>Late rate by shipment mode</h3>
+<div id="mode-bars"></div>
+</div>
+</div>
+<div class="panel" style="margin-top: 12px">
+<h3>Highest-risk countries in the selected view</h3>
+<div class="table-wrap">
+<table class="detail">
+<thead>
+<tr>
+<th>Country</th>
+<th>Shipments</th>
+<th>Late rate</th>
+<th>Average delay</th>
+</tr>
+</thead>
+<tbody id="country-rows"></tbody>
+</table>
+</div>
+</div>
+<p class="note" style="margin-bottom: 0">
           Late means the recorded delivery date is after the scheduled delivery
           date. Group differences are associations, not proof of causation.
         </p>
-      </section>
-      <section class="dashboard" aria-labelledby="model-check-title">
-        <div class="dash-head">
-          <div>
-            <p class="tag">Predictive evidence</p>
-            <h2 id="model-check-title">Model check</h2>
-          </div>
-          <p class="note">Reported from the project’s Python analysis</p>
-        </div>
-        <div class="cards">
-          <div class="card"><small>Random Forest ROC-AUC</small><div class="value">0.82</div><div class="delta">held-out test set</div></div>
-          <div class="card"><small>Late shipments recalled</small><div class="value">90%</div><div class="delta">default 0.5 cut-off, 23% precision</div></div>
-          <div class="card"><small>Validation approach</small><div class="value" style="font-size:20px">80/20 split</div><div class="delta">stratified; preprocessing fitted on training data only</div></div>
-        </div>
-        <p class="note" style="margin-bottom:0"><strong>Use with care:</strong> this model supports prioritisation and proactive review, not operational deployment. The result comes from one held-out split. Balanced class weights push the model towards catching late shipments, so most flags are false alarms. Validate on later shipments and check calibration before using predictions in production decisions. Feature importance shows what the model uses to predict, not what causes delays.</p>
-      </section>
-      <h2>Problem</h2>
-      <p>
+</section>
+<section aria-labelledby="model-check-title" class="dashboard glass">
+<div class="dash-head">
+<div>
+<p class="tag">Predictive evidence</p>
+<h2 id="model-check-title">Model check</h2>
+</div>
+<p class="note">Reported from the project’s Python analysis</p>
+</div>
+<div class="cards">
+<div class="card"><small>Random Forest ROC-AUC</small><div class="value">0.82</div><div class="delta">held-out test set</div></div>
+<div class="card"><small>Late shipments recalled</small><div class="value">90%</div><div class="delta">default 0.5 cut-off, 23% precision</div></div>
+<div class="card"><small>Validation approach</small><div class="value" style="font-size:20px">80/20 split</div><div class="delta">stratified; preprocessing fitted on training data only</div></div>
+</div>
+<p class="note" style="margin-bottom:0"><strong>Use with care:</strong> this model supports prioritisation and proactive review, not operational deployment. The result comes from one held-out split. Balanced class weights push the model towards catching late shipments, so most flags are false alarms. Validate on later shipments and check calibration before using predictions in production decisions. Feature importance shows what the model uses to predict, not what causes delays.</p>
+</section>
+<details class="fold sec glass"><summary><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-search"></use></svg><h2>Problem</h2><span class="chev"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-chevron-down"></use></svg></span></summary>
+<div class="body"><p>
         Late health-commodity shipments can disrupt supply planning. Which
         delivery patterns warrant closer investigation, and how can analysis
         support more reliable fulfilment?
-      </p>
-      <h2>Analysis</h2>
-      <p>
+      </p></div></details>
+<details class="fold sec glass"><summary><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-database"></use></svg><h2>Analysis</h2><span class="chev"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-chevron-down"></use></svg></span></summary>
+<div class="body"><p>
         The project combines data preparation, SQL analysis, statistical
         testing, dashboard reporting and predictive modelling. Delivery
         performance is compared across fulfilment routes to help focus an
         operational review.
-      </p>
-      <h2>Data integrity: two faults found and fixed</h2>
-      <p>
+      </p></div></details>
+<details class="fold sec glass" open=""><summary><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-list-checks"></use></svg><h2>Data integrity: two faults found and fixed</h2><span class="chev"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-chevron-down"></use></svg></span></summary>
+<div class="body"><p>
         I rebuilt every headline number in at least two tools, and the cross-checks
         exposed two faults that would have changed the results.
-      </p>
-      <ul>
-        <li><strong>Freight-cost averages 30–40% too low.</strong> R wrote missing
+      </p><ul>
+<li><strong>Freight-cost averages 30–40% too low.</strong> R wrote missing
         values as the text "NA". SQLite then read them as zero instead of leaving
         them out. I traced the gap between the R and SQL figures and fixed it with a
         targeted update.</li>
-        <li><strong>Every row counted twice.</strong> Windows line endings in the
+<li><strong>Every row counted twice.</strong> Windows line endings in the
         CSV export made Power Query load each shipment twice. That inflated total
         shipments and diluted the late rate until I fixed the import.</li>
-      </ul>
-      <h2>Insight</h2>
-      <p>
-        <strong>The clearest difference is by fulfilment route.</strong> Shipments
+</ul></div></details>
+<details class="fold sec glass" open=""><summary><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-chart-column"></use></svg><h2>Insight</h2><span class="chev"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-chevron-down"></use></svg></span></summary>
+<div class="body"><p>
+<strong>The clearest difference is by fulfilment route.</strong> Shipments
         routed through a regional distribution centre with no defined Incoterm were
         late 17.2% of the time, against 5.3% for shipments sent directly from the
         vendor.
-      </p>
-      <img
-        src="assets/usaid-fulfill-via-chart.png"
-        alt="Bar chart of late-delivery rate by fulfilment route. Shipments from a regional distribution centre were late 17.2% of the time, 927 of 5,404. Direct drop shipments from the vendor were late 5.3% of the time, 259 of 4,920."
-        width="420"
-        style="max-width: 100%; height: auto"
-      />
-      <p>
+      </p><img alt="Bar chart of late-delivery rate by fulfilment route. Shipments from a regional distribution centre were late 17.2% of the time, 927 of 5,404. Direct drop shipments from the vendor were late 5.3% of the time, 259 of 4,920." src="assets/usaid-fulfill-via-chart.png" style="max-width: 100%; height: auto" width="420"/><p>
         These are observed group differences. Order size, product, destination, customs
         and other factors may contribute; the comparison alone cannot establish
         causation.
-      </p>
-      <h2>Recommendation</h2>
-      <p>
+      </p></div></details>
+<details class="fold sec glass" open=""><summary><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-lightbulb"></use></svg><h2>Recommendation</h2><span class="chev"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-chevron-down"></use></svg></span></summary>
+<div class="body"><p>
         Prioritise a review of the highest-risk route and countries. Examine
         customs and handoff delays, compare like-for-like shipments, and
         identify where delivery exceptions accumulate before proposing changes
         to routing.
-      </p>
-      <h2>Business value</h2>
-      <p>
+      </p></div></details>
+<details class="fold sec glass"><summary><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-chart-column"></use></svg><h2>Business value</h2><span class="chev"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-chevron-down"></use></svg></span></summary>
+<div class="body"><p>
         The analysis helps an operations team focus its investigation and decide
         which delivery measures to monitor. Recommendations are analytical
         proposals; no implemented savings or delivery improvements are claimed.
-      </p>
-      <h2>Explore the evidence</h2>
-      <p>
-        <a href="https://github.com/Ghenomenon/usaid-supply-chain-analytics"
-          >Repository and analysis files</a
-        >
-      </p>
-    </main><footer class="footer"><div><a class="brand" href="/">Chigozie Nkwopara<span class="accent">.</span></a><p>Business analysis. Data. Decisions.</p></div><div><a href="mailto:nkwoparachigozie@gmail.com">Email</a><a href="https://www.linkedin.com/in/chigozie-nkwopara/" target="_blank" rel="noopener">LinkedIn ↗</a><a href="https://github.com/Ghenomenon" target="_blank" rel="noopener">GitHub ↗</a></div><p class="small">© 2026 Chigozie Nkwopara</p></footer><script>
+      </p></div></details>
+<details class="fold sec glass"><summary><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-folder-open"></use></svg><h2>Explore the evidence</h2><span class="chev"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-chevron-down"></use></svg></span></summary>
+<div class="body"><p>
+<a href="https://github.com/Ghenomenon/usaid-supply-chain-analytics">Repository and analysis files</a>
+</p></div></details>
+</div>
+<nav aria-label="More case studies" class="next"><a class="glass" href="/#work"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-layout-list"></use></svg><span><small>Back to</small>All case studies</span><span class="go"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-arrow-right"></use></svg></span></a><a class="glass" href="/warehouse-case-study"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-package-search"></use></svg><span><small>Next case study</small>Stock issues to fix first</span><span class="go"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-arrow-right"></use></svg></span></a></nav>
+</main>
+<footer><div class="wrap"><span>Chigozie Nkwopara</span><nav aria-label="Footer"><a href="/#work">Case studies</a><a href="/tools">Tools</a><a href="mailto:nkwoparachigozie@gmail.com"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#i-mail"/></svg>Email</a><a href="https://www.linkedin.com/in/chigozie-nkwopara/"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#i-linkedin"/></svg>LinkedIn</a><a href="https://github.com/Ghenomenon"><svg class="ic" aria-hidden="true"><use href="/assets/icons.svg#i-github"/></svg>GitHub</a></nav></div></footer>
+<script>
       const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
       const s = {
           rows: [],
@@ -481,4 +446,6 @@
           );
           render();
         });
-    </script></body></html>
+    </script>
+</body>
+</html>

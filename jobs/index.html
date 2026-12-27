@@ -6,7 +6,7 @@
   <title>Job Radar</title>
   <meta name="description" content="Daily UK analyst roles with pay and sponsorship checks.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#16233A">
+  <meta name="theme-color" content="#0b1726">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Job Radar">
@@ -95,7 +95,7 @@
         <p class="muted">The app shows a number on its icon when new roles arrive. For a morning notification, install the free ntfy app and subscribe to your private topic. See the setup notes.</p>
         <button id="badge-btn" class="btn">Allow icon badge</button>
       </div>
-      <div class="card">
+      <div class="card" data-writer hidden>
         <h2>Your CV</h2>
         <p class="muted">This text goes into every Apply prompt. Edit it here and it stays on this phone only. Keep it factual, because the prompt tells Claude to use nothing else.</p>
         <textarea id="cv-text" rows="12" aria-label="CV text"></textarea>
@@ -105,7 +105,7 @@
         </div>
         <p id="cv-note" class="muted" role="status"></p>
       </div>
-      <div class="card">
+      <div class="card" data-writer hidden>
         <h2>Write in the app</h2>
         <p class="muted">Add your Claude API key and Apply writes your tailored CV and cover letter here, in under a minute. Each one costs a few pence on your Anthropic account. The key stays on this phone and goes only to Anthropic.</p>
         <label class="field">Claude API key
@@ -195,8 +195,8 @@
         <p id="apply-sub" class="muted"></p>
         <ul class="ap-list">
           <li><button type="button" class="ap-row" data-go="advert"><span class="ap-n">1</span><span class="ap-txt"><strong>The advert</strong><small id="row-advert"></small></span><span class="ap-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span></button></li>
-          <li><button type="button" class="ap-row" data-go="docs"><span class="ap-n">2</span><span class="ap-txt"><strong>CV and cover letter</strong><small id="row-docs"></small></span><span class="ap-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span></button></li>
-          <li><button type="button" class="ap-row" data-go="send"><span class="ap-n">3</span><span class="ap-txt"><strong>Send your application</strong><small id="row-send"></small></span><span class="ap-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span></button></li>
+          <li data-writer hidden><button type="button" class="ap-row" data-go="docs"><span class="ap-n">2</span><span class="ap-txt"><strong>CV and cover letter</strong><small id="row-docs"></small></span><span class="ap-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span></button></li>
+          <li><button type="button" class="ap-row" data-go="send"><span class="ap-n">2</span><span class="ap-txt"><strong>Send your application</strong><small id="row-send"></small></span><span class="ap-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span></button></li>
         </ul>
       </section>
 

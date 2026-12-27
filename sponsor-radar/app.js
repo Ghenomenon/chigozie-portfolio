@@ -1,7 +1,7 @@
 import {
   DEFAULT_PROFILE, collapseDuplicates, matchesProfile, scoreJob, belowSponsorThreshold, isRecruiter, isHardToSponsor, normalisePay, belowMinimumWage, explainFilters, familyOf, distanceMiles, manualJob, guessFromUrl,
 } from './scripts/lib.mjs';
-import { initApplySheet } from './scripts/apply-sheet.mjs';
+import { initApplySheet, showWriter } from './scripts/apply-sheet.mjs';
 
 const STATUSES = ['Saved', 'Applied', 'Interview', 'Offer', 'Rejected', 'Not interested'];
 const store = {
@@ -536,6 +536,7 @@ $('edit-search').addEventListener('click', openSetup);
 const getCv = () => store.get('sr.cv', '') || '';
 // The sheet itself lives in scripts/apply-sheet.mjs, shared with Job Radar. Sponsor Radar has no API key, so
 // Claude writes the CV and letter through copy and paste.
+showWriter('sr');
 const openApply = initApplySheet({
   prefix: 'sr',
   getCv,

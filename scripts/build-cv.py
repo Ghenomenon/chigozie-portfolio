@@ -14,6 +14,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
+SITE = 'https://chigozie-nkwopara.netlify.app'
+
 
 class CvParser(HTMLParser):
     """Turn the <main> of cv.html into a flat list of (kind, text) blocks.
@@ -111,11 +113,13 @@ def links(markup, mode):
     """Resolve <a> tags. Descriptive links also show their address so print and PDF readers can use them."""
     def sub(m):
         href, text = m.group(1).replace('&amp;', '&'), m.group(2).replace(' \u2197', '').strip()
+        if href.startswith('/'):
+            href = SITE + href
         if href.startswith('mailto:') or _is_address(text):
-            return text if mode != 'pdf' else '<a href="%s" color="#1D3557">%s</a>' % (m.group(1), text)
+            return text if mode != 'pdf' else '<a href="%s" color="#1D3557">%s</a>' % (escape(href, quote=True), text)
         shown = re.sub(r'^https?://', '', href).rstrip('/')
         if mode == 'pdf':
-            return '<a href="%s" color="#1D3557">%s</a> (%s)' % (m.group(1), text, shown)
+            return '<a href="%s" color="#1D3557">%s</a> (%s)' % (escape(href, quote=True), text, shown)
         return '%s (%s)' % (text, href)
     return LINK.sub(sub, markup)
 

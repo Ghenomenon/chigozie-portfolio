@@ -6,8 +6,8 @@
   "scope": "/jobs/",
   "display": "standalone",
   "share_target": { "action": "./", "method": "GET", "params": { "title": "title", "text": "text", "url": "url" } },
-  "background_color": "#F5EFE3",
-  "theme_color": "#16233A",
+  "background_color": "#e9edf1",
+  "theme_color": "#0b1726",
   "icons": [
     {
       "src": "icons/icon-192.png",

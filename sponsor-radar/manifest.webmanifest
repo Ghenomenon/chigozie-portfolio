@@ -6,8 +6,8 @@
   "scope": "/sponsor-radar/",
   "display": "standalone",
   "share_target": { "action": "./", "method": "GET", "params": { "title": "title", "text": "text", "url": "url" } },
-  "background_color": "#F5EFE3",
-  "theme_color": "#F5D9A0",
+  "background_color": "#e9edf1",
+  "theme_color": "#540a31",
   "icons": [
     {
       "src": "icons/icon-192.png",

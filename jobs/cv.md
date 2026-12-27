@@ -86,7 +86,7 @@ Independent project · 2026
 - Analysed 10,324 health-commodity shipments to 43 countries using R, SQL, Power BI and Python
 - Showed a 17.2% late-delivery rate for regional distribution centre shipments with no defined Incoterm, against 5.3% for direct vendor delivery, and recommended a targeted route and customs review
 - Found and fixed 2 data-integrity faults that distorted freight-cost averages by 30–40% and doubled row counts in Power Query
-- Built a Random Forest classifier with training-only preprocessing (ROC-AUC 0.82, 90% recall on late shipments)
+- Built a late-shipment Random Forest model, training-only preprocessing (ROC-AUC 0.82; 90% recall, 23% precision)
 View delivery performance analysis and data-quality fixes (https://chigozie-nkwopara.netlify.app/usaid-case-study)
 
 ### Stockroom Inventory Diagnostic · Which inventory issues deserve attention first?
