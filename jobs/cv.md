@@ -62,7 +62,7 @@ Mar 2013 – Dec 2014
 
 ## Projects
 
-### 30-Day Readmissions · What share of readmissions fell in the highest-risk fifth?
+### Readmission Risk and Capacity Analysis
 Independent project · Oct 2026
 
 - Cleaned 101,766 hospital encounters (UCI public data) to 69,987 patients and built a logistic regression risk model in Python (test AUC 0.65): in the test set, the highest-risk fifth of patients accounted for 37.1% of recorded 30-day readmissions
@@ -71,7 +71,7 @@ Independent project · Oct 2026
 - Built a 7-page Power BI report (DAX, Power Query) and an interactive web dashboard covering capacity planning, subgroup checks and a hypothetical business case
 View readmissions dashboard and discharge process redesign (https://chigozie-nkwopara.netlify.app/readmissions-case-study)
 
-### Online Sales Pricing & Cost · Where does an online shop actually make its money?
+### Pricing, Margin and Profitability Analysis
 Independent project, public sample data · 2026
 
 - Built a SQL Server cost model over 240 orders, with data checks, an assumptions table and one cost view that every query reads from
@@ -80,7 +80,7 @@ Independent project, public sample data · 2026
 - Built a web scenario explorer to test discount, shipping and product-cost changes
 View pricing analysis and discount scenario explorer (https://chigozie-nkwopara.netlify.app/pricing-cost-case-study)
 
-### USAID Delivery Performance · Where are late deliveries concentrated?
+### Supply Chain Delivery Performance Analysis · USAID data
 Independent project · 2026
 
 - Analysed 10,324 health-commodity shipments to 43 countries using R, SQL, Power BI and Python
@@ -89,14 +89,14 @@ Independent project · 2026
 - Built a late-shipment Random Forest model, training-only preprocessing (ROC-AUC 0.82; 90% recall, 23% precision)
 View delivery performance analysis and data-quality fixes (https://chigozie-nkwopara.netlify.app/usaid-case-study)
 
-### Stockroom Inventory Diagnostic · Which inventory issues deserve attention first?
+### Inventory Performance Dashboard in Power BI
 Independent project, synthetic data · 2026
 
 - Built a 5-page Power BI report with a star-schema model, DAX and Power Query across 3,204 SKUs
 - Wrote Pearson correlation measures in DAX and tested a slotting hypothesis (near-zero link between popularity and pick time)
 View stockroom inventory diagnostic report (https://chigozie-nkwopara.netlify.app/warehouse-case-study)
 
-### MSc Dissertation · Do grocery apps need easier recommendations?
+### MSc Dissertation · Consumer Adoption of Product Recommendations
 Northumbria University · 2025
 
 - Surveyed 151 Gen Z online grocery shoppers in Nigeria. In a regression, ease of use (standardised effect 0.637) outweighed usefulness (0.190) in intention to use recommendations. Convenience sample, stated intention only
