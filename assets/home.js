@@ -58,4 +58,18 @@ $('copy').addEventListener('click', async () => {
   $('copy').classList.toggle('ok', ok); $('copyt').textContent = ok ? 'Copied' : 'Press and hold the address to copy';
   setTimeout(() => { $('copy').classList.remove('ok'); $('copyt').textContent = 'Copy'; }, 2600);
 });
+
+// One highlight slides between the tool buttons instead of each one switching on alone.
+if (moves && document.querySelector('.kit')) {
+  const box = document.querySelector('.kit'), pill = document.createElement('i'); pill.className = 'slide'; pill.setAttribute('aria-hidden', 'true'); box.prepend(pill); box.classList.add('sl');
+  let shown = false;
+  const place = () => {
+    const on = kit.find((k) => k.getAttribute('aria-pressed') === 'true');
+    if (!on) { pill.style.opacity = 0; shown = false; return; }
+    if (!shown) pill.style.transition = 'none';
+    pill.style.width = on.offsetWidth + 'px'; pill.style.translate = on.offsetLeft + 'px 0'; pill.style.opacity = 1;
+    if (!shown) { void pill.offsetWidth; pill.style.transition = ''; shown = true; }
+  };
+  kit.forEach((b) => b.addEventListener('click', place)); addEventListener('resize', place);
+}
 }

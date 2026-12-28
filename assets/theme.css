@@ -131,3 +131,14 @@ footer{background:var(--glass);border-top:1px solid var(--edge)}footer .wrap{dis
 .move .btn,.move .mode{transition:background-color .2s var(--ease),transform .25s cubic-bezier(.34,1.56,.64,1)}
 .move .btn:active{transform:scale(.96);transition-duration:.2s,.1s}
 .mode .lbl{margin:0}.mode{gap:12px}
+
+/* Pointer effects (mouse only, set up in site.js). */
+.move .btn[data-lean],.move .btn[data-magnet]{translate:var(--mx,0) var(--my,0);transition:background-color .2s var(--ease),transform .25s cubic-bezier(.34,1.56,.64,1),translate .4s var(--ease)}
+.move .btn.pulling{transition:background-color .2s var(--ease),transform .25s cubic-bezier(.34,1.56,.64,1),translate .08s linear}
+.move [data-magnet] .ml{display:inline-block;translate:calc(var(--mx,0px)*.6) calc(var(--my,0px)*.6);transition:translate .4s var(--ease)}.move [data-magnet].pulling .ml{transition-duration:.08s}
+.next a{position:relative;isolation:isolate;overflow:hidden}
+.next a::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;background:radial-gradient(220px circle at var(--sx,50%) var(--sy,50%),color-mix(in oklab,var(--hot) 16%,transparent),transparent 70%);transition:opacity .2s var(--ease)}
+@media(hover:hover) and (pointer:fine){.move .next a:hover::before{opacity:1}}
+/* Tool buttons: one ink highlight slides to the pressed button. */
+.kit{position:relative}.kit .slide{position:absolute;top:0;left:0;height:100%;border-radius:9px;background:var(--ink);opacity:0;pointer-events:none;transition:translate .3s var(--ease),width .3s var(--ease),opacity .2s var(--ease)}
+.kit.sl button{position:relative;z-index:1}.kit.sl button[aria-pressed=true]{background:transparent}
