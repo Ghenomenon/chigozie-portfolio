@@ -99,7 +99,7 @@ View stockroom inventory diagnostic report (https://chigozie-nkwopara.netlify.ap
 ### MSc Dissertation · Consumer Adoption of Product Recommendations
 Northumbria University · 2025
 
-- Surveyed 151 Gen Z online grocery shoppers in Nigeria. In a regression, ease of use (standardised effect 0.637) outweighed usefulness (0.190) in intention to use recommendations. Convenience sample, stated intention only
+- Surveyed 151 Gen Z online grocery shoppers in Nigeria. In a regression, ease of use had a larger standardised coefficient (0.637) than usefulness (0.190) for intention to use recommendations. Convenience sample, stated intention only
 View survey analysis and limitations (https://chigozie-nkwopara.netlify.app/recommendation-systems-case-study)
 
 ## Education
