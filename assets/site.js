@@ -30,7 +30,7 @@ window.site = { hold, tween, play, scene, countUp, moves };
 // Theme: follows the device until the visitor chooses.
 const mode = $('theme-toggle');
 const dark = () => (root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
-const name = () => { root.classList.toggle('night', dark()); mode?.setAttribute('aria-label', `Switch to ${dark() ? 'light' : 'dark'} theme`); const l = mode?.querySelector('.lbl'); if (l) l.textContent = dark() ? 'Light theme' : 'Dark theme'; };
+const name = () => { root.classList.toggle('night', dark()); mode?.setAttribute('aria-checked', String(dark())); };
 mode?.addEventListener('click', () => { root.dataset.theme = dark() ? 'light' : 'dark'; try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {} name(); });
 name();
 

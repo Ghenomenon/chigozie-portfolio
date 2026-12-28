@@ -113,3 +113,21 @@ footer{background:var(--glass);border-top:1px solid var(--edge)}footer .wrap{dis
 .move .orb.seen::before{animation:ring 1.5s var(--ease) .4s 3}@keyframes ring{from{transform:scale(1);opacity:.75}to{transform:scale(1.55);opacity:0}}
 .block.side{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:18px 32px}.side .show{grid-column:1}.side .tip{left:auto;right:calc(100% + 10px)}
 .habit>summary .chev{grid-column:3}@media(max-width:640px){.habit>summary .chev{grid-column:2}.block.side{gap:14px 16px}}
+
+/* Day and night switch: the knob is a sun by day and a crescent by night. */
+.mode .track{position:relative;display:block;width:40px;height:22px;border-radius:99px;background:var(--well);border:1px solid var(--rule);overflow:hidden}
+.mode .track::before,.mode .track::after{content:"";position:absolute;right:5px;height:2px;border-radius:2px;background:var(--rule);transition:opacity .2s var(--ease)}
+.mode .track::before{top:6px;width:9px}.mode .track::after{top:11px;width:6px;right:9px}
+.mode .knob{position:absolute;top:2px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--hot);overflow:hidden;transition:transform .4s var(--ease),background-color .4s var(--ease)}
+.mode .knob::after{content:"";position:absolute;top:-2px;left:-2px;width:14px;height:14px;border-radius:50%;background:var(--well);transform:translateX(-18px);transition:transform .4s var(--ease)}
+.mode .st{position:absolute;left:7px;top:5px;width:3px;height:3px;border-radius:50%;background:var(--ink);opacity:0;transition:opacity .2s var(--ease)}
+.mode .st.s2{left:13px;top:12px}.mode .st.s3{left:5px;top:13px}
+.night .mode .knob{transform:translateX(18px);background:var(--ink)}
+.night .mode .knob::after{transform:translateX(0)}
+.night .mode .track::before,.night .mode .track::after{opacity:0}
+.night .mode .st{opacity:1}.night .mode .s2{transition-delay:.18s}.night .mode .s3{transition-delay:.24s}.night .mode .s1{transition-delay:.12s}
+.mode:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+/* Press and spring back: buttons shrink to 96% on press and spring up on release. */
+.move .btn,.move .mode{transition:background-color .2s var(--ease),transform .25s cubic-bezier(.34,1.56,.64,1)}
+.move .btn:active{transform:scale(.96);transition-duration:.2s,.1s}
+.mode .lbl{margin:0}.mode{gap:12px}
