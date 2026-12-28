@@ -105,3 +105,9 @@ main.page .secs :is(.rd,.dashboard) :is(th,td){font-size:.9375rem;padding:10px 1
 .secs .explorer>*+*{margin-top:16px}.secs .dashboard>.note{margin-top:16px;max-width:80ch}.secs .dashboard .charts .bar:first-of-type .fill{background:var(--fill)}
 .body>.caption{max-width:80ch}
 @media(max-width:700px){.case-kpis strong{font-size:1.375rem;white-space:nowrap}}
+
+/* Late-delivery bars on the USAID page. */
+.lt{margin:20px 0}.lt .bar{display:grid;grid-template-columns:minmax(0,13rem) minmax(0,1fr) 4rem;gap:6px 12px;align-items:center;margin:10px 0}
+.lt .bar small{grid-column:2/4;color:var(--muted);font-size:.875rem}.lt .hot .fill{background:var(--fill)}.lt figcaption{color:var(--muted);font-size:.875rem;margin-top:8px}
+@media(max-width:560px){.lt .bar{grid-template-columns:minmax(0,1fr) 3.5rem}.lt .bar .track,.lt .bar small{grid-column:1/3}}
+.lt .fill{display:block;height:100%}.lt .track{display:block;overflow:hidden}

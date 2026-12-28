@@ -30,7 +30,7 @@ window.site = { hold, tween, play, scene, countUp, moves };
 // Theme: follows the device until the visitor chooses.
 const mode = $('theme-toggle');
 const dark = () => (root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
-const name = () => { root.classList.toggle('night', dark()); mode?.setAttribute('aria-label', `Switch to ${dark() ? 'light' : 'dark'} theme`); const l = mode?.querySelector('.lbl'); if (l) l.textContent = dark() ? 'Light theme' : 'Dark theme'; };
+const name = () => { root.classList.toggle('night', dark()); mode?.setAttribute('aria-checked', String(dark())); };
 mode?.addEventListener('click', () => { root.dataset.theme = dark() ? 'light' : 'dark'; try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {} name(); });
 name();
 
@@ -71,4 +71,31 @@ const reach = () => document.querySelectorAll('main .table-wrap, main .pm-wrap, 
 });
 let reachT; const later = () => { clearTimeout(reachT); reachT = setTimeout(reach, 150); };
 addEventListener('load', () => setTimeout(reach, 600)); addEventListener('resize', later); document.addEventListener('toggle', later, true);
+
+// Mouse-only pointer effects: one main button per page leans or pulls toward the pointer, and clickable cards catch a soft light.
+if (moves && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  const pull = [...document.querySelectorAll('[data-lean],[data-magnet]')], pos = new Map();
+  pull.forEach((el) => { if (el.hasAttribute('data-magnet')) [...el.childNodes].forEach((n) => { if (n.nodeType === 3 && n.textContent.trim()) { const s = document.createElement('span'); s.className = 'ml'; n.replaceWith(s); s.append(n); } }); });
+  let pt, frame = 0;
+  const clamp = (v, m) => Math.max(-m, Math.min(m, v));
+  const aim = () => {
+    frame = 0;
+    pull.forEach((el) => {
+      const r = el.getBoundingClientRect(), p = pos.get(el) || [0, 0], cx = r.left + r.width / 2 - p[0], cy = r.top + r.height / 2 - p[1], zone = 60;
+      const near = pt && pt.x > r.left - p[0] - zone && pt.x < r.right - p[0] + zone && pt.y > r.top - p[1] - zone && pt.y < r.bottom - p[1] + zone;
+      const lean = el.hasAttribute('data-lean'), k = lean ? .3 : .35, max = lean ? 10 : 12;
+      const x = near ? clamp((pt.x - cx) * k, max) : 0, y = near ? clamp((pt.y - cy) * k, max) : 0;
+      pos.set(el, [x, y]); el.classList.toggle('pulling', near);
+      el.style.setProperty('--mx', x + 'px'); el.style.setProperty('--my', y + 'px');
+    });
+  };
+  const ask = () => { if (!frame) frame = requestAnimationFrame(aim); };
+  if (pull.length) {
+    document.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; pt = { x: e.clientX, y: e.clientY }; ask(); });
+    document.documentElement.addEventListener('pointerleave', () => { pt = null; ask(); });
+  }
+  document.querySelectorAll('.next a').forEach((a) => a.addEventListener('pointermove', (e) => {
+    const r = a.getBoundingClientRect(); a.style.setProperty('--sx', e.clientX - r.left + 'px'); a.style.setProperty('--sy', e.clientY - r.top + 'px');
+  }));
+}
 }
