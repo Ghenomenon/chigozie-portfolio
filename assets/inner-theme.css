@@ -139,4 +139,4 @@ main.page .secs .figs :is(th,td):last-child{padding-right:0}.secs .figs-23 :is(t
 /* A line only between two things, never after the last one. */
 .case-kpis.glass{border-bottom:0;padding-bottom:8px}.secs>:last-child,.wm-steps.glass,.wm-terms.glass,.faqs.glass,.glass:has(>.experience-row){border-bottom:0}
 /* Four short columns fit a phone, so the key rate is never off screen. */
-@media(max-width:700px){main.page .secs .table-wrap .figs-fit{min-width:0}main.page .secs .figs-fit :is(th,td){padding-right:8px;vertical-align:bottom}main.page .secs .figs-fit td{font-size:.875rem}main.page .secs .figs-fit th{font-size:.875rem;line-height:1.2}.figs-fit th>button{gap:3px}}
+@media(max-width:700px){main.page .secs .table-wrap .figs-fit{min-width:0}main.page .secs .figs-fit :is(th,td){padding-right:6px;vertical-align:baseline}main.page .secs .figs-fit :is(th,td){font-size:.8125rem}main.page .secs .figs-fit th{line-height:1.2;vertical-align:bottom}main.page .secs .figs-fit td:first-child{font-size:.875rem}.figs-fit th>button{gap:3px}}
