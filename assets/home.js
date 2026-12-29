@@ -19,6 +19,16 @@ kit.forEach((b) => b.addEventListener('click', () => {
   if (on && !hits.some((r) => r.firstChild.getAttribute('aria-expanded') === 'true')) hits[0].firstChild.click();
 }));
 
+// One highlight sits behind the chosen case and slides to the next one. Phones use the accordion instead.
+const here = document.createElement('i'); here.className = 'here'; here.setAttribute('aria-hidden', 'true'); idx.prepend(here);
+const settle = () => {
+  const on = tabs.find((t) => t.getAttribute('aria-expanded') === 'true')?.parentElement;
+  idx.classList.toggle('slides', !phone.matches && !!on); if (phone.matches || !on) return;
+  here.style.width = on.offsetWidth + 'px'; here.style.height = on.offsetHeight + 'px'; here.style.translate = `0 ${on.offsetTop}px`;
+};
+here.style.transition = 'none'; settle(); requestAnimationFrame(() => requestAnimationFrame(() => { here.style.transition = ''; }));
+tabs.forEach((b) => b.addEventListener('click', settle)); new ResizeObserver(settle).observe(idx);
+
 // Bars grow only when the visitor opens a case. On load they are already at their real length.
 tabs.forEach((b) => b.addEventListener('click', () => idx.classList.add('used')));
 

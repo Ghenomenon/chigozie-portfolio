@@ -125,3 +125,18 @@ main.page .secs :is(.rd,.dashboard) :is(th,td){font-size:.9375rem;padding:10px 1
 .about-grid.glass,.contact.glass{padding:clamp(28px,3.4vw,48px) 0;border-width:2px 0 0;border-color:var(--ink);border-radius:0;background:none}
 @media(max-width:899px){.wm-steps li:nth-child(odd){padding-left:0}}
 @media(max-width:700px){.wm-terms li{padding-left:0}}@media(max-width:460px){.wm-steps li{padding-left:0}}
+
+/* Figures line up on the right edge, so amounts can be compared down the column. */
+.secs .figs :is(th,td):nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}.secs .figs td:nth-child(n+2){font:500 .9375rem/1.45 var(--fig);letter-spacing:-.03em;white-space:nowrap}
+.secs .figs-4 :is(th,td):nth-child(-n+3),.secs .figs-23 :is(th,td):nth-child(n+4){text-align:left}.secs .figs-4 td:nth-child(-n+3),.secs .figs-23 td:nth-child(n+4){font:inherit;letter-spacing:0;white-space:normal}.secs .figs-4 td:first-child{font-weight:500}
+main.page .secs .figs :is(th,td):last-child{padding-right:0}.secs .figs-23 :is(th,td):nth-child(4){padding-left:16px}
+/* Sortable headings */
+.figs th>button{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:-10px 0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:inherit;cursor:pointer}.figs th>button:hover{text-decoration:underline;text-underline-offset:.25em}
+.figs th>button::after{content:"";width:0;height:0;border:4px solid transparent;border-top:5px solid currentColor;border-bottom:0;opacity:.3}.figs th[aria-sort]>button::after{opacity:1}.figs th[aria-sort=ascending]>button::after{transform:rotate(180deg)}
+/* Out of 100: two shares on one scale that runs from 0 to 100. */
+.hundred{display:grid;gap:8px;margin-top:24px}.hundred p{max-width:none;color:var(--ink);font-variant-numeric:tabular-nums}.hundred .track{position:relative;display:block;height:16px;border-radius:5px;background:var(--soft);overflow:hidden}.hundred .track+p{margin-top:8px}
+.hundred .bar{position:absolute;inset:0 auto 0 0;display:block;margin:0;border-radius:0;background:var(--quiet);transition:width .3s var(--ease)}.hundred .bar.hot{background:var(--fill)}
+/* A line only between two things, never after the last one. */
+.case-kpis.glass{border-bottom:0;padding-bottom:8px}.secs>:last-child,.wm-steps.glass,.wm-terms.glass,.faqs.glass,.glass:has(>.experience-row){border-bottom:0}
+/* Four short columns fit a phone, so the key rate is never off screen. */
+@media(max-width:700px){main.page .secs .table-wrap .figs-fit{min-width:0}main.page .secs .figs-fit :is(th,td){padding-right:8px;vertical-align:bottom}main.page .secs .figs-fit td{font-size:.875rem}main.page .secs .figs-fit th{font-size:.875rem;line-height:1.2}.figs-fit th>button{gap:3px}}

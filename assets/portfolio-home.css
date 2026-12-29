@@ -89,3 +89,9 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:28px;height:28px;m
 @media(max-width:1099px){.ledger>li{grid-template-columns:120px minmax(0,1fr)}.ledger .dots,.ledger .res{grid-column:2}}
 @media(max-width:899px){.idx .panel{border-left:0}}
 @media(max-width:640px){.ledger>li{grid-template-columns:minmax(0,1fr);padding:24px 0}.ledger .dots,.ledger .res{grid-column:1}.when{margin-bottom:-6px}}
+
+.ledger>li:last-child,.idx .row:has(+.panel:last-child){border-bottom:0}
+/* One highlight slides to the chosen case, so the eye can follow it. */
+.idx{position:relative}.here{position:absolute;top:0;left:0;background:var(--well);pointer-events:none;transition:translate .3s var(--ease),height .3s var(--ease)}
+.idx.slides .row{position:relative;z-index:1}.idx.slides .row button[aria-expanded=true]{background:none}
+@media(max-width:899px){.here{display:none}}

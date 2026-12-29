@@ -43,6 +43,7 @@
 }</style>
 <link rel="preload" href="/assets/fonts/hanken-grotesk-wght.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/newsreader-opsz-wght.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/theme.css?v=9"><link rel="stylesheet" href="/assets/inner-theme.css?v=9">
 <script src="/assets/site.js?v=10" defer></script><script src="/assets/stockroom.js?v=5" defer></script>
+<script src="/assets/tables.js?v=1" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -84,7 +85,7 @@
 <div class="rd-panel"><h3>Average pick time, by zone</h3><div id="sr-pick-zone"></div></div>
 <div class="rd-panel"><h3>Item popularity and pick time</h3><p class="caption" style="margin-top:0">Correlation in this view</p><strong id="sr-corr" style="font:28px var(--serif)">—</strong><p class="caption">Values near zero mean popular items are not picked faster or slower in this snapshot. That alone does not show a layout problem.</p></div>
 </div>
-<div class="rd-panel" style="margin-top:12px"><h3>Candidates for inventory review</h3><p class="caption" style="margin-top:0">Stock above target and no stockout last month, largest modelled excess first. A list to check, not a list to cut.</p><div class="table-wrap"><table><thead><tr><th>SKU</th><th>Category</th><th>Zone</th><th>Stock</th><th>Target</th><th>Excess £/day</th></tr></thead><tbody id="sr-rows"></tbody></table></div></div>
+<div class="rd-panel" style="margin-top:12px"><h3>Candidates for inventory review</h3><p class="caption" style="margin-top:0">The eight SKUs with the largest modelled excess, stock above target and no stockout last month. A list to check, not a list to cut.</p><div class="table-wrap"><table class="figs figs-4" data-sort><thead><tr><th>SKU</th><th>Category</th><th>Zone</th><th>Stock</th><th>Target</th><th>Excess £/day</th></tr></thead><tbody id="sr-rows"></tbody></table></div></div>
 <div class="rd-foot"><span id="sr-status">Loading the inventory snapshot…</span><button id="sr-reset" type="button">Reset filters</button></div>
 </section><p class="caption">Synthetic data. Target stock = reorder point + daily demand × review period, as in the report. It uses each SKU’s own reorder point, not the recommended level in the findings below. Costs use synthetic per-unit daily inputs, shown in pounds as the report formats them.</p></div></details>
 <details class="fold sec glass"><summary><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-layout-dashboard"></use></svg><h2>Report preview</h2><span class="chev"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-chevron-down"></use></svg></span></summary>
