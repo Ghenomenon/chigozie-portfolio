@@ -85,6 +85,7 @@ Both apps share one design system. Sponsor Radar loads its shared parts from Job
 - **Logo.** A certificate with a seal. An amber line travels along its edge through the hour and reaches the seal at the end. The three dots on it are the day's picks. Tap it to check for new roles.
 - **Picks.** Three a day, chosen from the person's own search: the strongest match, then a likely sponsor (or the best starting pay if they do not need sponsorship), then the newest. A changed search brings new picks.
 - **Colour.** 60% pale blue-grey, 30% navy, 10% magenta, which marks the main button only. Amber marks things at night. Text pairs meet WCAG AA contrast.
+- **Night.** Deep green under a bright moon at the top right, with first light low on the left.
 - **Light and dark.** Settings can follow the phone or fix one. The dark colours live in two blocks in `styles.css`. They must stay identical, and `scripts/design.test.mjs` checks it.
 - **Motion.** Every movement needs `data-motion="on"`, so it stops when the phone asks for reduced motion. Settings can keep it on.
 - **Type.** Hanken Grotesk, self-hosted in `fonts/` under the SIL Open Font Licence.

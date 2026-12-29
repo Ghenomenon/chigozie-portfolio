@@ -10,6 +10,38 @@
   --sky: radial-gradient(120% 60% at 88% -4%, #ffffff 0%, rgba(255, 255, 255, .6) 34%, rgba(255, 255, 255, 0) 72%), linear-gradient(200deg, #f4f7fa 0%, #ebf0f5 46%, #dde5ee 100%);
 }
 
+/* Sponsor Radar's night: deep green under a bright moon. The two blocks hold the same colours. */
+:root[data-theme="dark"] {
+  --glass: rgba(164, 224, 192, .11);
+  --glass-read: rgba(31, 74, 57, .9);
+  --glass-float: rgba(14, 44, 33, .78);
+  --glass-well: rgba(3, 18, 12, .36);
+  --glass-line: rgba(184, 236, 208, .17);
+  --glass-bed: rgba(2, 16, 10, .32);
+  --rim-hi: rgba(232, 255, 242, .72);
+  --rim-lo: rgba(184, 236, 208, .11);
+  --rim-end: rgba(206, 246, 224, .28);
+  --glass-shade: 0 18px 40px -18px rgba(1, 10, 6, .78);
+  --glint: rgba(228, 255, 240, .2);
+  --muted: #cbe0d4;
+  --glass-paint: var(--glass-float);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --glass: rgba(164, 224, 192, .11);
+  --glass-read: rgba(31, 74, 57, .9);
+  --glass-float: rgba(14, 44, 33, .78);
+  --glass-well: rgba(3, 18, 12, .36);
+  --glass-line: rgba(184, 236, 208, .17);
+  --glass-bed: rgba(2, 16, 10, .32);
+  --rim-hi: rgba(232, 255, 242, .72);
+  --rim-lo: rgba(184, 236, 208, .11);
+  --rim-end: rgba(206, 246, 224, .28);
+  --glass-shade: 0 18px 40px -18px rgba(1, 10, 6, .78);
+  --glint: rgba(228, 255, 240, .2);
+  --muted: #cbe0d4;
+  --glass-paint: var(--glass-float);
+} }
+
 /* ---------- the certificate ---------- */
 .radar :is(.track, .run, .words, .seal, .tails, .check) { fill: none; stroke: currentColor; stroke-width: 4.500; stroke-linecap: round; stroke-linejoin: round; }
 .radar .words { stroke-width: 4; opacity: .62; }
