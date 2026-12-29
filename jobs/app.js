@@ -493,7 +493,7 @@
   // The browser bar takes its colour from the header paint, so it follows whichever theme is showing.
   function syncThemeColour() {
     const meta = document.querySelector('meta[name="theme-color"]');
-    const colour = getComputedStyle(rootEl).getPropertyValue('--paint-4').trim();
+    const colour = getComputedStyle(rootEl).getPropertyValue('--paint').trim();
     if (meta && colour) meta.setAttribute('content', colour);
   }
 

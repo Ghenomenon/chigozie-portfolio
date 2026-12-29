@@ -60,13 +60,13 @@ Test it with `node --test netlify/lib/advert.test.mjs`.
 
 ## Design
 
-Both apps share one design system. Only the brand colour differs: ink navy with an amber glow for Job Radar, and warm amber for Sponsor Radar. Both use the warm paper, ink blue and amber palette of the portfolio site.
+Both apps share one layout. Job Radar uses the portfolio's paper, charcoal and magenta in a 60-30-10 split: paper for the page, charcoal for the header, tab bar, selected filters and high scores, and magenta only for the main button.
 
 - **Type.** Hanken Grotesk, the same face as the portfolio. It is self-hosted in `fonts/` under the SIL Open Font Licence, so the apps make no request to a font service.
-- **Shape.** Pill buttons and filter pills, large rounded cards, a floating tab bar with line icons, and a painted header band behind a very large title.
-- **Colour.** Set in the variables at the top of `styles.css`. The block between the `BRAND-START` and `BRAND-END` markers, and the matching dark-mode block, are the only parts that differ between the two apps. Every text and background pairing was checked against WCAG AA contrast, in light and dark.
+- **Shape.** Pill buttons and filter pills, large rounded cards, a floating tab bar with line icons, and a header band behind a very large title.
+- **Colour.** Set in the variables at the top of `styles.css`. Every text and background pairing was checked against WCAG AA contrast, in light and dark.
 - **Light and dark.** Settings has an Appearance option: match the phone (the default), light, or dark. The choice is saved on the phone and applied before the page paints. Native controls follow the theme, and the browser bar takes its colour from the header paint. The dark colours live in two blocks in `styles.css` that must stay identical. `sponsor-radar/scripts/design.test.mjs` checks both apps.
-- **Motion.** A soft blur that clears as things settle: cards on first load and after a deliberate change (a filter pill or saved settings), tab views, and the Apply sheet. It does not replay while typing. The header paint drifts slowly. It switches off when the phone asks for reduced motion. Settings has a Motion option: Match my phone (default) or Always on, which plays the motion even with Reduce Motion turned on.
+- **Motion.** A soft blur that clears as things settle: cards on first load and after a deliberate change (a filter pill or saved settings), tab views, and the Apply sheet. It does not replay while typing. It switches off when the phone asks for reduced motion. Settings has a Motion option: Match my phone (default) or Always on, which plays the motion even with Reduce Motion turned on.
 
 ## Job alerts and Indeed searches
 
