@@ -114,14 +114,17 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; height: 100l
 .digit > span { display: block; }
 .digit .was { position: absolute; inset: 0; }
 
-/* ---------- glass lens tab bar ---------- */
-.tabs { padding: 5px; border-radius: 34px; touch-action: none; -webkit-user-select: none; user-select: none; }
-.tabs button { grid-template-rows: 24px 12px; align-items: start; align-content: start; min-height: 56px; padding: 9px 0 6px; border-radius: 28px; }
-.tabs button.on { background: transparent; }
-.tabs svg { position: relative; transform: scale(calc(1 + var(--mag, 0) * .2)); transform-origin: 50% 60%; }
-.tabs button.on svg { color: #f0a23a; }       /* the amber in the logo */
-.lens { position: absolute; top: 5px; bottom: 5px; left: 0; z-index: 0; border-radius: 28px; background: var(--paint-2); pointer-events: none; will-change: transform, width; }
-.pill { top: 1px; left: calc(50% + 11px); min-width: 19px; padding: 0 5px; border-radius: 10px; font: 750 11.500px/19px var(--text); }
+/* ---------- name pill tab bar ---------- */
+.tabs { display: flex; gap: 2px; padding: 5px; border-radius: 31px; max-width: 420px; -webkit-user-select: none; user-select: none; }
+.tabs button { position: relative; z-index: 1; display: flex; flex: 1 1 0; align-items: center; justify-content: center; min-width: 44px; min-height: 52px; padding: 0; border-radius: 26px; }
+.tabs button.on { flex: none; padding: 0 18px 0 16px; background: transparent; color: #f0a23a; }   /* the amber in the logo */
+.tab-in { position: relative; display: inline-flex; align-items: center; }
+/* A resting name keeps its place beside the icon, unseen, so screen readers still say it. */
+.tab-name { position: absolute; left: 32px; opacity: 0; font: 700 15px/1 var(--text); white-space: nowrap; pointer-events: none; }
+.tabs button.on .tab-name { position: static; margin-left: 8px; opacity: 1; }
+.tabs button.on .pill { display: none; }
+.name-pill { position: absolute; top: 5px; bottom: 5px; left: 0; z-index: 0; border-radius: 26px; background: var(--paint-2); pointer-events: none; will-change: transform, width; }
+.pill { top: -7px; left: 14px; min-width: 18px; padding: 0 5px; border-radius: 9px; font: 750 11px/18px var(--text); }
 
 /* ---------- one role in full ---------- */
 .role-dialog { animation-fill-mode: backwards !important; }
@@ -185,8 +188,6 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; height: 100l
 
 /* ---------- sliding highlight ---------- */
 .glide { position: absolute; top: 0; left: 0; z-index: 0; border-radius: 6px; background: var(--paint-2); pointer-events: none; }
-.tabs.has-glide button.on { background: transparent; }
-.tabs button { z-index: 1; }
 .doc-tabs { position: relative; }
 .doc-tabs button { position: relative; z-index: 1; }
 .doc-tabs .glide { border-radius: 4px; background: var(--lift); box-shadow: 0 1px 4px rgba(0, 0, 0, .12); }

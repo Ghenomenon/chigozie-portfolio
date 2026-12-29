@@ -179,68 +179,44 @@ export function glide(bar) {
   place();
 }
 
-// ---------- glass lens on the tab bar ----------
-// A pane of glass that slides to the chosen tab. Its front edge goes first and the back edge follows, so it stretches on the way.
-// It enlarges the icon under it, and it can be dragged from tab to tab.
-export function lens(bar, onPick) {
-  const pane = el('span', { class: 'lens', 'aria-hidden': 'true' });
+// ---------- name pill on the tab bar ----------
+// Four icons in a glass bar. The chosen one sits in a tinted pill beside its name. The pill slides across and stretches on the way,
+// the other icons move along to make room, and the new name arrives as the pill comes to rest.
+export function namePill(bar) {
+  const pane = el('span', { class: 'name-pill', 'aria-hidden': 'true' });
   bar.prepend(pane);
-  const tabs = [...bar.querySelectorAll('button')];
-  let left = 0, right = 0, frame = 0, drag = null, dragged = false, ready = false;
-  const spot = (b) => [b.offsetLeft, b.offsetLeft + b.offsetWidth];
+  const tabs = [...bar.querySelectorAll('button')], inside = tabs.map((b) => b.firstElementChild);
+  const TIME = 450, LAG = 120;
+  let left = 0, right = 0, frame = 0, was = null, spots = [];
   const chosen = () => tabs.find((b) => b.classList.contains('on')) || tabs[0];
-  function paint() {
-    const last = tabs[tabs.length - 1];   // glass presses against the end of the bar, it does not pass through
-    left = Math.max(tabs[0].offsetLeft, left);
-    right = Math.min(last.offsetLeft + last.offsetWidth, right);
-    pane.style.transform = `translateX(${left}px)`;
-    pane.style.width = `${right - left}px`;
-    const mid = (left + right) / 2;
-    for (const b of tabs) {
-      const [l, r] = spot(b);
-      b.style.setProperty('--mag', Math.max(0, 1 - Math.abs(mid - (l + r) / 2) / ((r - l) * .8)).toFixed(3));
-    }
-  }
-  const spring = (t) => (t >= 1 ? 1 : 1 + 2.1 * (t - 1) ** 3 + 1.1 * (t - 1) ** 2);   // a small overshoot, then rest
-  function go(b) {
-    const [l, r] = spot(b);
-    if (!b.offsetWidth) return;
+  const where = () => inside.map((n, i) => tabs[i].offsetLeft + n.offsetLeft);
+  const draw = () => { pane.style.transform = `translateX(${left}px)`; pane.style.width = `${right - left}px`; };
+  const ease = (t) => 1 - (1 - Math.min(1, Math.max(0, t))) ** 3;
+  function go() {
+    const now = chosen(), l = now.offsetLeft, r = l + now.offsetWidth;
+    if (!now.offsetWidth || now === was) return;
     cancelAnimationFrame(frame);
-    if (!ready || !moving()) { ready = true; left = l; right = r; paint(); return; }
-    const l0 = left, r0 = right, t0 = performance.now(), ahead = l + r > left + right;
-    const step = (now) => {
-      const t = Math.max(0, now - t0), front = spring(Math.min(1, t / 250)), back = spring(Math.min(1, Math.max(0, t - 120) / 250));
+    const old = was, before = spots;
+    was = now;
+    spots = where();
+    if (!old || !moving()) { left = l; right = r; draw(); return; }
+    inside.forEach((n, i) => { if (before[i] !== spots[i]) n.animate([{ transform: `translateX(${before[i] - spots[i]}px)` }, { transform: 'none' }], { duration: TIME, easing: 'cubic-bezier(.33, 1, .68, 1)' }); });
+    old.querySelector('.tab-name').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 100 });
+    now.querySelector('.tab-name').animate([{ opacity: 0, transform: 'translateX(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 190, delay: TIME - 170, easing: 'ease-out', fill: 'backwards' });
+    const l0 = left, r0 = right, t0 = performance.now(), ahead = l > l0;
+    const step = (t) => {
+      const front = ease((t - t0) / (TIME - LAG)), back = ease((t - t0 - LAG) / (TIME - LAG));
       left = l0 + (l - l0) * (ahead ? back : front);
       right = r0 + (r - r0) * (ahead ? front : back);
-      paint();
-      if (t < 370) frame = requestAnimationFrame(step);
+      draw();
+      if (t - t0 < TIME) frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
   }
-  const nearest = (mid) => tabs.reduce((a, b) => (Math.abs(b.offsetLeft + b.offsetWidth / 2 - mid) < Math.abs(a.offsetLeft + a.offsetWidth / 2 - mid) ? b : a));
-  bar.addEventListener('pointerdown', (e) => { dragged = false; if (!e.button) drag = { x: e.clientX, left, right }; });
-  addEventListener('pointermove', (e) => {
-    if (!drag) return;
-    const dx = e.clientX - drag.x;
-    if (!dragged && Math.abs(dx) < 8) return;
-    if (!dragged) { dragged = true; cancelAnimationFrame(frame); const w = chosen().offsetWidth; drag.left = e.clientX - bar.getBoundingClientRect().left - w / 2 - dx; drag.right = drag.left + w; }
-    const lo = tabs[0].offsetLeft, last = tabs[tabs.length - 1], hi = last.offsetLeft + last.offsetWidth, w = drag.right - drag.left;
-    left = Math.min(hi - w, Math.max(lo, drag.left + dx));
-    right = left + w;
-    paint();
-  });
-  const drop = (e) => {
-    if (!drag) return;
-    drag = null;
-    if (!dragged) return;
-    const b = nearest((left + right) / 2);
-    if (e.type === 'pointerup' && b !== chosen()) onPick(b); else go(chosen());
-  };
-  addEventListener('pointerup', drop);
-  addEventListener('pointercancel', drop);
-  bar.addEventListener('click', (e) => { if (dragged) { dragged = false; e.preventDefault(); e.stopPropagation(); } }, true);
-  new MutationObserver(() => { if (!drag) go(chosen()); }).observe(bar, { attributes: true, attributeFilter: ['class'], subtree: true });
-  new ResizeObserver(() => { ready = false; go(chosen()); }).observe(bar);
+  const reset = () => { was = null; go(); };
+  new MutationObserver(go).observe(bar, { attributes: true, attributeFilter: ['class'], subtree: true });
+  new ResizeObserver(reset).observe(bar);
+  document.fonts?.ready.then(reset);
 }
 
 // ---------- rolling counter ----------

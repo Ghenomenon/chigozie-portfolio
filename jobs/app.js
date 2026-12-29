@@ -1,4 +1,4 @@
-import { el, moving, chevron, icon, announce, countTo, flip, toast, openMenu, dismissMenu, glide, setFold, holdButton, lens, rollTo, fault, busy, copied, shrinkingHeader, pullToRefresh, canGrow, grow } from './scripts/ui.mjs';
+import { el, moving, chevron, icon, announce, countTo, flip, toast, openMenu, dismissMenu, glide, setFold, holdButton, namePill, rollTo, fault, busy, copied, shrinkingHeader, pullToRefresh, canGrow, grow } from './scripts/ui.mjs';
 import { payControl, payFits, payLabel, isOpen } from './scripts/pay.mjs';
 import { drawMap, townOf } from './scripts/map.mjs';
 import { picksFor, because, partOfDay, radar } from './scripts/today.mjs';
@@ -812,7 +812,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
   document.querySelectorAll('.doc-tabs').forEach(glide);
-  lens(document.querySelector('.tabs'), (b) => show(b.dataset.tab));
+  namePill(document.querySelector('.tabs'));
   row = peek($('picks'), {
     label: 'Picks for the day',
     onOpen: (i, item) => { const p = picksLeft()[i]; if (p) openRole(p.job, item.firstElementChild); },

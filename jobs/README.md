@@ -73,7 +73,7 @@ Both apps share one layout. Job Radar uses the portfolio's paper, charcoal and m
 - **Tracker.** One calendar shows the days you applied and the follow-ups due, seven days after you applied (`FOLLOW_UP_DAYS` in `scripts/progress.mjs`). The bars below choose which stage to list.
 - **Undo.** Status changes can be undone for ten seconds. Resetting the CV and removing the API key need a hold of just over a second.
 - **Files.** `styles.css` is the shared design system. `elements.css` and `scripts/ui.mjs` hold the parts only Job Radar uses.
-- **Tab bar.** A glass lens slides to the chosen tab, enlarges its icon and can be dragged.
+- **Tab bar.** Icons only, apart from the chosen tab, which shows its name in a tinted glass pill that slides across.
 - **Glass.** `glass.css` loads last and turns the surfaces into thin panes lit from the top right. Real blur is only on the layers that float: header, tab bar, menus, messages and dialogs. Remove its link in `index.html` to go back to solid cards.
 - **Night.** Dark mode uses night blue with moonlight fading from the top right (`--sky` in `styles.css`). Light mode keeps paper and charcoal.
 - **Motion.** A soft blur that clears as things settle: cards on first load and after a deliberate change (a filter pill or saved settings), tab views, and the Apply sheet. It does not replay while typing. It switches off when the phone asks for reduced motion. Settings has a Motion option: Match my phone (default) or Always on, which plays the motion even with Reduce Motion turned on.
