@@ -24,17 +24,15 @@ export const payLabel = (r) => (isOpen(r) ? 'Any pay' : r.hi >= HIGH ? `${gbp(r.
 export function payControl(root, range, onChange) {
   const bars = el('div', { class: 'pay-bars', 'aria-hidden': 'true' });
   const slider = (which, label) => el('input', { type: 'range', min: LOW, max: HIGH, step: STEP, value: range[which], 'aria-label': label });
-  const box = (which, label) => el('input', { type: 'number', inputmode: 'numeric', min: LOW, max: HIGH, step: STEP, value: range[which], 'aria-label': `${label}, exact` });
   const lo = slider('lo', 'Lowest pay'), hi = slider('hi', 'Highest pay');
-  const loBox = box('lo', 'Lowest pay'), hiBox = box('hi', 'Highest pay');
   const tip = el('span', { class: 'pay-tip', 'aria-hidden': 'true' });
   const track = el('div', { class: 'pay-track' }, el('span', { class: 'pay-fill' }), lo, hi, tip);
-  root.append(bars, track, el('div', { class: 'pay-boxes' }, el('label', {}, document.createTextNode('From £'), loBox), el('label', {}, document.createTextNode('To £'), hiBox)));
+  root.append(bars, track);
   const pc = (n) => (n - LOW) / (HIGH - LOW);
 
   function paint() {
-    lo.value = loBox.value = range.lo;
-    hi.value = hiBox.value = range.hi;
+    lo.value = range.lo;
+    hi.value = range.hi;
     lo.setAttribute('aria-valuetext', gbp(range.lo));
     hi.setAttribute('aria-valuetext', range.hi >= HIGH ? `${gbp(HIGH)} or more` : gbp(range.hi));
     track.style.setProperty('--lo', pc(range.lo));
@@ -49,7 +47,7 @@ export function payControl(root, range, onChange) {
     paint();
     onChange();
   }
-  for (const [which, s, b] of [['lo', lo, loBox], ['hi', hi, hiBox]]) {
+  for (const [which, s] of [['lo', lo], ['hi', hi]]) {
     s.addEventListener('input', () => {
       set(which, s.value);
       tip.textContent = which === 'hi' && range.hi >= HIGH ? `${gbp(HIGH)}+` : gbp(range[which]);
@@ -57,7 +55,6 @@ export function payControl(root, range, onChange) {
       tip.classList.add('on');
     });
     for (const ev of ['change', 'blur', 'pointerup', 'touchend']) s.addEventListener(ev, () => tip.classList.remove('on'));
-    b.addEventListener('change', () => set(which, b.value));
   }
   paint();
   return {

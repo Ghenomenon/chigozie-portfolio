@@ -47,7 +47,7 @@ const WIDTH = Math.round((E - W) * SQUASH * K), HEIGHT = Math.round((N - S) * K)
 const xy = ([lat, lon]) => [(lon - W) * SQUASH * K, (N - lat) * K];
 let land = '';
 
-export function drawMap(root, listRoot, { jobs, places, where, picked, onPick }) {
+export function drawMap(root, { jobs, places, where, picked, onPick }) {
   const { groups, unplaced } = groupByPlace(jobs, places);
   land ||= Object.values(places.d).filter((c) => c[0] < N).map((c) => { const [x, y] = xy(c); return `M${x.toFixed(1)} ${y.toFixed(1)}h0`; }).join('');
   const map = el('div', { class: 'map' });
@@ -63,7 +63,6 @@ export function drawMap(root, listRoot, { jobs, places, where, picked, onPick })
     put(pin, g.at, i);
     map.append(pin);
   });
-  root.replaceChildren(map, el('p', { class: 'hint', text: `Pins mark the town in the advert, not the office. Nearby towns share a pin.${unplaced ? ` ${unplaced.toLocaleString('en-GB')} remote roles or roles with no clear town are not shown.` : ''}` }));
-  listRoot.replaceChildren(...groups.map((g) => el('button', { type: 'button', class: `place${picked === g.name ? ' on' : ''}`, 'aria-pressed': String(picked === g.name), onclick: () => onPick(picked === g.name ? null : g.name) }, el('span', { text: g.name }), el('b', { text: String(g.jobs.length) }))));
-  return groups.find((g) => g.name === picked) || null;
+  root.replaceChildren(map, el('p', { class: 'hint', text: `Pins show towns, not offices.${unplaced ? ` ${unplaced.toLocaleString('en-GB')} remote or unclear roles are not shown.` : ''}` }));
+  return groups;
 }

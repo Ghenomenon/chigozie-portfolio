@@ -188,7 +188,7 @@ test('well-known UK recruiters and hiring platforms are tagged as agencies', () 
 globalThis.document ??= { addEventListener() {}, documentElement: { getAttribute: () => null } };
 const { payFits, payBins, payLabel } = await import('./pay.mjs');
 const { townOf, groupByPlace } = await import('./map.mjs');
-const { followUps, activity, stageCounts } = await import('./progress.mjs');
+const { followUps, calendar, stageCounts } = await import('./progress.mjs');
 const spots = { d: { NE6: [54.98, -1.58] }, t: { london: [51.51, -0.1], liverpool: [53.41, -2.93], swindon: [51.56, -1.78], shaw: [53.58, -2.09], newcastle: [54.97, -1.61], croydon: [51.37, -0.1], durham: [54.78, -1.57] } };
 
 test('pay range keeps roles whose pay touches it, and drops unstated pay once it is narrowed', () => {
@@ -221,14 +221,16 @@ test('nearby towns share a pin, and every role is counted once', () => {
 test('follow-ups fall due a week after applying and stop once done', () => {
   const t = { a: { status: 'Applied', applied: '2026-12-20', job: {} }, b: { status: 'Applied', applied: '2026-12-27', job: {} }, c: { status: 'Applied', applied: '2026-12-01', followed: '2026-12-09', job: {} }, d: { status: 'Interview', applied: '2026-12-01', job: {} }, e: { status: 'Applied', job: {} } };
   assert.deepEqual(followUps(t, '2026-12-29').map((x) => [x.ago, x.in]), [[9, -2], [2, 5]]);
-  assert.deepEqual(stageCounts(t).map((x) => x.n), [0, 4, 1, 0]);
+  assert.deepEqual(stageCounts(t).map((x) => x.n), [0, 4, 1, 0, 0]);
 });
 
-test('the activity grid runs in whole weeks and ends with this one', () => {
-  const a = activity({ x: { applied: '2026-12-28' }, y: { applied: '2026-12-28' }, z: { applied: '2026-10-01' } }, '2026-12-29');
-  assert.equal(a.days.length, 42);
-  assert.equal(a.days[35].date, '2026-12-28');
-  assert.equal(a.days[36].today, true);
-  assert.equal(a.days.filter((d) => d.future).length, 5);
-  assert.deepEqual([a.total, a.active], [2, 1]);
+test('the calendar runs in whole weeks and holds what was sent and what is due', () => {
+  const c = calendar({ x: { status: 'Applied', applied: '2026-12-28' }, y: { status: 'Applied', applied: '2026-12-10' }, z: { applied: '2026-10-01' } }, '2026-12-29');
+  assert.equal(c.days.length, 35);
+  assert.equal(c.days[0].date, '2026-12-07');
+  const on = (d) => c.days.find((x) => x.date === d);
+  assert.equal(on('2026-12-29').today, true);
+  assert.equal(on('2026-12-29').due, 1, 'an overdue follow-up sits on today');
+  assert.equal(on('2027-01-04').due, 1);
+  assert.equal(c.total, 2);
 });

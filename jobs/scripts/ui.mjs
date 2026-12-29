@@ -22,6 +22,14 @@ const svg = (body, size = 20) => {
 export const chevron = () => { const s = svg('<path d="M6 9l6 6 6-6"/>', 18); s.classList.add('chev'); return s; };
 export const tick = (size = 20) => { const s = svg('<path class="tick-path" pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/>', size); s.classList.add('tick'); return s; };
 
+const ICONS = {
+  mark: '<path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/>',
+  out: '<path d="M14 5h5v5M19 5l-8 8M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4"/>',
+  map: '<path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.500 15.400 12 21 12 21z"/><circle cx="12" cy="10.500" r="2.200"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01"/>',
+};
+export const icon = (name) => svg(ICONS[name], 22);
+
 export function announce(text) {
   const live = document.getElementById('live');
   live.textContent = '';

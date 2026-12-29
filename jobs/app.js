@@ -1,4 +1,4 @@
-import { el, moving, chevron, announce, countTo, flip, toast, openMenu, dismissMenu, glide, setFold, holdButton, fault, busy, copied, shrinkingHeader, pullToRefresh, canGrow, grow } from './scripts/ui.mjs';
+import { el, moving, chevron, icon, announce, countTo, flip, toast, openMenu, dismissMenu, glide, setFold, holdButton, fault, busy, copied, shrinkingHeader, pullToRefresh, canGrow, grow } from './scripts/ui.mjs';
 import { payControl, payFits, payLabel, isOpen } from './scripts/pay.mjs';
 import { drawMap, townOf } from './scripts/map.mjs';
 import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
@@ -96,53 +96,52 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
 
   const openWhy = new Set();   // cards whose reasons are open, so they stay open when the list is drawn again
   let foldId = 0;
-  function whyFold(j) {
+  // The score opens the details: why it scored that, the pay by the hour, and where the advert came from.
+  function details(j) {
     const reasons = j.reasons || [];
     const id = `why-${foldId += 1}`;
     const open = openWhy.has(j.id);
-    const btn = el('button', { type: 'button', class: 'fold-btn', 'data-fold': '', 'aria-expanded': 'false', 'aria-controls': id, onfold: (e) => (e.detail ? openWhy.add(j.id) : openWhy.delete(j.id)) }, el('span', { text: reasons.length ? 'Why this score' : 'About this advert' }), chevron());
+    const scored = j.score !== undefined;
+    const fit = !scored ? '' : j.score >= 3.8 ? ' hi' : j.score < 2.5 ? ' lo' : '';
+    const btn = el('button', { type: 'button', class: `fit${fit}`, 'data-fold': '', 'aria-expanded': String(open), 'aria-controls': id, 'aria-label': scored ? `Fit ${j.score.toFixed(1)} out of 5. Details` : 'Details', onfold: (e) => (e.detail ? openWhy.add(j.id) : openWhy.delete(j.id)) }, scored ? el('span', { text: j.score.toFixed(1) }) : null, chevron());
+    const { alt } = salaryParts(j);
     const body = el('div', { class: `fold-body${open ? ' open' : ''}`, id }, el('div', {},
       reasons.length ? el('ul', { class: 'reasons' }, ...reasons.map((x) => el('li', { text: x }))) : null,
-      el('p', { class: 'src', text: `${j.source}, posted ${shortDate(j.posted)}` })));
-    btn.setAttribute('aria-expanded', String(open));
+      el('p', { class: 'src', text: [alt && `Pays ${alt.slice(1, -1)}.`, isRecruiter(j) && 'A recruiter posted this, so ask who the employer is.', `${j.source}, posted ${shortDate(j.posted)}.`].filter(Boolean).join(' ') })));
     body.inert = !open;
-    return el('div', { class: 'fold' }, btn, body);
+    return [btn, body];
   }
 
-  function card(j, { fresh = false } = {}) {
+  function card(j) {
     const t = tracker[j.id];
-    const fitClass = j.score >= 3.8 ? 'hi' : j.score < 2.5 ? 'lo' : '';
     const chips = el('div', { class: 'chips' });
     const miles = nearActive() && j.workMode !== 'remote' ? milesTo(j) : null;
     if (miles !== null) chips.append(el('span', { class: 'chip', title: 'Straight-line distance from you to the place in the advert. Roads are longer.', text: miles < 1 ? 'Under a mile away' : `${Math.round(miles)} mi away` }));
     if (j.workMode && j.workMode !== 'onsite') chips.append(el('span', { class: 'chip good', text: j.workMode === 'remote' ? 'Remote' : 'Hybrid' }));
-    if (isRecruiter(j)) chips.append(el('span', { class: 'chip warn', title: 'A recruiter advertises for clients. Its licence says little about the real employer.', text: 'Recruiter · ask who the employer is' }));
+    if (isRecruiter(j)) chips.append(el('span', { class: 'chip warn', title: 'A recruiter advertises for clients. Its licence says little about the real employer.', text: 'Recruiter' }));
     else if (j.sponsorLicence === 'licensed') chips.append(el('span', { class: 'chip good', text: 'Licensed sponsor' }));
     else if (j.sponsorLicence === 'not-found') chips.append(el('span', { class: 'chip warn', text: 'Not on register' }));
     else chips.append(el('span', { class: 'chip warn', text: 'Sponsor unchecked' }));
     if (j.sponsorship === 'offered') chips.append(el('span', { class: 'chip good', text: 'Advert mentions sponsorship' }));
+    if (t && t.status !== 'Applied' && tab !== 'tracker') chips.append(el('span', { class: 'chip done', text: t.status }));
     if (t?.applied) chips.append(el('span', { class: 'chip done', text: `Applied ${shortDate(t.applied)}` }));
     if (t?.followed) chips.append(el('span', { class: 'chip done', text: `Followed up ${shortDate(t.followed)}` }));
-    const isNew = fresh && j.firstSeen === latestFirstSeen() && !t;
-    if (isNew) chips.append(el('span', { class: 'chip new', text: 'New' }));
-
-    const { main, alt } = salaryParts(j);
-    const pick = el('button', { type: 'button', class: 'btn pick', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-label': `Status: ${t?.status || 'not tracked'}`, onclick: () => statusMenu(pick, j) }, el('span', { text: t?.status || 'Add to Tracker' }), chevron());
-    return el('article', { class: 'card job' + (isNew ? ' is-new' : ''), 'data-id': j.id },
-      el('div', { class: 'head' },
+    const [fitBtn, more] = details(j);
+    const pick = el('button', { type: 'button', class: `btn ic pick${t ? ' on' : ''}`, 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-label': `Status: ${t?.status || 'not tracked'}`, title: t?.status || 'Add to Tracker', onclick: () => statusMenu(pick, j) }, icon('mark'));
+    return el('article', { class: 'card job', 'data-id': j.id },
+      el('div', {}, el('div', { class: 'head' },
         el('div', {},
           el('h2', { text: j.title }),
           el('p', { class: 'co', text: j.company }),
           el('p', { class: 'where', text: j.location || 'UK' })),
-        j.score === undefined ? null : el('div', { class: 'fit ' + fitClass, title: 'Fit out of 5', text: j.score.toFixed(1) })),
+        fitBtn), more),
       el('div', { class: 'facts' },
-        el('p', { class: 'pay' + (j.salaryMin || j.salaryMax ? '' : ' none') }, el('strong', { text: main }), alt ? document.createTextNode(' ') : null, alt ? el('span', { class: 'alt', text: alt }) : null),
+        el('p', { class: 'pay' + (j.salaryMin || j.salaryMax ? '' : ' none') }, el('strong', { text: salaryParts(j).main })),
         chips),
-      whyFold(j),
       el('div', { class: 'actions' },
         el('button', { class: 'btn primary', type: 'button', onclick: (e) => openApply(j, e.currentTarget.closest('.card')), text: 'Apply' }),
-        el('a', { class: 'adv', href: safeUrl(j.url), target: '_blank', rel: 'noopener noreferrer', text: 'Advert' }),
-        pick));
+        pick,
+        el('a', { class: 'btn ic', href: safeUrl(j.url), target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Open the advert', title: 'Open the advert' }, icon('out'))));
   }
 
   // Cards settle in only for a moment after a deliberate change, not while typing in a search box.
@@ -159,7 +158,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     const key = opts.key;
     const shown = list.slice(0, limits[key]);
     shown.forEach((j, i) => {
-      const c = card(j, opts);
+      const c = card(j);
       c.style.setProperty('--i', Math.min(i, 5));
       container.append(c);
     });
@@ -188,8 +187,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     if (tab === 'today') renderNearNote(found);
     countTo($('today-n'), found.list.length);
     $('today-head').hidden = !jobs.length;
-    $('today-near').hidden = !nearActive();
-    fill($('today-list'), found.list, 'Nothing new yet. Check back after the morning update.', { fresh: true, key: 'today' });
+    fill($('today-list'), found.list, 'Nothing new yet. Check back after the morning update.', { key: 'today' });
     $('today-list').removeAttribute('aria-busy');
   }
 
@@ -226,13 +224,13 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     $('near-row').hidden = !near.on && !nearNote;           // a refusal stays visible even though the filter is off
     $('f-near').checked = near.on;
     $('f-miles').value = String(near.miles);
-    $('f-miles').parentElement.hidden = $('near-update').hidden = !near.on;
+    $('f-miles').parentElement.hidden = !near.on;
     if (nearNote) { $('near-note').textContent = nearNote; return; }
     if (!near.on) { $('near-note').textContent = ''; return; }
     if (!where) { $('near-note').textContent = 'Waiting for your location.'; return; }
-    const bits = [`Measured from where you are now, as a straight line. Your location stays on this phone.`];
-    if (counts.tooFar) bits.push(`${counts.tooFar} are further away.`);
-    if (counts.unplaced) bits.push(`${counts.unplaced} name a place we cannot measure, so they are hidden.`);
+    const bits = ['Straight-line distance. Your location stays on this phone.'];
+    if (counts.tooFar) bits.push(`${counts.tooFar} further away.`);
+    if (counts.unplaced) bits.push(`${counts.unplaced} with no clear place.`);
     $('near-note').textContent = bits.join(' ');
   }
   let nearNote = '';
@@ -303,50 +301,53 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     const q = $('q').value.trim().toLowerCase();
     const minScore = Number($('f-score').value);
     $('f-score-out').textContent = minScore.toFixed(1);
-    $('refine-val').textContent = `${payLabel(pay)}, ${minScore ? `fit ${minScore.toFixed(1)} and up` : 'any fit'}`;
+    $('pay-now').textContent = payLabel(pay);
     $('pay-note').textContent = isOpen(pay) ? '' : 'Roles with no stated pay are left out.';
+    const on = [$('f-sponsor').checked, $('f-remote').checked, near.on, !isOpen(pay), minScore > 0].filter(Boolean).length;
+    $('filter-n').hidden = !on;
+    $('filter-n').textContent = on;
+    $('filter-btn').setAttribute('aria-label', on ? `Filters, ${on} on` : 'Filters');
     const kept = jobs.filter((j) => {
       if (isHidden(j)) return false;
       if (q && !(`${j.title} ${j.company}`.toLowerCase().includes(q))) return false;
       if ($('f-sponsor').checked && j.sponsorLicence !== 'licensed') return false;
       if ($('f-remote').checked && j.workMode === 'onsite') return false;
-      if ($('f-pay').checked && !(j.salaryMin || j.salaryMax)) return false;
       return payFits(j, pay) && j.score >= minScore;
     });
     const near2 = applyNear(kept);
     const list = [...near2.list].sort(SORTS[sortNow()].by);
     if (tab !== 'today') renderNearNote(near2);
     countTo($('all-n'), list.length);
-    $('all-of').textContent = ` of ${jobs.length.toLocaleString('en-GB')} roles`;
+    $('all-of').textContent = list.length === 1 ? ' role' : ' roles';
     clearTimeout(renderAll.say);
     if (tab === 'all') renderAll.say = setTimeout(() => announce(`${list.length} roles`), 700);
-    $('sort').firstElementChild.textContent = SORTS[sortNow()].label;
-    $('sort').setAttribute('aria-label', `Sort: ${SORTS[sortNow()].label}`);
     renderPlaces(list);
   }
 
   // The list, or the map with the roles for the pin that was tapped.
+  let groups = [];
   function renderPlaces(list) {
     const onMap = layout === 'map';
     $('map-box').hidden = !onMap;
-    $('sort').hidden = onMap && !pickedPlace;
+    const label = onMap ? (pickedPlace || 'All places') : SORTS[sortNow()].label;
+    $('sort').firstElementChild.textContent = label;
+    $('sort').setAttribute('aria-label', `${onMap ? 'Place' : 'Sort'}: ${label}`);
     if (!onMap) { $('place-head').hidden = true; fill($('list-all'), list, 'No roles match these filters.', { key: 'all' }); return; }
     if (tab !== 'all') return;
     if (!places) { $('map').replaceChildren(el('p', { class: 'empty', text: 'Loading the map' })); $('list-all').replaceChildren(); return; }
-    const group = drawMap($('map'), $('places'), {
-      jobs: list, places, where: near.on ? where : null, picked: pickedPlace,
-      onPick: (name) => {
-        pickedPlace = name;
-        limits.all = FIRST;
-        renderAll();
-        if (name) { $('place-head').scrollIntoView({ behavior: moving() ? 'smooth' : 'auto', block: 'start' }); $('place-head').focus({ preventScroll: true }); }
-      },
-    });
+    groups = drawMap($('map'), { jobs: list, places, where: near.on ? where : null, picked: pickedPlace, onPick: pickPlace });
+    const group = groups.find((g) => g.name === pickedPlace);
     $('place-head').hidden = !group;
-    if (!group) { pickedPlace = null; $('sort').hidden = true; $('list-all').replaceChildren(); return; }
+    if (!group) { $('list-all').replaceChildren(); return; }
     $('place-head').textContent = `${group.name} area, ${group.jobs.length} role${group.jobs.length === 1 ? '' : 's'}`;
     const inGroup = new Set(group.jobs);
     fill($('list-all'), list.filter((j) => inGroup.has(j)), '', { key: 'all' });
+  }
+  function pickPlace(name) {
+    pickedPlace = name || null;
+    limits.all = FIRST;
+    renderAll();
+    if (name) { $('place-head').scrollIntoView({ behavior: moving() ? 'smooth' : 'auto', block: 'start' }); $('place-head').focus({ preventScroll: true }); }
   }
 
   async function setLayout(name) {
@@ -354,7 +355,8 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     pickedPlace = null;
     limits.all = FIRST;
     $('map').replaceChildren();
-    for (const b of document.querySelectorAll('[data-layout]')) { const on = b.dataset.layout === name; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
+    $('layout').replaceChildren(icon(name === 'map' ? 'list' : 'map'));
+    $('layout').setAttribute('aria-label', name === 'map' ? 'Show as a list' : 'Show on a map');
     renderAll();
     if (name === 'map' && !places) {
       await loadPlaces();
@@ -362,13 +364,18 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     }
   }
 
+  let stage = 'Applied';   // the bar chosen in the Tracker chart
   function renderTracker() {
     const c = $('view-tracker');
     c.replaceChildren();
     if (tab !== 'tracker') return;   // drawn when the tab opens
     const entries = Object.values(tracker).filter((t) => t.status !== 'Not interested');
     if (!entries.length) { c.append(el('p', { class: 'empty', text: 'Nothing tracked yet. Choose a status on any role.' })); return; }
+    const has = (s) => entries.some((t) => t.status === s);
+    if (!has(stage)) stage = ['Applied', 'Interview', 'Offer', 'Saved', 'Rejected'].find(has);
     c.append(...trackerSummary(tracker, {
+      stage,
+      onStage: (s) => { stage = s; renderTracker(); $('view-tracker').querySelector('.bars [aria-pressed="true"]')?.focus({ preventScroll: true }); },
       onFollowed: (t) => {
         const id = t.job.id;
         tracker[id] = { ...tracker[id], followed: dayKey() };
@@ -377,14 +384,8 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
       },
       onOpen: (j, from) => openApply(j, from),
     }));
-    c.querySelector('.strip')?.goHome();
-    for (const s of STATUSES.filter((x) => x !== 'Not interested')) {
-      const group = entries.filter((t) => t.status === s);
-      if (!group.length) continue;
-      c.append(el('h3', { text: `${s} (${group.length})` }));
-      // Prefer the live job so scores refresh, fall back to the saved snapshot if it has expired.
-      for (const t of group) c.append(card(jobs.find((j) => j.id === t.job.id) || t.job));
-    }
+    // Prefer the live job so scores refresh, fall back to the saved snapshot if it has expired.
+    for (const t of entries.filter((x) => x.status === stage)) c.append(card(jobs.find((j) => j.id === t.job.id) || t.job));
   }
 
   function updateBadges() {
@@ -534,8 +535,8 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
       jobs = data.jobs || [];
       meta = data;
       payUi.draw(jobs);
-      const when = new Date(data.updated).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
-      $('updated').textContent = `Updated ${when} · ${jobs.length} roles`
+      const when = new Date(data.updated).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      $('updated').textContent = `Updated ${when}`
         + (data.sponsorRegisterChecked ? '' : ' · sponsor check pending');
     } catch {
       $('updated').textContent = jobs.length ? 'Offline. Showing the last roles loaded.' : 'Offline. Connect once to load the roles.';
@@ -546,7 +547,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     return 'new';
   }
   async function refresh() {
-    const [got] = await Promise.all([load(), new Promise((r) => { setTimeout(r, 600); })]);
+    const [got] = await Promise.all([load(), near.on ? locate({ quiet: true }).then(() => render()) : null, new Promise((r) => { setTimeout(r, 600); })]);
     if (got === 'offline') toast('You are offline. Try again when connected.', { error: true });
     else toast(got === 'same' ? 'Up to date' : 'New roles loaded');
   }
@@ -682,7 +683,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     syncThemeColour();
   }
 
-  const showValues = () => { for (const [id, name] of [['val-theme', 'theme'], ['val-motion', 'motion']]) $(id).textContent = document.querySelector(`input[name="${name}"]:checked`)?.nextElementSibling.textContent || ''; };
+  const showValues = () => { for (const [id, name] of [['val-theme', 'theme']]) $(id).textContent = document.querySelector(`input[name="${name}"]:checked`)?.nextElementSibling.textContent || ''; };
   applyTheme(readTheme());
   document.querySelectorAll('input[name="theme"]').forEach((r) => {
     r.checked = r.value === readTheme();
@@ -715,19 +716,24 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   showValues();
 
   document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)));
-  ['q', 'f-sponsor', 'f-remote', 'f-pay', 'f-score'].forEach((id) => $(id).addEventListener('input', filtersChanged));
+  ['q', 'f-sponsor', 'f-remote', 'f-score'].forEach((id) => $(id).addEventListener('input', filtersChanged));
   payUi = payControl($('pay-range'), pay, () => { store.set('jr.pay', pay); filtersChanged(); });
-  $('sort').addEventListener('click', () => openMenu($('sort'), Object.entries(SORTS).filter(([k]) => k !== 'near' || nearActive()).map(([value, x]) => ({ value, label: x.label, on: value === sortNow() })), (v) => {
-    sortBy = v;
-    store.set('jr.sort', v);
-    flip($('list-all'), renderAll);
-    announce(`Sorted by ${SORTS[v].label.toLowerCase()}`);
-  }, 'Sort by'));
-  document.querySelectorAll('[data-layout]').forEach((b) => b.addEventListener('click', () => setLayout(b.dataset.layout)));
+  $('sort').addEventListener('click', () => {
+    if (layout === 'map') {
+      openMenu($('sort'), [{ value: '', label: 'All places', on: !pickedPlace }, ...groups.map((g) => ({ value: g.name, label: `${g.name} (${g.jobs.length})`, on: g.name === pickedPlace }))], pickPlace, 'Place');
+      return;
+    }
+    openMenu($('sort'), Object.entries(SORTS).filter(([k]) => k !== 'near' || nearActive()).map(([value, x]) => ({ value, label: x.label, on: value === sortNow() })), (v) => {
+      sortBy = v;
+      store.set('jr.sort', v);
+      flip($('list-all'), renderAll);
+      announce(`Sorted by ${SORTS[v].label.toLowerCase()}`);
+    }, 'Sort by');
+  });
+  $('layout').addEventListener('click', () => setLayout(layout === 'map' ? 'list' : 'map'));
   $('f-near').addEventListener('change', (e) => setNear(e.target.checked));
   $('f-miles').addEventListener('change', (e) => { near = { ...near, miles: Number(e.target.value) }; store.set('jr.near', near); replay(); render(); });
-  $('near-update').addEventListener('click', async () => { busy($('near-update'), true); await locate(); busy($('near-update'), false); replay(); render(); });
-  $('check-now').addEventListener('click', refresh);
+  $('updated').addEventListener('click', refresh);
   $('export').addEventListener('click', exportTracker);
   $('import').addEventListener('change', (e) => e.target.files[0] && importTracker(e.target.files[0]));
   $('badge-btn').addEventListener('click', () => {
@@ -738,7 +744,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
-  document.querySelectorAll('.tabs, .doc-tabs, .switch').forEach(glide);
+  document.querySelectorAll('.tabs, .doc-tabs').forEach(glide);
   shrinkingHeader($('top'));
   pullToRefresh(document.querySelector('main'), refresh);
   loadDefaultCv();
