@@ -1,6 +1,7 @@
 import { el, moving, chevron, icon, announce, countTo, flip, toast, openMenu, dismissMenu, glide, setFold, holdButton, fault, busy, copied, shrinkingHeader, pullToRefresh, canGrow, grow } from './scripts/ui.mjs';
 import { payControl, payFits, payLabel, isOpen } from './scripts/pay.mjs';
 import { drawMap, townOf } from './scripts/map.mjs';
+import { picksFor, because, partOfDay, radar } from './scripts/today.mjs';
 import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
 
 (() => {
@@ -112,7 +113,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     return [btn, body];
   }
 
-  function card(j) {
+  function card(j, { why = '' } = {}) {
     const t = tracker[j.id];
     const chips = el('div', { class: 'chips' });
     const miles = nearActive() && j.workMode !== 'remote' ? milesTo(j) : null;
@@ -128,7 +129,8 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     if (t?.followed) chips.append(el('span', { class: 'chip done', text: `Followed up ${shortDate(t.followed)}` }));
     const [fitBtn, more] = details(j);
     const pick = el('button', { type: 'button', class: `btn ic pick${t ? ' on' : ''}`, 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-label': `Status: ${t?.status || 'not tracked'}`, title: t?.status || 'Add to Tracker', onclick: () => statusMenu(pick, j) }, icon('mark'));
-    return el('article', { class: 'card job', 'data-id': j.id },
+    return el('article', { class: `card job${why ? ' pick-card' : ''}`, 'data-id': j.id },
+      why ? el('p', { class: 'why-pick', text: why }) : null,
       el('div', {}, el('div', { class: 'head' },
         el('div', {},
           el('h2', { text: j.title }),
@@ -137,7 +139,8 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
         fitBtn), more),
       el('div', { class: 'facts' },
         el('p', { class: 'pay' + (j.salaryMin || j.salaryMax ? '' : ' none') }, el('strong', { text: salaryParts(j).main })),
-        chips),
+        chips,
+        why && because(j) ? el('p', { class: 'because', text: because(j) }) : null),
       el('div', { class: 'actions' },
         el('button', { class: 'btn primary', type: 'button', onclick: (e) => openApply(j, e.currentTarget.closest('.card')), text: 'Apply' }),
         pick,
@@ -182,12 +185,32 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     }
   }
 
+  // ---------- the day's picks ----------
+  let scope = null;
+  let picks = [];
+  function renderPicks() {
+    if (!jobs.length) return;
+    const saved = store.get('jr.picks', null);
+    const now = picksFor(dayKey(), saved, jobs, { skip: (j) => Boolean(tracker[j.id]), isRecruiter });
+    if (now !== saved) store.set('jr.picks', now);
+    picks = now.picks.map((p) => ({ ...p, job: jobs.find((j) => j.id === p.id) })).filter((p) => p.job);
+    const left = picks.filter((p) => !tracker[p.id]);
+    const words = partOfDay(new Date().getHours());
+    scope?.show(picks.map((p) => ({ score: p.job.score, done: Boolean(tracker[p.id]) })));
+    $('picks-head').hidden = !picks.length;
+    $('picks-head').textContent = words.head;
+    $('picks').classList.toggle('single', left.length === 1);
+    $('picks').replaceChildren(...(left.length || !picks.length ? left.map((p) => card(p.job, { why: p.why })) : [el('p', { class: 'muted picks-done', text: words.done })]));
+  }
+
   function renderToday() {
-    const found = applyNear(todayJobs());
+    renderPicks();
+    const shown = new Set(picks.map((p) => p.id));
+    const found = applyNear(todayJobs().filter((j) => !shown.has(j.id)));
     if (tab === 'today') renderNearNote(found);
     countTo($('today-n'), found.list.length);
     $('today-head').hidden = !jobs.length;
-    fill($('today-list'), found.list, 'Nothing new yet. Check back after the morning update.', { key: 'today' });
+    fill($('today-list'), found.list, jobs.length ? 'Nothing else new yet. Check back after the morning update.' : 'You are offline. Connect once to load the roles.', { key: 'today' });
     $('today-list').removeAttribute('aria-busy');
   }
 
@@ -525,7 +548,6 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
 
   async function load() {
     let changed = true;
-    if (!didFirstRender) $('updated').textContent = 'Loading';
     try {
       const res = await fetch('data/jobs.json', { cache: 'no-cache' });
       if (!res.ok) throw new Error(res.status);
@@ -536,10 +558,10 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
       meta = data;
       payUi.draw(jobs);
       const when = new Date(data.updated).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-      $('updated').textContent = `Updated ${when}`
+      $('updated').textContent = `Roles last updated ${when}`
         + (data.sponsorRegisterChecked ? '' : ' · sponsor check pending');
     } catch {
-      $('updated').textContent = jobs.length ? 'Offline. Showing the last roles loaded.' : 'Offline. Connect once to load the roles.';
+      $('updated').textContent = jobs.length ? 'Offline. Showing the last roles loaded.' : '';
       if (didFirstRender) return 'offline';
     }
     if (!didFirstRender) { didFirstRender = true; replay(); }
@@ -547,6 +569,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     return 'new';
   }
   async function refresh() {
+    scope.sweep();
     const [got] = await Promise.all([load(), near.on ? locate({ quiet: true }).then(() => render()) : null, new Promise((r) => { setTimeout(r, 600); })]);
     if (got === 'offline') toast('You are offline. Try again when connected.', { error: true });
     else toast(got === 'same' ? 'Up to date' : 'New roles loaded');
@@ -588,7 +611,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   let openId = null;
   const sheet = $('apply');
   // Next best role that has no status yet, offered after an application is sent.
-  const nextRole = (j) => [...jobs].sort(SORTS.fit.by).find((x) => x.id !== j.id && !tracker[x.id]);
+  const nextRole = (j) => picks.map((p) => p.job).find((x) => x.id !== j.id && !tracker[x.id]) || [...jobs].sort(SORTS.fit.by).find((x) => x.id !== j.id && !tracker[x.id]);
   function celebrate(j) {
     const box = $('sent');
     const next = nextRole(j);
@@ -733,7 +756,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   $('layout').addEventListener('click', () => setLayout(layout === 'map' ? 'list' : 'map'));
   $('f-near').addEventListener('change', (e) => setNear(e.target.checked));
   $('f-miles').addEventListener('change', (e) => { near = { ...near, miles: Number(e.target.value) }; store.set('jr.near', near); replay(); render(); });
-  $('updated').addEventListener('click', refresh);
+  $('radar').addEventListener('click', refresh);
   $('export').addEventListener('click', exportTracker);
   $('import').addEventListener('change', (e) => e.target.files[0] && importTracker(e.target.files[0]));
   $('badge-btn').addEventListener('click', () => {
@@ -745,6 +768,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
   document.querySelectorAll('.tabs, .doc-tabs').forEach(glide);
+  scope = radar($('radar'), $('when'), () => renderPicks());
   shrinkingHeader($('top'));
   pullToRefresh(document.querySelector('main'), refresh);
   loadDefaultCv();

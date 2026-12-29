@@ -243,9 +243,9 @@ export function copied(btn) {
 }
 
 // ---------- shrinking headline ----------
-// One title: it moves and scales with the scroll until it sits in the bar. The header sticks with only the bar showing.
+// One logo and name: they move and scale with the scroll until they sit in the bar. The header sticks with only the bar showing.
 export function shrinkingHeader(top) {
-  const title = top.querySelector('.page-title'), row = top.querySelector('.top-row'), fades = top.querySelectorAll('.wordmark, .top .muted');
+  const title = top.querySelector('.brand'), row = top.querySelector('.top-row'), name = top.querySelector('.name'), when = top.querySelector('.when');
   const BAR = 60;
   let shrink = 1, titleY = 0, rowY = 0, small = .4, frame = 0;
   const paint = () => {
@@ -255,7 +255,8 @@ export function shrinkingHeader(top) {
     if (!moving()) p = p > .6 ? 1 : 0;
     title.style.transform = p ? `translateY(${titleY * p}px) scale(${1 - (1 - small) * p})` : '';
     row.style.transform = p ? `translateY(${rowY * p}px)` : '';
-    for (const f of fades) f.style.opacity = p ? String(Math.max(0, 1 - p * 2)) : '';
+    when.style.opacity = p ? String(Math.max(0, 1 - p * 2)) : '';
+    name.style.transform = p ? `translateY(${(when.offsetHeight / 2) * p}px)` : '';
   };
   const measure = () => {
     const safe = parseFloat(getComputedStyle(top).paddingTop) - 14;
@@ -265,7 +266,7 @@ export function shrinkingHeader(top) {
     const centre = h - BAR / 2;
     titleY = centre - (title.offsetTop + title.offsetHeight / 2);
     rowY = centre - (row.offsetTop + row.offsetHeight / 2);
-    small = 24 / parseFloat(getComputedStyle(title).fontSize);
+    small = 44 / title.offsetHeight;
     paint();
   };
   addEventListener('scroll', () => { frame ||= requestAnimationFrame(paint); }, { passive: true });

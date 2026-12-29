@@ -13,14 +13,37 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; height: 100l
 
 /* ---------- shrinking headline ---------- */
 .top { position: sticky; top: 0; z-index: 5; padding-bottom: 18px; }
-.top-row { position: absolute; right: 20px; top: calc(24px + env(safe-area-inset-top)); }
-.top .page-title { margin: 6px 0 4px; }
-#updated { min-height: 32px; padding: 0; border: 0; background: none; font: 600 14px/1 var(--text); cursor: pointer; }
-.top .page-title { transform-origin: left center; width: max-content; }
-.top .page-title, .top-row { will-change: transform; }
+.top-row { position: absolute; right: 20px; top: calc(30px + env(safe-area-inset-top)); }
+.brand { display: flex; align-items: center; gap: 14px; width: max-content; transform-origin: left center; }
+.radar { flex: none; width: 76px; height: 76px; padding: 0; border: 0; border-radius: 50%; background: none; color: #f5efe3; cursor: pointer; }
+.radar svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.radar .ring { fill: none; stroke: currentColor; stroke-width: 4.5; }
+.radar .hand { transform-origin: 50px 50px; }
+.radar .hand path { stroke: currentColor; stroke-width: 4.5; stroke-linecap: round; }
+.radar .hand circle, .why-pick::before { fill: #f0a23a; background: #f0a23a; }   /* the amber in the logo */
+.radar .hub { fill: currentColor; }
+.radar .blips circle { fill: #f0a23a; stroke: var(--paint); stroke-width: 2; }
+.radar .blips .done { fill: var(--paint); stroke: currentColor; stroke-width: 1.5; opacity: .6; }
+.name { margin: 0 0 7px; font: 650 clamp(27px, 8.4vw, 36px)/1 var(--display); letter-spacing: -.015em; }
+.when { display: block; color: var(--on-paint-2); font: 500 15px/1.2 var(--text); font-variant-numeric: tabular-nums; }
+.when b { color: var(--on-paint); font-weight: 700; }
+.updated { margin: 20px 0 0; text-align: center; }
+.brand, .top-row { will-change: transform; }
 .pull { position: absolute; left: 0; right: 0; height: 0; display: grid; justify-items: center; opacity: 0; pointer-events: none; z-index: 1; }
 .pull svg { overflow: visible; }
 .pull circle { fill: none; stroke: var(--ink); stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: var(--drawn, 0) 100; transform: rotate(-90deg); transform-origin: center; }
+
+/* ---------- the day's picks ---------- */
+.picks { display: flex; gap: 10px; margin: 0 -16px 28px; padding: 0 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: none; }
+.picks:empty { display: none; }
+.picks::-webkit-scrollbar { display: none; }
+.picks .card { flex: none; width: min(88%, 440px); margin: 0; scroll-snap-align: start; grid-template-rows: auto auto 1fr auto; }
+.picks.single .card { width: 100%; }
+.picks-done { margin: 0; }
+.why-pick { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 700; }
+.why-pick::before { content: ""; width: 9px; height: 9px; border-radius: 50%; }
+.facts { align-content: start; }
+.because { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
 
 /* ---------- cards: space does the grouping ---------- */
 .job { display: grid; gap: 16px; }
@@ -222,6 +245,8 @@ input[aria-invalid="true"] { border-color: var(--bad) !important; }
 .ap-dialog.grows[open], .ap-dialog.grows[open]::backdrop { animation: none !important; }
 
 /* ---------- motion ---------- */
+:root[data-motion="on"] .radar .hand { transition: transform .9s var(--ease); }
+:root[data-motion="on"] .radar .blips circle { transition: opacity .3s; }
 @keyframes slide-view { from { opacity: 0; transform: translateX(var(--from, 32px)); } to { opacity: 1; transform: none; } }
 @keyframes page-back { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
 @keyframes toast-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }

@@ -21,20 +21,27 @@
 </head>
 <body>
   <header class="top" id="top">
+    <div class="brand">
+      <button type="button" id="radar" class="radar" aria-label="Check for new roles" title="Check for new roles">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ring" cx="50" cy="50" r="44"/><circle class="ring" cx="50" cy="50" r="28"/><circle class="ring" cx="50" cy="50" r="12"/><g class="blips"></g><g class="hand"><path d="M50 50V6"/><circle cx="50" cy="6" r="6"/></g><circle class="hub" cx="50" cy="50" r="4.500"/></svg>
+      </button>
+      <div>
+        <h1 class="name">Job Radar</h1>
+        <time id="when" class="when"></time>
+      </div>
+    </div>
     <div class="top-row">
-      <h1 class="wordmark sr">Job Radar</h1>
-      <div class="top-actions">
         <button id="add-role" class="icon-btn" aria-label="Add a role by link">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         </button>
-      </div>
     </div>
-    <p id="page-title" class="page-title" aria-live="polite">Today</p>
-    <button type="button" id="updated" class="muted" title="Check for new roles">Loading</button>
+    <p id="page-title" class="sr" aria-live="polite">Today</p>
   </header>
 
   <main>
     <section id="view-today" class="view">
+      <h3 id="picks-head" class="count-head" hidden></h3>
+      <div id="picks" class="picks"></div>
       <div class="today-bar">
       <h3 id="today-head" class="count-head" hidden>New today <span id="today-n" class="fig"></span></h3>
       <div id="today-slot">
@@ -53,6 +60,7 @@
       </div>
       </div>
       <div id="today-list" aria-busy="true"><div class="shapes" aria-hidden="true"><i></i><i></i><i></i></div></div>
+      <p id="updated" class="hint updated"></p>
     </section>
     <section id="view-all" class="view" hidden>
       <div class="filters">

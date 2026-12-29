@@ -234,3 +234,20 @@ test('the calendar runs in whole weeks and holds what was sent and what is due',
   assert.equal(on('2027-01-04').due, 1);
   assert.equal(c.total, 2);
 });
+
+const { choosePicks, picksFor, because } = await import('./today.mjs');
+test('picks give three reasons, one per employer, and leave out recruiters and weak matches', () => {
+  const j = (id, company, score, posted, salaryMin, reasons = ['Pay in your range']) => ({ id, company, score, posted, salaryMin, reasons });
+  const jobs = [j('a', 'A', 5, '2026-12-01', 30000), j('a2', 'A', 5, '2026-12-28', 60000), j('b', 'B', 4, '2026-12-02', 45000), j('c', 'C', 3.9, '2026-12-27', 90000, ['Pay above range, likely more senior']), j('d', 'D', 2, '2026-12-29', 99000), j('r', 'R', 5, '2026-12-29', 99000)];
+  const picks = choosePicks(jobs, { isRecruiter: (x) => x.id === 'r' });
+  assert.deepEqual(picks.map((p) => [p.id, p.why]), [['a2', 'Strongest match'], ['b', 'Best starting pay'], ['c', 'Fresh in']]);
+});
+test('picks stay the same all day and do not come round again', () => {
+  const jobs = Array.from({ length: 8 }, (_, i) => ({ id: `j${i}`, company: `C${i}`, score: 4, posted: '2026-12-20', salaryMin: 30000, reasons: ['Pay in your range'] }));
+  const one = picksFor('2026-12-29', null, jobs);
+  assert.equal(picksFor('2026-12-29', one, jobs.slice().reverse()), one);
+  const two = picksFor('2026-12-30', one, jobs);
+  assert.equal(two.picks.length, 3);
+  assert.ok(two.picks.every((p) => !one.picks.some((q) => q.id === p.id)));
+  assert.equal(because({ reasons: ['Core analyst title', 'Entry-level title'] }), 'Core analyst role, entry level.');
+});
