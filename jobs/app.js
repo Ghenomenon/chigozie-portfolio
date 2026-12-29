@@ -2,7 +2,7 @@ import { el, moving, chevron, icon, announce, countTo, flip, toast, openMenu, di
 import { payControl, payFits, payLabel, isOpen } from './scripts/pay.mjs';
 import { drawMap, townOf } from './scripts/map.mjs';
 import { picksFor, because, partOfDay, radar } from './scripts/today.mjs';
-import { rolePage, advertOf } from './scripts/role.mjs';
+import { rolePage, advertOf, opening } from './scripts/role.mjs';
 import { peek } from './scripts/peek.mjs';
 import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
 
@@ -97,23 +97,10 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     openMenu(btn, items, (v) => { before(v); setStatus(j, v); }, 'Status');
   }
 
-  const openWhy = new Set();   // cards whose reasons are open, so they stay open when the list is drawn again
-  let foldId = 0;
-  // The score opens the details: why it scored that, the pay by the hour, and where the advert came from.
-  function details(j) {
-    const reasons = j.reasons || [];
-    const id = `why-${foldId += 1}`;
-    const open = openWhy.has(j.id);
-    const scored = j.score !== undefined;
-    const fit = !scored ? '' : j.score >= 3.8 ? ' hi' : j.score < 2.5 ? ' lo' : '';
-    const btn = el('button', { type: 'button', class: `fit${fit}`, 'data-fold': '', 'aria-expanded': String(open), 'aria-controls': id, 'aria-label': scored ? `Fit ${j.score.toFixed(1)} out of 5. Details` : 'Details', onfold: (e) => (e.detail ? openWhy.add(j.id) : openWhy.delete(j.id)) }, scored ? el('span', { text: j.score.toFixed(1) }) : null, chevron());
-    const { alt } = salaryParts(j);
-    const body = el('div', { class: `fold-body${open ? ' open' : ''}`, id }, el('div', {},
-      reasons.length ? el('ul', { class: 'reasons' }, ...reasons.map((x) => el('li', { text: x }))) : null,
-      el('p', { class: 'src', text: [alt && `Pays ${alt.slice(1, -1)}.`, isRecruiter(j) && 'A recruiter posted this, so ask who the employer is.', `${j.source}, posted ${shortDate(j.posted)}.`].filter(Boolean).join(' ') })));
-    body.inert = !open;
-    return [btn, body];
-  }
+  const daysAgo = (iso) => {
+    const n = Math.round((Date.parse(`${dayKey()}T00:00:00Z`) - Date.parse(`${iso}T00:00:00Z`)) / 864e5);
+    return Number.isNaN(n) ? '' : n <= 0 ? 'Posted today' : n === 1 ? 'Posted yesterday' : n < 15 ? `Posted ${n} days ago` : `Posted ${shortDate(iso)}`;
+  };
 
   function chipsFor(j) {
     const t = tracker[j.id];
@@ -132,24 +119,26 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     return chips;
   }
 
+  // A card holds what helps someone decide. A tap opens the role in full, and Apply waits there.
   function card(j) {
     const t = tracker[j.id];
-    const [fitBtn, more] = details(j);
-    const pick = el('button', { type: 'button', class: `btn ic pick${t ? ' on' : ''}`, 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-label': `Status: ${t?.status || 'not tracked'}`, title: t?.status || 'Add to Tracker', onclick: () => statusMenu(pick, j) }, icon('mark'));
-    return el('article', { class: 'card job', 'data-id': j.id },
-      el('div', {}, el('div', { class: 'head' },
+    const { main, alt } = salaryParts(j);
+    const fit = j.score >= 3.8 ? ' hi' : j.score < 2.5 ? ' lo' : '';
+    const open = (e) => openRole(j, e.currentTarget.closest('.card'));
+    const pick = el('button', { type: 'button', class: `btn ic pick${t ? ' on' : ''}`, 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-label': `Status: ${t?.status || 'not tracked'}`, title: t?.status || 'Save or hide', onclick: () => statusMenu(pick, j) }, icon('mark'));
+    const reason = because(j), taste = opening(j.summary);
+    return el('article', { class: 'card job', 'data-id': j.id, onclick: (e) => { if (!e.target.closest('button, a') && !String(getSelection())) open(e); } },
+      el('div', { class: 'head' },
         el('div', {},
-          el('h2', { text: j.title }),
+          el('h2', {}, el('button', { type: 'button', class: 'job-open', onclick: open, text: j.title })),
           el('p', { class: 'co', text: j.company }),
           el('p', { class: 'where', text: j.location || 'UK' })),
-        fitBtn), more),
+        j.score === undefined ? null : el('div', { class: `fit${fit}`, title: 'Fit out of 5', text: j.score.toFixed(1) })),
       el('div', { class: 'facts' },
-        el('p', { class: 'pay' + (j.salaryMin || j.salaryMax ? '' : ' none') }, el('strong', { text: salaryParts(j).main })),
+        el('p', { class: 'pay' + (j.salaryMin || j.salaryMax ? '' : ' none') }, el('strong', { text: main }), alt ? el('span', { class: 'alt', text: ` ${alt.slice(1, -1)}` }) : null),
         chipsFor(j)),
-      el('div', { class: 'actions' },
-        el('button', { class: 'btn primary', type: 'button', onclick: (e) => openApply(j, e.currentTarget.closest('.card')), text: 'Apply' }),
-        pick,
-        el('a', { class: 'btn ic', href: safeUrl(j.url), target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Open the advert', title: 'Open the advert' }, icon('out'))));
+      reason || taste ? el('div', { class: 'gist' }, reason ? el('p', { class: 'fits', text: reason }) : null, taste ? el('p', { class: 'taste', text: taste }) : null) : null,
+      el('div', { class: 'job-foot' }, el('p', { class: 'src', text: [daysAgo(j.posted), j.source].filter(Boolean).join(', ') }), pick));
   }
 
   // Cards settle in only for a moment after a deliberate change, not while typing in a search box.
@@ -445,7 +434,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
         saveTracker();
         toast('Follow-up noted', { undone: 'Changed back', undo: () => { const { followed, ...rest } = tracker[id]; tracker[id] = rest; saveTracker(); } });
       },
-      onOpen: (j, from) => openApply(j, from),
+      onOpen: (j, from) => openRole(jobs.find((x) => x.id === j.id) || j, from),
     }));
     // Prefer the live job so scores refresh, fall back to the saved snapshot if it has expired.
     for (const t of entries.filter((x) => x.status === stage)) c.append(card(jobs.find((j) => j.id === t.job.id) || t.job));
@@ -662,7 +651,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     box.classList.remove('play'); void box.offsetWidth; box.classList.add('play');
     $('sent-text').textContent = `Sent to ${j.company}. Follow up in a week if you hear nothing.`;
     $('sent-next').hidden = !next;
-    if (next) { $('sent-next').textContent = `Next: ${next.title}`; $('sent-next').onclick = () => openApply(next); }
+    if (next) { $('sent-next').textContent = `Next: ${next.title}`; $('sent-next').onclick = () => { sheet.addEventListener('close', () => openRole(next), { once: true }); sheet.close(); }; }
   }
   async function openApply(j, from = null) {
     if (!openSheet) {

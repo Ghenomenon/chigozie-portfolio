@@ -259,12 +259,14 @@ test('the row of picks wraps with no ends and takes the short way round', () => 
   assert.deepEqual([1, 2, 3, 4, 5, 8].map((m) => m * copies(m)), [1, 6, 6, 8, 5, 8]);
 });
 
-const { blocks } = await import('./role.mjs');
+const { blocks, opening } = await import('./role.mjs');
 test('adverts read as short paragraphs and lists', () => {
   assert.deepEqual(blocks('About us\n- One\n• Two\nEnd'), [{ text: 'About us' }, { list: ['One', 'Two'] }, { text: 'End' }]);
   const long = blocks('This is a sentence that says a little about the job. '.repeat(20));
   assert.ok(long.length > 2 && long.every((b) => b.text.length <= 320));
   assert.deepEqual(blocks(''), []);
+  assert.equal(opening('Job Description About the role: You will build reports for the sales team.'), 'You will build reports for the sales team.');
+  assert.equal(opening('Overview'), '');
   assert.equal(because({ reasons: ['Core analyst title', 'Entry-level title'] }), 'Core analyst role, entry level.');
 });
 test('a move starts slowly, lands faster, and cards stay small as they pass', () => {

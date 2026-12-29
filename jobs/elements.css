@@ -79,6 +79,17 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; height: 100l
 .peek.single .peek-item { position: static; width: auto; margin: 0 16px; }
 .peek.single #picks-done { margin: 0 0 28px; }
 
+/* ---------- what a card says ---------- */
+.job { cursor: pointer; }
+.job-open { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.job-open:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
+.gist { display: grid; gap: 4px; }
+.gist p { margin: 0; line-height: 1.45; }
+.fits { font-size: 15px; font-weight: 600; }
+.taste { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--muted); font-size: 15px; }
+.job-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: -4px; }
+.job-foot .src { color: var(--muted); }
+
 /* ---------- one role in full ---------- */
 .role-dialog { animation-fill-mode: backwards !important; }
 .role-dialog .ap { min-height: 100dvh; }
@@ -104,12 +115,6 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; height: 100l
 
 /* ---------- cards: space does the grouping ---------- */
 .job { display: grid; gap: 16px; }
-.job .reasons { padding-top: 14px; }
-.job .fold-body .src:first-child { padding-top: 14px; }
-button.fit { gap: 0; align-content: center; padding: 4px 0 0; color: var(--ink); cursor: pointer; }
-button.fit.hi { color: var(--on-chip-on); }
-button.fit.lo { color: var(--bad); }
-button.fit .chev { width: 14px; height: 14px; }
 .job .facts { display: grid; gap: 10px; }
 .job .pay, .job .chips, .job .actions, .job .src { margin: 0; }
 .fold-body { display: grid; grid-template-rows: 0fr; visibility: hidden; }
@@ -131,7 +136,7 @@ button.fit .chev { width: 14px; height: 14px; }
 .shapes i { height: 268px; border: 1px solid var(--line); border-radius: var(--r); background:
   linear-gradient(var(--tint) 0 0) 18px 20px / 62% 22px, linear-gradient(var(--tint) 0 0) 18px 52px / 40% 16px,
   linear-gradient(var(--tint) 0 0) 18px 104px / 52% 20px, linear-gradient(var(--tint) 0 0) 18px 138px / 34% 26px,
-  linear-gradient(var(--tint) 0 0) 18px 202px / calc(100% - 36px) 48px, var(--card); background-repeat: no-repeat; position: relative; overflow: hidden; }
+  linear-gradient(var(--tint) 0 0) 18px 188px / calc(100% - 36px) 14px, linear-gradient(var(--tint) 0 0) 18px 210px / 72% 14px, var(--card); background-repeat: no-repeat; position: relative; overflow: hidden; }
 
 /* ---------- menu that opens from its button ---------- */
 .menu { position: fixed; z-index: 20; display: grid; max-height: min(420px, 60vh); overflow-y: auto; padding: 6px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); box-shadow: var(--shadow); }

@@ -20,6 +20,13 @@ export function blocks(text) {
   return parts;
 }
 
+// The first words of an advert that say something, without the headings that adverts tend to start with.
+export function opening(text) {
+  let t = String(text || '').replace(/\s+/g, ' ').trim();
+  for (let n = 0; n < 3; n += 1) t = t.replace(/^(job description|job summary|job title|job purpose|role overview|overview|description|summary|about the role|about the job|the role|the opportunity|who we are|about us)\b\s*[:\-–.]*\s*(?=[A-Z£])/i, '');
+  return t.length > 24 ? t.slice(0, 220) : '';
+}
+
 const full = new Map();   // adverts read this session, so opening a role again is instant
 export const advertOf = (j) => full.get(j.id) || j.summary || '';
 async function readAdvert(j) {

@@ -1,6 +1,10 @@
 /* Glass, second pass: thin panes lit from one side. Loaded last, on top of the colours and shapes in the other two files.
    Real blur is only on layers that float over moving content. Cards sit straight on the sky, so they need no blur, and long lists stay quick.
    The light comes from the top right, where the moon is. */
+/* The main button is a deeper, quieter magenta here: bright colour glares on glass. */
+:root { --brand: #8b2a5f; --key: #8b2a5f; }
+:root[data-theme="dark"] { --brand: #823a64; --key: #f0a23a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --brand: #823a64; --key: #f0a23a; } }
 :root {
   --glass: rgba(255, 255, 255, .56);
   --glass-read: rgba(255, 255, 255, .9);
@@ -102,7 +106,7 @@ body::before { background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGA
 .btn:not(.primary), .actions a, .near select, .search input, .field input, textarea, .kw-add input, .tog span { background: var(--glass-well); border-color: var(--glass-line); }
 .tog input:checked + span { background: var(--chip-on); border-color: var(--chip-on); }
 .btn:not(.primary), .tog span { box-shadow: inset 0 1px 0 var(--glass-top); }
-.btn.primary { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24), 0 10px 22px -14px var(--brand); }
+.btn.primary { border-color: transparent; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16); }
 .peek-play { box-shadow: none; }
 .fit:not(.hi):not(.lo) { background: transparent; }
 .grid li, .ap-n:not(.done) { background-color: color-mix(in srgb, var(--ink) 7%, transparent); }
