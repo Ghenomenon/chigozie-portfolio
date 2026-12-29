@@ -1,7 +1,7 @@
 import { el, moving, chevron, icon, announce, countTo, flip, toast, openMenu, dismissMenu, glide, setFold, holdButton, namePill, rollTo, fault, busy, copied, shrinkingHeader, pullToRefresh, canGrow, grow } from '../jobs/scripts/ui.mjs';
 import { payControl, payFits, payLabel, isOpen } from '../jobs/scripts/pay.mjs';
 import { drawMap, townOf } from '../jobs/scripts/map.mjs';
-import { picksFor, because, partOfDay } from '../jobs/scripts/today.mjs';
+import { picksFor, because, partOfDay, greeting } from '../jobs/scripts/today.mjs';
 import { rolePage, advertOf, opening } from '../jobs/scripts/role.mjs';
 import { peek } from '../jobs/scripts/peek.mjs';
 import { trackerSummary, dayKey } from '../jobs/scripts/progress.mjs';
@@ -272,8 +272,8 @@ import { lanesFor, searchKey, closing, isNarrow } from './scripts/picks.mjs';
     const left = picksLeft();
     const words = partOfDay(new Date().getHours());
     scope?.show(picks.map((p) => ({ score: p.job.score, done: Boolean(tracker[p.id]) })));
-    $('picks-head').hidden = !picks.length;
-    $('picks-head').textContent = words.head;
+    $('picks-head').hidden = false;
+    $('picks-head').textContent = greeting(store.get('sr.name', ''));
     row?.show(left.map((p) => ({ id: p.id, name: `${p.why}, fit ${p.job.score.toFixed(1)}. ${p.job.title}, ${p.job.company}, ${p.job.location || 'UK'}. ${salaryParts(p.job).main}`, node: pickCard(p.job, p.why) })));
     $('picks-done').hidden = Boolean(left.length || !picks.length);
     $('picks-done').textContent = words.done;
@@ -632,6 +632,7 @@ import { lanesFor, searchKey, closing, isNarrow } from './scripts/picks.mjs';
   function openSetup() {
     const p = profileOf(), w = thresholds?.minimumWage;
     $('setup-close').hidden = !profile;
+    $('s-name').value = store.get('sr.name', '');
     $('s-roles').value = p.roles.join(', ');
     $('s-exclude').value = p.exclude.join(', ');
     $('s-floor').value = p.salaryFloor || '';
@@ -659,6 +660,7 @@ import { lanesFor, searchKey, closing, isNarrow } from './scripts/picks.mjs';
       hideAgencies: $('s-agencies').checked, similarTitles: $('s-similar').checked,
     };
     store.set('sr.profile', profile);
+    store.set('sr.name', $('s-name').value.trim());
     $('setup').close();
     kind = 'all';
     limits.all = limits.today = FIRST;

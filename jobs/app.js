@@ -1,7 +1,7 @@
 import { el, moving, chevron, icon, announce, countTo, flip, toast, openMenu, dismissMenu, glide, setFold, holdButton, namePill, rollTo, fault, busy, copied, shrinkingHeader, pullToRefresh, canGrow, grow } from './scripts/ui.mjs';
 import { payControl, payFits, payLabel, isOpen } from './scripts/pay.mjs';
 import { drawMap, townOf } from './scripts/map.mjs';
-import { picksFor, because, partOfDay, radar } from './scripts/today.mjs';
+import { picksFor, because, partOfDay, greeting, nameFromCv, radar } from './scripts/today.mjs';
 import { rolePage, advertOf, opening } from './scripts/role.mjs';
 import { peek } from './scripts/peek.mjs';
 import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
@@ -227,6 +227,14 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   }
   const picksLeft = () => picks.filter((p) => !tracker[p.id]);
 
+  // The name typed in Settings, or the one on the CV until then.
+  const myName = () => store.get('jr.name', '') || nameFromCv(defaultCv);
+  function greet() {
+    $('picks-head').hidden = !jobs.length;
+    $('picks-head').textContent = greeting(myName());
+  }
+  $('my-name').addEventListener('input', (e) => { store.set('jr.name', e.target.value.trim()); greet(); });
+
   function renderPicks() {
     if (!jobs.length) return;
     const saved = store.get('jr.picks', null);
@@ -236,8 +244,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     const left = picksLeft();
     const words = partOfDay(new Date().getHours());
     scope?.show(picks.map((p) => ({ score: p.job.score, done: Boolean(tracker[p.id]) })));
-    $('picks-head').hidden = !picks.length;
-    $('picks-head').textContent = words.head;
+    greet();
     row?.show(left.map((p) => ({ id: p.id, name: `${p.why}, fit ${p.job.score.toFixed(1)}. ${p.job.title}, ${p.job.company}, ${p.job.location || 'UK'}. ${salaryParts(p.job).main}`, node: pickCard(p.job, p.why) })));
     $('picks-done').hidden = Boolean(left.length || !picks.length);
     $('picks-done').textContent = words.done;
@@ -714,6 +721,8 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     try { const r = await fetch('cv.md', { cache: 'no-cache' }); if (r.ok) defaultCv = await r.text(); } catch { /* offline */ }
     $('cv-text').value = getCv();
     cvValue();
+    $('my-name').value = myName();
+    greet();
   }
   const cvValue = () => { $('val-cv').textContent = store.get('jr.cv', '') ? 'Your version' : 'Default'; };
   $('cv-save').addEventListener('click', () => {

@@ -383,3 +383,8 @@ input[aria-invalid="true"] { border-color: var(--bad) !important; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; }
 ::view-transition-group(role) { overflow: clip; }
 ::view-transition-old(role), ::view-transition-new(role) { width: 100%; height: auto; }
+
+/* the name used in the greeting */
+.name-in { width: 46%; min-height: 44px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 6px; background: transparent; color: inherit; font: 450 16px/1 var(--text); }
+#picks-head { overflow-wrap: anywhere; }
+@media (max-width: 350px) { .set-row.plain { gap: 8px; } .set-row.plain .btn { padding-inline: 10px; } }

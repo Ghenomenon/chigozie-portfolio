@@ -38,11 +38,20 @@ export function because(j) {
   return line ? `${line[0].toUpperCase()}${line.slice(1)}.` : '';
 }
 
+// The line above the picks. It greets the person by the first name they gave.
+export function greeting(name) {
+  const n = String(name || '').trim().replace(/\s+/g, ' ');
+  return n ? `Hi ${n[0].toUpperCase()}${n.slice(1)}` : 'Hi there';
+}
+// The first name at the top of a CV, as in "# CV: Ada B. Obi".
+export const nameFromCv = (cv) => (String(cv || '').split('\n').find((l) => l.trim()) || '').replace(/^[#\s]*(cv\s*:)?\s*/i, '').split(/\s+/)[0] || '';
+
+// What it says once every pick has been dealt with.
 export function partOfDay(h) {
-  if (h < 5) return { head: 'For the night shift', done: 'All looked at. Get some rest.' };
-  if (h < 12) return { head: 'Start with these', done: 'All looked at. Good start.' };
-  if (h < 17) return { head: 'Worth your afternoon', done: 'All looked at. New ones tomorrow.' };
-  return { head: 'Worth your evening', done: 'All looked at. New ones tomorrow.' };
+  if (h < 5) return { done: 'All looked at. Get some rest.' };
+  if (h < 12) return { done: 'All looked at. Good start.' };
+  if (h < 17) return { done: 'All looked at. New ones tomorrow.' };
+  return { done: 'All looked at. New ones tomorrow.' };
 }
 
 // ---------- the logo as a clock ----------

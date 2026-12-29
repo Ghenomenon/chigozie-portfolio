@@ -288,3 +288,11 @@ test('shared parts serve Sponsor Radar too: many places, other lanes, a search i
   assert.deepEqual(picksFor('2026-12-29 care', one, jobs, { lanes, good: 3 }).picks, one.picks, 'a new search does not use up the old picks');
   assert.deepEqual(blocks('Pay &#163;13.10 &amp; more'), [{ text: 'Pay £13.10 & more' }]);
 });
+
+test('greeting: uses the first name, and stays friendly without one', async () => {
+  const { greeting, nameFromCv } = await import('./today.mjs');
+  assert.equal(greeting('chigozie '), 'Hi Chigozie');
+  assert.equal(greeting(''), 'Hi there');
+  assert.equal(nameFromCv('# CV: Chigozie R. Nkwopara\nAnalyst'), 'Chigozie');
+  assert.equal(nameFromCv(''), '');
+});
