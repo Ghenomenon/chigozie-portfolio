@@ -71,6 +71,7 @@ Both apps share one layout. Job Radar uses the portfolio's paper, charcoal and m
 - **Tracker.** Follow-ups fall due seven days after you mark a role as Applied (`FOLLOW_UP_DAYS` in `scripts/progress.mjs`). Below that, a chart shows where each role stands, and a six-week grid shows the days you applied.
 - **Undo.** Every status change can be undone for ten seconds. Resetting the CV and removing the API key need a hold of just over a second.
 - **Files.** `styles.css` is the shared design system. `elements.css` and `scripts/ui.mjs` hold the parts only Job Radar uses.
+- **Night.** Dark mode uses night blue with moonlight fading from the top right (`--sky` in `styles.css`). Light mode keeps paper and charcoal.
 - **Motion.** A soft blur that clears as things settle: cards on first load and after a deliberate change (a filter pill or saved settings), tab views, and the Apply sheet. It does not replay while typing. It switches off when the phone asks for reduced motion. Settings has a Motion option: Match my phone (default) or Always on, which plays the motion even with Reduce Motion turned on.
 
 ## Job alerts and Indeed searches
