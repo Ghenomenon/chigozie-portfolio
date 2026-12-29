@@ -25,3 +25,4 @@ node_modules/
 .claude-flow/policy/
 .claude-flow/harness-active-policy.json
 .swarm/state.json
+.claude-flow/cost/
