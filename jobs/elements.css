@@ -52,20 +52,27 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; height: 100l
 }
 .peek { margin: 0 0 28px; padding: 18px 0; border: 1px solid var(--peek-edge); border-radius: var(--r); overflow: clip;
   background: linear-gradient(color-mix(in srgb, var(--peek-edge) 28%, transparent) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, color-mix(in srgb, var(--peek-edge) 28%, transparent) 1px, transparent 1px) 0 0 / 24px 24px, var(--peek-panel); }
+@media (max-width: 751px) { .peek { margin-inline: -16px; border-inline: 0; border-radius: 0; } }   /* edge to edge on a phone, so the card gets the width */
 .peek-stage { position: relative; container-type: inline-size; -webkit-touch-callout: none; touch-action: pan-y; cursor: pointer; -webkit-user-select: none; user-select: none; }
 .peek-stage.dragging { cursor: grabbing; }
 .peek-item { position: absolute; inset: 0 auto 0 calc((100% - 100% * var(--peek-width)) / 2); width: calc(100% * var(--peek-width)); will-change: transform; outline: none; }
-.peek-card { box-sizing: border-box; display: grid; align-content: center; gap: clamp(10px, 3cqw, 18px); height: 100%; min-height: 40cqw; padding: clamp(14px, 4.600cqw, 30px); text-align: left; background: var(--peek-card);
+.peek-card { box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: clamp(7px, 2.200cqw, 16px); height: 100%; min-height: 42cqw; padding: clamp(11px, 3.600cqw, 30px) clamp(13px, 4.200cqw, 34px); text-align: left; background: var(--peek-card);
   border: 2px solid color-mix(in srgb, var(--peek-accent) calc(var(--near, 1) * 100%), var(--peek-edge)); border-radius: 7px; box-shadow: 0 14px 34px -14px rgba(3, 7, 18, calc(var(--near, 1) * .55)); }
 .peek-card p { margin: 0; }
-.peek-card h2 { margin: 0; font: 700 clamp(18px, 6cqw, 32px)/1.08 var(--display); letter-spacing: -.015em; text-wrap: balance; overflow-wrap: break-word; opacity: var(--title, 1); filter: blur(calc((1 - var(--title, 1)) * 7px)); transform: translateX(calc((1 - var(--title, 1)) * 18px)); }
-.peek-card :is(.why-pick, .co, .where, .pay, .because) { opacity: var(--line-in, 1); transform: translateX(calc((1 - var(--line-in, 1)) * 18px)); }
-.why-pick { display: flex; justify-content: space-between; gap: 8px; color: var(--ink); font-size: clamp(14px, 3.900cqw, 17px); font-weight: 700; font-variant-numeric: tabular-nums; }
+.peek-card h2 { margin: 0; font: 700 clamp(18px, 5.400cqw, 34px)/1.1 var(--display); letter-spacing: -.015em; text-wrap: balance; overflow-wrap: break-word; opacity: var(--title, 1); filter: blur(calc((1 - var(--title, 1)) * 7px)); transform: translateX(calc((1 - var(--title, 1)) * 18px)); }
+.peek-card h2, .peek-card .because { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.peek-card :is(.why-pick, .peek-mid, .because) { opacity: var(--line-in, 1); transform: translateX(calc((1 - var(--line-in, 1)) * 18px)); }
+.why-pick { display: flex; justify-content: space-between; gap: 8px; color: var(--ink); font-size: clamp(13px, 3.600cqw, 17px); font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; }
 .why-pick em { color: var(--peek-accent); font-style: normal; }
-.peek-card .co { margin-top: 6px; font-size: clamp(14px, 4.300cqw, 19px); font-weight: 600; line-height: 1.25; }
-.peek-card :is(.where, .because) { color: var(--muted); font-size: clamp(14px, 3.900cqw, 17px); line-height: 1.35; }
-.peek-card .pay strong { font: 650 clamp(17px, 5.300cqw, 25px)/1.15 var(--display); font-variant-numeric: tabular-nums; }
-.peek-card .because { margin-top: 5px; }
+.peek-mid { display: flex; justify-content: space-between; gap: 12px; font-size: clamp(13px, 3.600cqw, 18px); line-height: 1.35; }
+.peek-mid > div { min-width: 0; }
+.peek-card :is(.co, .where) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: inherit; }
+.peek-card .co { margin: 0; font-weight: 600; }
+.peek-card :is(.where, .because, small) { color: var(--muted); }
+.peek-card .pay { flex: none; display: grid; text-align: right; font-size: inherit; line-height: inherit; font-variant-numeric: tabular-nums; }
+.peek-card .pay strong { font: inherit; font-weight: 700; }
+.peek-card .pay small { font-size: inherit; }
+.peek-card .because { font-size: clamp(13px, 3.500cqw, 17px); line-height: 1.35; }
 .holding .peek-item { cursor: default; }
 .measure .peek-card { height: auto; }
 .peek-item:focus-visible .peek-card { outline: 3px solid var(--ink); outline-offset: 3px; }

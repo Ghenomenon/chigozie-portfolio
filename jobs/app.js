@@ -214,10 +214,16 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   let row = null;
   // Everything needed to decide whether to read on. Apply waits on the details page.
   function pickCard(j, why) {
+    // Employer and place on the left, pay on the right, so the card stays wider than it is tall.
+    const lo = j.salaryMin || j.salaryMax, hi = j.salaryMax || lo;
+    const [payTop, payNext] = !lo ? ['Pay', 'not stated'] : hi > lo ? [gbp(lo), `to ${gbp(hi)}`] : [gbp(lo), 'a year'];
     return el('article', { class: 'peek-card', 'data-id': j.id },
       el('p', { class: 'why-pick' }, el('em', { text: why }), el('b', { text: j.score.toFixed(1), title: 'Fit out of 5' })),
-      el('div', {}, el('h2', { text: j.title }), el('p', { class: 'co', text: j.company }), el('p', { class: 'where', text: j.location || 'UK' })),
-      el('div', {}, el('p', { class: 'pay' }, el('strong', { text: salaryParts(j).main })), el('p', { class: 'because', text: because(j) })));
+      el('h2', { text: j.title }),
+      el('div', { class: 'peek-mid' },
+        el('div', {}, el('p', { class: 'co', text: j.company }), el('p', { class: 'where', text: j.location || 'UK' })),
+        el('p', { class: 'pay' }, el('strong', { text: payTop }), el('small', { text: payNext }))),
+      el('p', { class: 'because', text: because(j) }));
   }
   const picksLeft = () => picks.filter((p) => !tracker[p.id]);
 
