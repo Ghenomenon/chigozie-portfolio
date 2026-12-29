@@ -17,29 +17,38 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="elements.css">
+  <link rel="stylesheet" href="glass.css">
 </head>
 <body>
-  <header class="top">
+  <header class="top" id="top">
+    <div class="brand">
+      <button type="button" id="radar" class="radar" aria-label="Check for new roles" title="Check for new roles">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ring" cx="50" cy="50" r="44"/><circle class="ring" cx="50" cy="50" r="28"/><circle class="ring" cx="50" cy="50" r="12"/><g class="blips"></g><g class="hand"><path d="M50 50V6"/><circle cx="50" cy="6" r="6"/></g><circle class="hub" cx="50" cy="50" r="4.500"/></svg>
+      </button>
+      <div>
+        <h1 class="name">Job Radar</h1>
+        <time id="when" class="when"></time>
+      </div>
+    </div>
     <div class="top-row">
-      <h1 class="wordmark">Job Radar</h1>
-      <div class="top-actions">
         <button id="add-role" class="icon-btn" aria-label="Add a role by link">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         </button>
-        <button id="refresh" class="icon-btn" aria-label="Refresh the feed">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>
-        </button>
-      </div>
     </div>
-    <p id="page-title" class="page-title" aria-live="polite">Today</p>
-    <p id="updated" class="muted">Loading</p>
+    <p id="page-title" class="sr" aria-live="polite">Today</p>
   </header>
 
   <main>
     <section id="view-today" class="view">
+      <h3 id="picks-head" class="count-head" hidden></h3>
+      <div id="picks" hidden></div>
+      <p id="picks-done" class="muted" hidden></p>
+      <div class="today-bar">
+      <h3 id="today-head" class="count-head" hidden>New today <span id="today-n" class="fig"></span></h3>
       <div id="today-slot">
       <div id="near-box" class="near-box">
-          <div class="togs"><label class="tog"><input type="checkbox" id="f-near"><span>Near me</span></label></div>
+          <div class="togs"><label class="tog"><input type="checkbox" id="f-near"><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4L4 10.500l7 2.500 2.500 7z"/></svg><b>Near me</b></span></label></div>
         <div id="near-row" class="near" hidden>
           <label>Within
             <select id="f-miles" aria-label="Distance in miles">
@@ -47,113 +56,121 @@
               <option value="50">50 miles</option><option value="100">100 miles</option><option value="250">250 miles</option>
             </select>
           </label>
-          <button type="button" id="near-update" class="btn">Update my location</button>
           <p id="near-note" class="hint" role="status"></p>
         </div>
         </div>
       </div>
-      <div id="today-list"></div>
+      </div>
+      <div id="today-list" aria-busy="true"><div class="shapes" aria-hidden="true"><i></i><i></i><i></i></div></div>
+      <p id="updated" class="hint updated"></p>
     </section>
     <section id="view-all" class="view" hidden>
       <div class="filters">
-        <input id="q" type="search" placeholder="Search title or company" aria-label="Search">
-        <div class="togs">
-          <label class="tog"><input type="checkbox" id="f-sponsor"><span>Licensed sponsors only</span></label>
-          <label class="tog"><input type="checkbox" id="f-remote"><span>Remote or hybrid</span></label>
-          <label class="tog"><input type="checkbox" id="f-pay"><span>Pay stated</span></label>
+        <div class="search">
+          <input id="q" type="search" placeholder="Search title or company" aria-label="Search">
+          <button type="button" id="filter-btn" class="btn ic" data-fold aria-expanded="false" aria-controls="refine" aria-label="Filters"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span id="filter-n" class="dot" hidden></span></button>
         </div>
-        <div id="all-slot"></div>
-        <label class="range">Min fit <output id="f-score-out">0</output>
-          <input type="range" id="f-score" min="0" max="5" step="0.5" value="0" aria-label="Minimum fit score">
-        </label>
-        <p id="all-count" class="muted"></p>
+        <div id="refine" class="fold-body" inert><div><div class="refine">
+          <div class="togs">
+            <label class="tog"><input type="checkbox" id="f-sponsor"><span>Licensed sponsors</span></label>
+            <label class="tog"><input type="checkbox" id="f-remote"><span>Remote or hybrid</span></label>
+          </div>
+          <div id="all-slot"></div>
+          <p class="refine-head">Pay <span id="pay-now"></span></p>
+          <div id="pay-range" class="pay-range" role="group" aria-label="Pay range"></div>
+          <p id="pay-note" class="hint"></p>
+          <label class="range">Min fit <output id="f-score-out">0</output>
+            <input type="range" id="f-score" min="0" max="5" step="0.5" value="0" aria-label="Minimum fit score">
+          </label>
+        </div></div></div>
+        <div class="list-bar">
+          <p id="all-count" class="count"><b id="all-n" class="fig"></b><span id="all-of"></span></p>
+          <button type="button" id="sort" class="sort" aria-haspopup="menu" aria-expanded="false"><span>Best fit</span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+          <button type="button" id="layout" class="btn ic" aria-label="Show on a map"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.500-5.600-6.500-10.500a6.500 6.500 0 0 1 13 0C18.500 15.400 12 21 12 21z"/><circle cx="12" cy="10.500" r="2.200"/></svg></button>
+        </div>
       </div>
+      <div id="map-box" hidden>
+        <div id="map"></div>
+      </div>
+      <h3 id="place-head" tabindex="-1" hidden></h3>
       <div id="list-all"></div>
     </section>
     <section id="view-tracker" class="view" hidden></section>
     <section id="view-settings" class="view" hidden>
-      <div class="card">
-        <h2>Appearance</h2>
-        <p class="muted">Choose light or dark, or follow your phone.</p>
-        <div class="togs" role="radiogroup" aria-label="Appearance">
+      <div class="rows">
+        <div class="fold">
+          <h3><button type="button" class="set-row" data-fold aria-expanded="false" aria-controls="set-theme"><span>Appearance</span><span class="val" id="val-theme"></span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
+          <div id="set-theme" class="fold-body" inert><div><div class="set-body">
+<div class="togs" role="radiogroup" aria-label="Appearance">
           <label class="tog"><input type="radio" name="theme" value="auto" checked><span>Match my phone</span></label>
           <label class="tog"><input type="radio" name="theme" value="light"><span>Light</span></label>
           <label class="tog"><input type="radio" name="theme" value="dark"><span>Dark</span></label>
         </div>
-      </div>
-      <div class="card">
-        <h2>Motion</h2>
-        <p class="muted">The soft blur as things settle. Always on plays it even when your phone has Reduce Motion turned on.</p>
-        <div class="togs" role="radiogroup" aria-label="Motion">
+<p class="sub">Motion</p>
+<div class="togs" role="radiogroup" aria-label="Motion">
           <label class="tog"><input type="radio" name="motion" value="auto" checked><span>Match my phone</span></label>
           <label class="tog"><input type="radio" name="motion" value="on"><span>Always on</span></label>
         </div>
-      </div>
-      <div class="card">
-        <h2>Alerts</h2>
-        <p class="muted">The app shows a number on its icon when new roles arrive. For a morning notification, install the free ntfy app and subscribe to your private topic. See the setup notes.</p>
-        <button id="badge-btn" class="btn">Allow icon badge</button>
-      </div>
-      <div class="card" data-writer hidden>
-        <h2>Your CV</h2>
-        <p class="muted">This text goes into every Apply prompt. Edit it here and it stays on this phone only. Keep it factual, because the prompt tells Claude to use nothing else.</p>
+          </div></div></div>
+        </div>
+        <div class="fold">
+          <h3><button type="button" class="set-row" data-fold aria-expanded="false" aria-controls="set-ntfy"><span>Alerts</span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
+          <div id="set-ntfy" class="fold-body" inert><div><div class="set-body">
+<button type="button" id="badge-btn" class="btn">Show a number on the app icon</button>
+<p class="muted">For a morning notification, install the free ntfy app and subscribe to your private topic.</p>
+          </div></div></div>
+        </div>
+        <div class="fold" data-writer hidden>
+          <h3><button type="button" class="set-row" data-fold aria-expanded="false" aria-controls="set-cv"><span>Your CV</span><span class="val" id="val-cv"></span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
+          <div id="set-cv" class="fold-body" inert><div><div class="set-body">
+<p class="muted">This text goes into every Apply prompt. Edit it here and it stays on this phone only. Keep it factual, because the prompt tells Claude to use nothing else.</p>
         <textarea id="cv-text" rows="12" aria-label="CV text"></textarea>
         <div class="row">
           <button id="cv-save" class="btn">Save CV</button>
-          <button id="cv-reset" class="btn">Reset to default</button>
+          <button id="cv-reset" class="btn">Hold to reset</button>
         </div>
         <p id="cv-note" class="muted" role="status"></p>
-      </div>
-      <div class="card" data-writer hidden>
-        <h2>Write in the app</h2>
-        <p class="muted">Add your Claude API key and Apply writes your tailored CV and cover letter here, in under a minute. Each one costs a few pence on your Anthropic account. The key stays on this phone and goes only to Anthropic.</p>
+          </div></div></div>
+        </div>
+        <div class="fold" data-writer hidden>
+          <h3><button type="button" class="set-row" data-fold aria-expanded="false" aria-controls="set-key" id="fold-key"><span>Write in the app</span><span class="val" id="val-key"></span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
+          <div id="set-key" class="fold-body" inert><div><div class="set-body">
+<p class="muted">Add your Claude API key and Apply writes your tailored CV and cover letter here, in under a minute. Each one costs a few pence on your Anthropic account. The key stays on this phone and goes only to Anthropic.</p>
         <label class="field">Claude API key
           <input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-...">
           <span class="hint">Create one at console.anthropic.com, under API keys. Set a monthly spend limit there too.</span>
         </label>
         <div class="row">
           <button id="key-save" class="btn">Save key</button>
-          <button id="key-remove" class="btn" hidden>Remove key</button>
+          <button id="key-remove" class="btn" hidden>Hold to remove key</button>
         </div>
         <p id="key-note" class="muted" role="status"></p>
-      </div>
-      <div class="card">
-        <h2>Your tracker</h2>
-        <p class="muted">Saved on this phone only. Export a copy to keep it safe or move it to another device.</p>
-        <div class="row">
-          <button id="export" class="btn">Export</button>
-          <label class="btn">Import<input id="import" type="file" accept="application/json" hidden></label>
+          </div></div></div>
         </div>
-      </div>
-      <div class="card">
-        <h2>How roles are scored</h2>
-        <p class="muted">Fit runs from 0 to 5. It rewards core analyst titles, pay in your range, remote or North East roles, and employers on the Home Office sponsor list. It cuts the score for pay below your floor. Roles that say no sponsorship never appear.</p>
+        <div class="set-row plain"><span>Tracker backup</span>
+          <button type="button" id="export" class="btn">Export</button>
+          <label class="btn">Import<input id="import" class="sr" type="file" accept="application/json"></label>
+        </div>
+        <div class="fold">
+          <h3><button type="button" class="set-row" data-fold aria-expanded="false" aria-controls="set-score"><span>How roles are scored</span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
+          <div id="set-score" class="fold-body" inert><div><div class="set-body">
+<p class="muted">Fit runs from 0 to 5. It rewards core analyst titles, pay in your range, remote or North East roles, and employers on the Home Office sponsor list. It cuts the score for pay below your floor. Roles that say no sponsorship never appear.</p>
         <p class="muted">A role marked Not on register may still sponsor. The register lists legal names, so check the employer before you rule it out.</p>
+          </div></div></div>
+        </div>
       </div>
     </section>
   </main>
 
   <nav class="tabs" aria-label="Sections">
-    <button data-tab="today" class="on">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg>
-      Today<span id="n-today" class="pill" hidden></span>
-    </button>
-    <button data-tab="all">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>
-      All
-    </button>
-    <button data-tab="tracker">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.5L5 21V4.5a1 1 0 0 1 1-1z"/></svg>
-      Tracker<span id="n-tracker" class="pill" hidden></span>
-    </button>
-    <button data-tab="settings">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
-      Settings
-    </button>
+    <button data-tab="today" class="on"><span class="tab-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg><span class="tab-name">Today</span><span id="n-today" class="pill" hidden></span></span></button>
+    <button data-tab="all"><span class="tab-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg><span class="tab-name">All</span></span></button>
+    <button data-tab="tracker"><span class="tab-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.5L5 21V4.5a1 1 0 0 1 1-1z"/></svg><span class="tab-name">Tracker</span><span id="n-tracker" class="pill" hidden></span></span></button>
+    <button data-tab="settings"><span class="tab-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span class="tab-name">Settings</span></span></button>
   </nav>
 
   <dialog id="add-dialog" aria-labelledby="add-title">
-    <form id="add-form" class="sheet">
+    <form id="add-form" class="sheet" novalidate>
       <div class="sheet-head">
         <div>
           <h2 id="add-title">Add a role</h2>
@@ -182,6 +199,16 @@
     </form>
   </dialog>
 
+  <dialog id="role" class="ap-dialog role-dialog" aria-labelledby="role-title">
+    <div class="ap">
+      <header class="ap-bar">
+        <button type="button" class="ap-back"><span class="ap-back-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span><span>Close</span></button>
+      </header>
+      <div class="ap-page role-body"></div>
+      <div class="role-foot"></div>
+    </div>
+  </dialog>
+
   <dialog id="apply" class="ap-dialog" aria-labelledby="ap-heading">
     <div class="ap">
       <header class="ap-bar">
@@ -192,7 +219,7 @@
       <section id="ap-home" class="ap-page">
         <h2 id="apply-title" class="ap-h">Apply</h2>
         <p id="apply-sub" class="muted"></p>
-        <ul class="ap-list">
+        <ul class="ap-list joined">
           <li><button type="button" class="ap-row" data-go="advert"><span class="ap-n">1</span><span class="ap-txt"><strong>The advert</strong><small id="row-advert"></small></span><span class="ap-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span></button></li>
           <li data-writer hidden><button type="button" class="ap-row" data-go="docs"><span class="ap-n">2</span><span class="ap-txt"><strong>CV and cover letter</strong><small id="row-docs"></small></span><span class="ap-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span></button></li>
           <li><button type="button" class="ap-row" data-go="send"><span class="ap-n">2</span><span class="ap-txt"><strong>Send your application</strong><small id="row-send"></small></span><span class="ap-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span></button></li>
@@ -304,11 +331,17 @@
         <a id="open-advert" class="btn wide" href="#" target="_blank" rel="noopener noreferrer">Open the advert</a>
         <button type="button" id="mark-applied" class="btn wide primary">I have applied</button>
         <p id="applied-note" class="muted" role="status"></p>
+        <div id="sent" class="sent" hidden>
+          <svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true"><circle class="sent-disc" cx="32" cy="32" r="30"/><path class="sent-tick" pathLength="1" d="M20 33l8.5 8.5L45 25"/></svg>
+          <p id="sent-text"></p>
+          <button type="button" id="sent-next" class="btn wide"></button>
+        </div>
       </section>
     </div>
   </dialog>
 
-  <script src="app.js"></script>
+  <div id="live" class="sr" role="status" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
   <article id="print-doc" class="print-doc" aria-hidden="true"></article>
 </body>
 </html>

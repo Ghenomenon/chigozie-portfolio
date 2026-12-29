@@ -36,6 +36,11 @@
   --bad-bg: #FFDAD3;
   --bad: #8F2412;
   --shadow: 0 10px 30px -12px rgba(27, 26, 24, .28);
+  --top: var(--paint);       /* header: charcoal by day, part of the sky by night */
+  --sky: none;
+  --night: none;
+  --lift: var(--card);
+  --key: #9e075d;            /* key words and the pick in focus: magenta by day, the logo's amber by night */
 
   --display: "Hanken Grotesk", system-ui, sans-serif;
   --r: 12px;
@@ -53,52 +58,56 @@
   /* BRAND-DARK-START */
   --brand: #9e075d;
   --on-brand: #ffffff;
-  --tint: #262522;
-  --paint: #2b2925;
-  --paint-2: #4b4842;
-  --on-paint: #f3f1ec;
-  --on-paint-2: #c2beb5;
-  --icon-bg: #45423c;
-  --chip-on: #ecebe6;
-  --on-chip-on: #1b1a18;
+  --tint: #1f2a43;
+  --paint: #1a2540;
+  --paint-2: #3a4869;
+  --on-paint: #eef2fa;
+  --on-paint-2: #b9c4da;
+  --icon-bg: #33415f;
+  --chip-on: #e6ecf8;
+  --on-chip-on: #0e1628;
   /* BRAND-DARK-END */
-  --bg: #141412;
-  --card: #1b1a18;
-  --ink: #ecebe6;
-  --muted: #a8a49b;
-  --line: #3b3833;
+  --bg: #0e1628;
+  --card: #152036;
+  --ink: #e9eef8;
+  --muted: #a6b2ca;
+  --line: #33405c;
   --good-bg: #16382A;
   --good: #BDEBD0;
   --warn-bg: #3D2B0C;
   --warn: #FFD99A;
   --bad-bg: #44211B;
   --bad: #FFBFB3;
-  --shadow: 0 10px 30px -12px rgba(0, 0, 0, .6);
+  --shadow: 0 10px 30px -12px rgba(3, 7, 18, .7);
+  --top: var(--bg); --lift: var(--paint-2); --key: #f0a23a;
+  --night: radial-gradient(130% 62% at 84% -6%, rgba(190, 210, 255, .34) 0%, rgba(158, 184, 246, .22) 22%, rgba(120, 150, 220, .11) 46%, rgba(100, 130, 205, .04) 70%, transparent 100%), linear-gradient(#18233f 0%, #111a30 45%, #0e1628 100%); --sky: var(--night);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --brand: #9e075d;
     --on-brand: #ffffff;
-    --tint: #262522;
-    --paint: #2b2925;
-    --paint-2: #4b4842;
-    --on-paint: #f3f1ec;
-    --on-paint-2: #c2beb5;
-    --icon-bg: #45423c;
-    --chip-on: #ecebe6;
-    --on-chip-on: #1b1a18;
-    --bg: #141412;
-    --card: #1b1a18;
-    --ink: #ecebe6;
-    --muted: #a8a49b;
-    --line: #3b3833;
+    --tint: #1f2a43;
+    --paint: #1a2540;
+    --paint-2: #3a4869;
+    --on-paint: #eef2fa;
+    --on-paint-2: #b9c4da;
+    --icon-bg: #33415f;
+    --chip-on: #e6ecf8;
+    --on-chip-on: #0e1628;
+    --bg: #0e1628;
+    --card: #152036;
+    --ink: #e9eef8;
+    --muted: #a6b2ca;
+    --line: #33405c;
     --good-bg: #16382A;
     --good: #BDEBD0;
     --warn-bg: #3D2B0C;
     --warn: #FFD99A;
     --bad-bg: #44211B;
     --bad: #FFBFB3;
-    --shadow: 0 10px 30px -12px rgba(0, 0, 0, .6);
+    --shadow: 0 10px 30px -12px rgba(3, 7, 18, .7);
+    --top: var(--bg); --lift: var(--paint-2); --key: #f0a23a;
+    --night: radial-gradient(130% 62% at 84% -6%, rgba(190, 210, 255, .34) 0%, rgba(158, 184, 246, .22) 22%, rgba(120, 150, 220, .11) 46%, rgba(100, 130, 205, .04) 70%, transparent 100%), linear-gradient(#18233f 0%, #111a30 45%, #0e1628 100%); --sky: var(--night);
   }
 }
 

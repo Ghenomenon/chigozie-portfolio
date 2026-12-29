@@ -182,3 +182,98 @@ test('well-known UK recruiters and hiring platforms are tagged as agencies', () 
   for (const c of ['Harvey Nash', 'Goodman Masson', 'Oliver James Associates', 'Hackajob Ltd']) assert.ok(isAgency({ company: c, title: '' }), c);
   assert.ok(!isAgency({ company: 'Monzo Bank', title: '' }));
 });
+
+// ---------- pay range, map and Tracker summary ----------
+// These modules draw with the page's document, so the tests hand them the few parts they touch on load.
+globalThis.document ??= { addEventListener() {}, documentElement: { getAttribute: () => null } };
+const { payFits, payBins, payLabel } = await import('./pay.mjs');
+const { townOf, groupByPlace } = await import('./map.mjs');
+const { followUps, calendar, stageCounts } = await import('./progress.mjs');
+const spots = { d: { NE6: [54.98, -1.58] }, t: { london: [51.51, -0.1], liverpool: [53.41, -2.93], swindon: [51.56, -1.78], shaw: [53.58, -2.09], newcastle: [54.97, -1.61], croydon: [51.37, -0.1], durham: [54.78, -1.57] } };
+
+test('pay range keeps roles whose pay touches it, and drops unstated pay once it is narrowed', () => {
+  const all = { lo: 20000, hi: 100000 };
+  assert.ok(payFits({}, all));
+  assert.ok(!payFits({}, { lo: 30000, hi: 100000 }));
+  assert.ok(payFits({ salaryMin: 28000, salaryMax: 32000 }, { lo: 30000, hi: 40000 }));
+  assert.ok(!payFits({ salaryMin: 45000 }, { lo: 30000, hi: 40000 }));
+  assert.ok(payFits({ salaryMin: 156000 }, { lo: 90000, hi: 100000 }), 'the top setting has no upper limit');
+  assert.equal(payBins([{ salaryMax: 20000 }, { salaryMin: 156000 }, {}]).reduce((a, b) => a + b), 2);
+  assert.equal(payLabel(all), 'Any pay');
+});
+
+test('the map places a role in the last town its advert names', () => {
+  assert.equal(townOf('Shaw, Swindon', spots).name, 'swindon');
+  assert.equal(townOf('Liverpool Street, Central London', spots).name, 'london');
+  assert.equal(townOf('Durham, County Durham', spots).name, 'durham');
+  assert.deepEqual(townOf('NE62RP', spots), { name: null, at: [54.98, -1.58] });
+  assert.equal(townOf('', spots), null);
+});
+
+test('nearby towns share a pin, and every role is counted once', () => {
+  const role = (location, workMode = 'onsite') => ({ location, workMode });
+  const list = [role('London'), role('London'), role('Croydon'), role('NE62RP'), role('Newcastle'), role('London', 'remote'), role('Nowhere')];
+  const { groups, unplaced } = groupByPlace(list, spots);
+  assert.deepEqual(groups.map((g) => [g.name, g.jobs.length]), [['London', 3], ['Newcastle', 2]]);
+  assert.equal(unplaced, 2);
+});
+
+test('follow-ups fall due a week after applying and stop once done', () => {
+  const t = { a: { status: 'Applied', applied: '2026-12-20', job: {} }, b: { status: 'Applied', applied: '2026-12-27', job: {} }, c: { status: 'Applied', applied: '2026-12-01', followed: '2026-12-09', job: {} }, d: { status: 'Interview', applied: '2026-12-01', job: {} }, e: { status: 'Applied', job: {} } };
+  assert.deepEqual(followUps(t, '2026-12-29').map((x) => [x.ago, x.in]), [[9, -2], [2, 5]]);
+  assert.deepEqual(stageCounts(t).map((x) => x.n), [0, 4, 1, 0, 0]);
+});
+
+test('the calendar runs in whole weeks and holds what was sent and what is due', () => {
+  const c = calendar({ x: { status: 'Applied', applied: '2026-12-28' }, y: { status: 'Applied', applied: '2026-12-10' }, z: { applied: '2026-10-01' } }, '2026-12-29');
+  assert.equal(c.days.length, 35);
+  assert.equal(c.days[0].date, '2026-12-07');
+  const on = (d) => c.days.find((x) => x.date === d);
+  assert.equal(on('2026-12-29').today, true);
+  assert.equal(on('2026-12-29').due, 1, 'an overdue follow-up sits on today');
+  assert.equal(on('2027-01-04').due, 1);
+  assert.equal(c.total, 2);
+});
+
+const { choosePicks, picksFor, because } = await import('./today.mjs');
+test('picks give three reasons, one per employer, and leave out recruiters and weak matches', () => {
+  const j = (id, company, score, posted, salaryMin, reasons = ['Pay in your range']) => ({ id, company, score, posted, salaryMin, reasons });
+  const jobs = [j('a', 'A', 5, '2026-12-01', 30000), j('a2', 'A', 5, '2026-12-28', 60000), j('b', 'B', 4, '2026-12-02', 45000), j('c', 'C', 3.9, '2026-12-27', 90000, ['Pay above range, likely more senior']), j('d', 'D', 2, '2026-12-29', 99000), j('r', 'R', 5, '2026-12-29', 99000)];
+  const picks = choosePicks(jobs, { isRecruiter: (x) => x.id === 'r' });
+  assert.deepEqual(picks.map((p) => [p.id, p.why]), [['a2', 'Strongest match'], ['b', 'Best starting pay'], ['c', 'Fresh in']]);
+});
+test('picks stay the same all day and do not come round again', () => {
+  const jobs = Array.from({ length: 8 }, (_, i) => ({ id: `j${i}`, company: `C${i}`, score: 4, posted: '2026-12-20', salaryMin: 30000, reasons: ['Pay in your range'] }));
+  const one = picksFor('2026-12-29', null, jobs);
+  assert.equal(picksFor('2026-12-29', one, jobs.slice().reverse()), one);
+  const two = picksFor('2026-12-30', one, jobs);
+  assert.equal(two.picks.length, 3);
+  assert.ok(two.picks.every((p) => !one.picks.some((q) => q.id === p.id)));
+});
+
+const { offset, shortest, copies, curve, depth } = await import('./peek.mjs');
+test('the row of picks wraps with no ends and takes the short way round', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map((i) => offset(i, 0, 6)), [0, 1, 2, -3, -2, -1]);
+  assert.equal(offset(0, 5.5, 6), .5);
+  assert.deepEqual([shortest(0, 2, 3), shortest(2, 0, 3), shortest(1, 6, 8), shortest(0, 3, 8)], [-1, 1, -3, 3]);
+  assert.deepEqual([1, 2, 3, 4, 5, 8].map((m) => m * copies(m)), [1, 6, 6, 8, 5, 8]);
+});
+
+const { blocks, opening } = await import('./role.mjs');
+test('adverts read as short paragraphs and lists', () => {
+  assert.deepEqual(blocks('About us\n- One\n• Two\nEnd'), [{ text: 'About us' }, { list: ['One', 'Two'] }, { text: 'End' }]);
+  const long = blocks('This is a sentence that says a little about the job. '.repeat(20));
+  assert.ok(long.length > 2 && long.every((b) => b.text.length <= 320));
+  assert.deepEqual(blocks(''), []);
+  assert.equal(opening('Job Description About the role: You will build reports for the sales team.'), 'You will build reports for the sales team.');
+  assert.equal(opening('Data Analyst - Make data count for the whole country.', 'Data Analyst'), 'Make data count for the whole country.');
+  assert.equal(opening('Overview'), '');
+  assert.equal(because({ reasons: ['Core analyst title', 'Entry-level title'] }), 'Core analyst role, entry level.');
+});
+test('a move starts slowly, lands faster, and cards stay small as they pass', () => {
+  const f = curve(.6, .8);
+  assert.equal(f(0), 0); assert.equal(f(1), 1);
+  assert.ok(f(.05) < .01 && f(.95) > .97, 'flat at both ends');
+  assert.ok(Math.abs(f(.65) - .5) < .001, 'halfway at 65% of the time');
+  assert.equal(depth(0), 1); assert.equal(depth(.5), 0); assert.equal(depth(1), 0);
+});

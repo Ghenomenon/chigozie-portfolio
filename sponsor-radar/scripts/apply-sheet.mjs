@@ -46,6 +46,9 @@ export function initApplySheet(hooks) {
     appliedOn = () => null,       // (job) => date string when already applied
     writer = null,                // optional async ({ prompt, images }) => reply text
     writerReady = () => Boolean(writer),
+    busy = () => {},              // optional (button, on) => void, shows a button is working
+    copied = () => {},            // optional (button) => void, after a copy has worked
+    closeWith = (close) => close(),   // optional wrapper for the closing animation
     onNeedKey = null,             // optional () => void, when the writer has no key yet
   } = hooks;
   const $ = (id) => document.getElementById(id);
@@ -66,9 +69,10 @@ export function initApplySheet(hooks) {
   let stack = ['home'];
   let pendingPrompt = null;   // a keyword rewrite prompt waiting on the Write page, instead of the first prompt
 
-  function render(page) {
+  function render(page, goingBack = false) {
     for (const p of PAGES) $(`ap-${p}`).hidden = p !== page;
     const el = $(`ap-${page}`);
+    el.classList.toggle('back', goingBack);
     el.classList.remove('slide'); void el.offsetWidth; el.classList.add('slide');
     const prev = stack[stack.length - 2];
     $('ap-back-label').textContent = prev ? TITLES[prev] : 'Close';
@@ -81,7 +85,8 @@ export function initApplySheet(hooks) {
     const h = el.querySelector('.ap-h'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
   }
   function go(page) { stack.push(page); render(page); }
-  function back() { if (stack.length > 1) { stack.pop(); render(stack[stack.length - 1]); } else $('apply').close(); }
+  function back() { if (stack.length > 1) { stack.pop(); render(stack[stack.length - 1], true); } else closeSheet(); }
+  const closeSheet = () => closeWith(() => $('apply').close());
   function goDocs() { stack = ['home', 'docs']; render('docs'); }   // after writing, land on the documents
 
   function refreshHome() {
@@ -126,6 +131,7 @@ export function initApplySheet(hooks) {
     if (!job) return;
     const btn = $('read-link');
     btn.disabled = true;
+    busy(btn, true);
     advertStatus('Reading the advert…');
     try {
       const res = await fetch(`/.netlify/functions/advert?url=${encodeURIComponent(job.url)}`, { cache: 'no-store' });
@@ -137,6 +143,7 @@ export function initApplySheet(hooks) {
       } else advertStatus(READ_REASONS[data.reason] || READ_REASONS['fetch-failed']);
     } catch { advertStatus(READ_REASONS['fetch-failed']); }
     btn.disabled = false;
+    busy(btn, false);
   }
 
   // ---------- step 2: the documents ----------
@@ -224,10 +231,11 @@ export function initApplySheet(hooks) {
     const text = keywordsPrompt({ job: d, cv: getCv(), tailoredCv: docs.cv, letter: docs.letter, keywords: chosenKeywords() });
     if (writer && writerReady()) {
       const btn = $('kw-rewrite');
-      btn.disabled = true; btn.textContent = 'Rewriting…';
+      btn.disabled = true; btn.textContent = 'Rewriting…'; busy(btn, true);
       $('kw-action-note').textContent = 'Claude is working your keywords into the CV and letter.';
       try { useReply(await writer({ prompt: text, images: [] }), 'kw-action-note', { keepKeywords: true }); }
       catch (e) { $('kw-action-note').textContent = e && e.userMessage ? e.userMessage : 'Rewriting failed. Try again.'; }
+      busy(btn, false);
       showKeywords();
       return;
     }
@@ -304,6 +312,8 @@ export function initApplySheet(hooks) {
     const again = $('write-again');
     btn.disabled = true; again.disabled = true;
     btn.textContent = 'Writing…';
+    const working = docs.cv ? again : btn;
+    busy(working, true);
     const note = docs.cv ? 'doc-note' : 'write-note';
     $(note).textContent = 'Claude is writing your CV and cover letter. This usually takes under a minute.';
     try {
@@ -312,6 +322,7 @@ export function initApplySheet(hooks) {
     } catch (e) {
       $(note).textContent = e && e.userMessage ? e.userMessage : 'Writing failed. Check your connection and try again.';
     }
+    busy(working, false);
     btn.disabled = !getCv().trim(); again.disabled = false;
     btn.textContent = 'Write with Claude';
   }
@@ -319,6 +330,7 @@ export function initApplySheet(hooks) {
   async function copyPrompt() {
     try {
       await navigator.clipboard.writeText(pendingPrompt || prompt());
+      copied($('copy'));
       $('paste-note').textContent = shots.length ? 'Copied. Open Claude, paste it and attach your screenshot.' : 'Copied. Open Claude and paste it.';
     } catch {
       const area = $('prompt-preview');
@@ -341,7 +353,7 @@ export function initApplySheet(hooks) {
   }
 
   async function copyDoc() {
-    try { await navigator.clipboard.writeText($('doc').value); $('doc-note').textContent = docTab === 'cv' ? 'CV copied.' : 'Cover letter copied.'; } catch { $('doc').select(); $('doc-note').textContent = 'Copy was blocked. The text is selected.'; }
+    try { await navigator.clipboard.writeText($('doc').value); copied($('doc-copy')); $('doc-note').textContent = docTab === 'cv' ? 'CV copied.' : 'Cover letter copied.'; } catch { $('doc').select(); $('doc-note').textContent = 'Copy was blocked. The text is selected.'; }
   }
 
   function printDoc() {
@@ -368,7 +380,7 @@ export function initApplySheet(hooks) {
   for (const b of document.querySelectorAll('#apply [data-go]')) b.addEventListener('click', () => go(b.dataset.go));
   for (const b of document.querySelectorAll('#apply [data-back]')) b.addEventListener('click', back);
   $('ap-back').addEventListener('click', back);
-  $('apply').addEventListener('cancel', (e) => { if (stack.length > 1) { e.preventDefault(); back(); } });   // Escape goes back a page first
+  $('apply').addEventListener('cancel', (e) => { e.preventDefault(); back(); });   // Escape goes back a page first
   $('write-again').addEventListener('click', startWrite);
   $('read-link').addEventListener('click', readFromLink);
   $('shots').addEventListener('change', (e) => {
