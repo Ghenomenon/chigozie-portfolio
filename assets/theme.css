@@ -125,3 +125,34 @@ footer{background:var(--paper);border-top:1px solid var(--rule)}footer .wrap{dis
 /* Tool buttons: one ink highlight slides to the pressed button. */
 .kit{position:relative}.kit .slide{position:absolute;top:0;left:0;height:100%;border-radius:9px;background:var(--ink);opacity:0;pointer-events:none;transition:translate .3s var(--ease),width .3s var(--ease),opacity .2s var(--ease)}
 .kit.sl button{position:relative;z-index:1}.kit.sl button[aria-pressed=true]{background:transparent}
+
+/* Night blue for the whole page: same hue by day and by night. */
+:root{--paper:light-dark(#f4f6f8,#15263d);--sheet:light-dark(#fcfdfe,#1b3049);--well:light-dark(#e8edf2,#26425f);
+--ink:light-dark(#15263d,#f2f6fa);--text:light-dark(#33465a,#d6e0e9);--muted:light-dark(#566879,#b6c5d3);
+--rule:light-dark(#d3dbe3,#36516c);--quiet:light-dark(#7d8d9d,#8ea6bd);--hot:light-dark(oklch(46% .185 355),oklch(76% .14 355));--fill:light-dark(oklch(46% .185 355),oklch(55% .2 355));
+--band:light-dark(#15263d,#1b3049);--band-2:#36516c}
+.bar.hot,.lab .bar.hot{background:var(--hot)}
+.night body{background:linear-gradient(#101d30,#1a304a 45%,#274360)}
+.night .idx{background:#15263d}.night footer{background:transparent}
+.end,footer{color-scheme:dark;color:var(--text)}
+html:not(.night) .end{margin-top:var(--gap);background:linear-gradient(#15263d,#274360)}html:not(.night) .end .pitch{border-top:0;padding-top:0}
+html:not(.night) footer{background:#274360;box-shadow:0 60vh 0 #274360}
+
+/* Case study menu: every case is one press away from any page. */
+@view-transition{navigation:auto}
+.caselist{display:none}.mast nav a[data-cases]{cursor:pointer}
+nav.cs .caselist{display:block;--ink:light-dark(#15263d,#f2f6fa);--muted:light-dark(#566879,#b6c5d3);--rule:light-dark(#d3dbe3,#36516c);--well:light-dark(#e8edf2,#26425f);--hot:light-dark(oklch(46% .185 355),oklch(76% .14 355))}
+.caselist p{margin:0;padding:10px 12px 4px;font:500 .9375rem/1.2 var(--head);color:var(--muted)}
+.mast nav .caselist a{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:44px;margin:0;padding:6px 12px;border:0;border-radius:7px;color:var(--ink);font:500 1rem/1.25 var(--head);text-decoration:none}
+.caselist .ic{width:20px;height:20px;color:var(--muted)}.caselist b{font:500 .9375rem/1.2 var(--fig);color:var(--muted);text-align:right}
+.mast nav .caselist a:hover,.mast nav .caselist a[aria-current]{background:var(--well)}.mast nav .caselist a[aria-current] b,.mast nav .caselist a[aria-current] .ic{color:var(--hot)}
+@media(min-width:900px){.caselist{position:absolute;z-index:3;top:calc(100% + 12px);left:0;width:580px;padding:8px;border:1px solid var(--rule);border-radius:14px;background:var(--sheet);box-shadow:0 18px 40px rgb(9 20 36/.22)}.move nav.cs .caselist{animation:drop .22s var(--ease)}@keyframes drop{from{opacity:0;transform:translateY(-6px)}}}
+@media(max-width:899px){.caselist{padding:0 0 10px}.caselist b{display:none}}
+/* The way into a full case study is a button, not a small link. */
+.panel .src .go{display:inline-flex;align-items:center;min-height:48px;padding:0 18px 0 20px;border-radius:10px;background:var(--fill);color:#fff;font:500 1.0625rem/1.2 var(--head);text-decoration:none}.panel .src .go:hover{background:color-mix(in oklab,var(--fill) 86%,#000)}.panel .src .go .ic{color:#fff}
+.next .back{grid-template-columns:20px minmax(0,1fr) 28px}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+@media(min-width:900px){.mast nav{position:relative}}
+.mast nav a[data-cases] .ic{width:16px;height:16px;margin-left:5px;transition:rotate .2s var(--ease)}nav.cs a[data-cases] .ic{rotate:180deg}
+@media(max-width:899px){.mast nav a[data-cases] .ic{margin-left:auto;width:20px;height:20px}}
+.panel .src .go{padding-block:12px;margin-top:14px}.panel .src .go .ic{flex:none;margin-left:10px}

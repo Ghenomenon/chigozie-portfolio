@@ -69,3 +69,84 @@ if (moves && document.querySelector('.kit')) {
   kit.forEach((b) => b.addEventListener('click', place)); addEventListener('resize', place);
 }
 }
+
+// Glass menu over the hero, solid bar once the hero text reaches it.
+{const m=document.querySelector('.mast'),h=document.querySelector('.uh .tag');new IntersectionObserver((e)=>m.classList.toggle('over',e[0].isIntersecting),{rootMargin:'-70px 0px 0px 0px'}).observe(h);}
+
+// Hero, menu and chart effects. Figures are real: they come from the same data as each case study.
+{
+const $ = (id) => document.getElementById(id), { moves } = window.site, pc = (a, b) => (100 * a / b).toFixed(1) + '%', N = (n) => n.toLocaleString('en-GB');
+const ease = (ms, step) => { if (!moves) return step(1); const t0 = performance.now(), f = (t) => { const q = Math.max(0, Math.min(1, (t - t0) / ms)); step(1 - (1 - q) ** 3); if (q < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
+
+// Count up, once. Screen readers get the final figure.
+if (moves) document.querySelectorAll('.uh .figs b').forEach((b) => {
+  const [, n, rest] = b.textContent.match(/^(\d+)(.*)$/), see = document.createElement('span'), say = document.createElement('span');
+  say.className = 'sr'; say.textContent = b.textContent; see.setAttribute('aria-hidden', 'true'); b.replaceChildren(say, see);
+  ease(1400, (q) => { see.textContent = Math.round(n * q) + rest; });
+});
+
+// The menu marks the section being read.
+const nav = $('site-nav'), links = [...nav.querySelectorAll('a')], glide = document.createElement('i');
+glide.className = 'glide'; glide.setAttribute('aria-hidden', 'true'); nav.prepend(glide); nav.classList.add('gl');
+let was = null;
+const mark = (id) => {
+  const a = links.find((l) => l.hash === '#' + id) || null;
+  links.forEach((l) => (l === a ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current')));
+  glide.style.opacity = a ? 1 : 0;
+  if (a && nav.clientWidth) { const l = a.offsetLeft - 13, e = nav.clientWidth - a.offsetLeft - a.offsetWidth - 13; glide.className = 'glide' + (was ? (a.offsetLeft > was.offsetLeft ? ' fwd' : ' back') : ''); glide.style.setProperty('--l', l + 'px'); glide.style.setProperty('--e', e + 'px'); }
+  was = a;
+};
+new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) mark(e.target.id || 'top'); }), { rootMargin: '-40% 0px -59% 0px' }).observe(document.querySelector('.uh'));
+const watch = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) mark(e.target.id); }), { rootMargin: '-40% 0px -59% 0px' });
+['work', 'skills', 'method', 'background', 'tools', 'contact'].forEach((id) => $(id) && watch.observe($(id)));
+
+// Background results grow when seen.
+const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { seen.unobserve(e.target); e.target.classList.add('seen'); } }), { threshold: .6 });
+document.querySelectorAll('.ledger .res').forEach((r) => seen.observe(r));
+
+// Delivery: switch transport mode. One scale, 0 to 30%, for every view.
+const late = { All: [[927, 5404], [259, 4920]], Air: [[405, 2545], [182, 3568]], Truck: [[444, 1910], [11, 920]] };
+const p1 = $('p1'), li = [...p1.querySelectorAll('.bars li')], modes = document.createElement('div');
+modes.className = 'modes'; modes.setAttribute('role', 'group'); modes.setAttribute('aria-label', 'Transport mode');
+modes.innerHTML = Object.keys(late).map((m) => `<button type="button" aria-pressed="false">${m}</button>`).join('');
+const show = (m) => { [...modes.children].forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === m)));
+  li.forEach((l, i) => { const [a, n] = late[m][i]; l.querySelector('b').textContent = pc(a, n) + ' late'; l.querySelector('.bar').style.width = 100 * a / n / .3 + '%'; });
+  p1.querySelector('.note').textContent = `${N(late[m][0][0])} of ${N(late[m][0][1])} shipments against ${N(late[m][1][0])} of ${N(late[m][1][1])}. Bars run from 0 to 30%. An observed difference, not proof of cause.`; };
+modes.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(b.textContent); });
+p1.querySelector('.say').after(modes); show('All');
+
+// Inventory: share of SKUs with a stockout, by category and zone. Shade runs from 0 to 100%.
+const cats = ['Apparel', 'Automotive', 'Electronics', 'Groceries', 'Pharma'], zones = ['Zone A', 'Zone B', 'Zone C', 'Zone D'];
+const heat = [[[153, 167], [163, 178], [130, 144], [119, 128]], [[156, 171], [175, 185], [134, 144], [143, 158]], [[162, 182], [156, 177], [131, 144], [130, 148]], [[146, 162], [166, 182], [120, 133], [129, 141]], [[153, 167], [180, 201], [135, 153], [129, 139]]];
+const p3 = $('p3'), grid = document.createElement('div'), read = document.createElement('p');
+grid.className = 'heat'; grid.setAttribute('role', 'group'); grid.setAttribute('aria-label', 'Share of SKUs with a stockout by category and zone');
+grid.innerHTML = '<span></span>' + zones.map((z) => `<span class="z">${z}</span>`).join('') + cats.map((c, i) => `<span class="c">${c}</span>` + heat[i].map(([a, n], j) => `<button type="button" data-c="${i}" data-z="${j}" aria-pressed="false" aria-label="${c}, ${zones[j]}: ${pc(a, n)}" style="--d:${i + j};--v:${(100 * a / n).toFixed(1)}">${Math.round(100 * a / n)}%</button>`).join('')).join('');
+const base = 'Every square is 88% to 95%, so there is no single hotspot. Select one for its count.';
+read.className = 'read'; read.setAttribute('aria-live', 'polite'); read.textContent = base;
+grid.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const on = b.getAttribute('aria-pressed') !== 'true';
+  grid.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(on && x === b))); const [a, n] = heat[b.dataset.c][b.dataset.z];
+  read.innerHTML = on ? `<b>${pc(a, n)}</b> of ${cats[b.dataset.c]} SKUs in ${zones[b.dataset.z]} had a stockout: ${a} of ${n}.` : base; });
+p3.querySelector('.say').textContent = 'Stockouts affect every category and zone'; p3.querySelector('.bars').replaceWith(grid, read);
+
+// Readmissions: move the follow-up capacity and the dial answers.
+const cap = { 5: [1050, 249], 10: [2100, 421], 15: [3150, 562], 20: [4200, 699], 25: [5250, 827], 30: [6299, 939], 35: [7349, 1034], 40: [8399, 1122], 45: [9449, 1208], 50: [10499, 1275] }, all = 1886;
+const p4 = $('p4'), row = document.createElement('div'), D = 'M65.1 224.9A120 120 0 1 1 234.9 224.9'; row.className = 'dialrow';
+row.innerHTML = `<svg id="gauge" viewBox="0 0 300 240" aria-hidden="true"><path class="k" d="${D}"/><path class="v" pathLength="100" d="${D}"/><g><path class="m" d="M252 140h36"/></g><text x="150" y="152"></text><text x="150" y="180" class="s">of readmissions</text></svg><div><label class="cap" for="capr"><span>Follow-up capacity <b></b></span><input type="range" id="capr" min="5" max="50" step="5" value="20"></label><p class="read" aria-live="polite"></p></div>`;
+p4.querySelector('.bars').replaceWith(row);
+const say = p4.querySelector('.say'), arc = row.querySelector('.v'), txt = row.querySelector('text'), r = $('capr'); let now = 0, turn = 0;
+const paint = (v) => { now = v; arc.style.strokeDasharray = `${Math.max(.01, v * 100)} 200`; txt.textContent = (v * 100).toFixed(1) + '%'; };
+const gauge = () => { const [f, c] = cap[r.value], to = c / all, from = now, me = ++turn;
+  say.textContent = `Following up ${r.value}% of patients reaches ${(to * 100).toFixed(1)}% of readmissions`; row.querySelector('.cap b').textContent = r.value + '%'; r.setAttribute('aria-valuetext', r.value + '% of patients');
+  row.querySelector('g').setAttribute('transform', `rotate(${135 + 270 * r.value / 100} 150 140)`);
+  row.querySelector('.read').innerHTML = `<b>${N(c)}</b> of ${N(all)} readmissions, from ${N(f)} patients flagged. The thin mark shows an unranked list.`;
+  ease(700, (q) => { if (me === turn) paint(from + (to - from) * q); }); };
+r.addEventListener('input', gauge); paint(cap[20][1] / all); gauge();
+$('c4').addEventListener('click', () => { if (p4.classList.contains('on')) { now = 0; gauge(); } });
+}
+
+// Each case has its own address, so Back returns to the case you left and a link can open one directly.
+{
+const rows = [...document.querySelectorAll('.row button')], go = () => { const n = location.hash.match(/^#case-(\d)$/)?.[1], b = n && rows[n - 1]; if (!b) return; if (b.getAttribute('aria-expanded') !== 'true') b.click(); setTimeout(() => (innerWidth < 900 ? b : document.getElementById('work')).scrollIntoView({ behavior: 'instant', block: 'start' }), 120); };
+rows.forEach((b, i) => b.addEventListener('click', () => { try { history.replaceState(null, '', '#case-' + (i + 1)); } catch (e) {} }));
+addEventListener('hashchange', go); go();
+}
