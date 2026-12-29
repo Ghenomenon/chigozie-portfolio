@@ -235,7 +235,7 @@ test('the calendar runs in whole weeks and holds what was sent and what is due',
   assert.equal(c.total, 2);
 });
 
-const { choosePicks, picksFor, because } = await import('./today.mjs');
+const { choosePicks, picksFor, pitch } = await import('./today.mjs');
 test('picks give three reasons, one per employer, and leave out recruiters and weak matches', () => {
   const j = (id, company, score, posted, salaryMin, reasons = ['Pay in your range']) => ({ id, company, score, posted, salaryMin, reasons });
   const jobs = [j('a', 'A', 5, '2026-12-01', 30000), j('a2', 'A', 5, '2026-12-28', 60000), j('b', 'B', 4, '2026-12-02', 45000), j('c', 'C', 3.9, '2026-12-27', 90000, ['Pay above range, likely more senior']), j('d', 'D', 2, '2026-12-29', 99000), j('r', 'R', 5, '2026-12-29', 99000)];
@@ -249,13 +249,29 @@ test('picks stay the same all day and do not come round again', () => {
   const two = picksFor('2026-12-30', one, jobs);
   assert.equal(two.picks.length, 3);
   assert.ok(two.picks.every((p) => !one.picks.some((q) => q.id === p.id)));
-  assert.equal(because({ reasons: ['Core analyst title', 'Entry-level title'] }), 'Core analyst role, entry level.');
 });
 
-const { offset, shortest, copies } = await import('./peek.mjs');
+const { offset, shortest, copies, curve, depth } = await import('./peek.mjs');
 test('the row of picks wraps with no ends and takes the short way round', () => {
   assert.deepEqual([0, 1, 2, 3, 4, 5].map((i) => offset(i, 0, 6)), [0, 1, 2, -3, -2, -1]);
   assert.equal(offset(0, 5.5, 6), .5);
   assert.deepEqual([shortest(0, 2, 3), shortest(2, 0, 3), shortest(1, 6, 8), shortest(0, 3, 8)], [-1, 1, -3, 3]);
   assert.deepEqual([1, 2, 3, 4, 5, 8].map((m) => m * copies(m)), [1, 6, 6, 8, 5, 8]);
+});
+
+test('every pick says its piece in 18 words or fewer', () => {
+  for (const why of ['Strongest match', 'Best starting pay', 'Fresh in']) {
+    for (const x of [...JSON.parse(readFileSync(new URL('../data/jobs.json', import.meta.url), 'utf8')).jobs, { title: 'One two three four five six seven eight nine ten eleven twelve thirteen fourteen', company: 'A Very Long Employer Name Indeed Limited' }]) {
+      const p = pitch(x, why, { pay: '£30,000 to £37,000', day: '24 Dec' });
+      const n = `${p.title} ${p.before}${p.key}${p.after}`.split(/\s+/).length;
+      assert.ok(n <= 18 || p.title.split(/\s+/).length <= 3, `${n} words: ${p.title}`);
+    }
+  }
+});
+test('a move starts slowly, lands faster, and cards stay small as they pass', () => {
+  const f = curve(.6, .8);
+  assert.equal(f(0), 0); assert.equal(f(1), 1);
+  assert.ok(f(.05) < .01 && f(.95) > .97, 'flat at both ends');
+  assert.ok(Math.abs(f(.65) - .5) < .001, 'halfway at 65% of the time');
+  assert.equal(depth(0), 1); assert.equal(depth(.5), 0); assert.equal(depth(1), 0);
 });

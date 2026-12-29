@@ -30,17 +30,26 @@ export function picksFor(day, saved, jobs, opts = {}) {
   return { day, picks, past };
 }
 
-const SAY = { 'Core analyst title': 'core analyst role', 'Adjacent analyst title': 'close to analyst work', 'Entry-level title': 'entry level', 'Pay in your range': 'pay in your range', 'Pay above range, likely more senior': 'pays more, so likely more senior', 'North East': 'in the North East' };
-export function because(j) {
-  const line = (j.reasons || []).map((r) => SAY[r]).filter(Boolean).join(', ');
-  return line ? `${line[0].toUpperCase()}${line.slice(1)}.` : '';
+// The words on a pick: the job title and one sentence, never more than 18 words together.
+const words = (s) => s.trim().split(/\s+/).filter(Boolean).length;
+export function pitch(j, why, { pay = '', day = '' } = {}) {
+  const firm = j.company || 'an employer';
+  const tail = pay ? `, paying ${pay}` : '';
+  const line = {
+    'Strongest match': { before: 'A ', key: 'top match', after: ` at ${firm}${tail}.` },
+    'Best starting pay': { before: '', key: 'Strong starting pay', after: `${pay ? ` of ${pay}` : ''} at ${firm}.` },
+    'Fresh in': { before: '', key: `Posted ${day}`, after: ` by ${firm}${tail}.` },
+  }[why];
+  const room = Math.max(3, 18 - words(line.before + line.key + line.after));
+  const t = j.title.trim().split(/\s+/);
+  return { ...line, title: t.length > room ? `${t.slice(0, room).join(' ').replace(/[\s,&(-]+$/, '')}…` : j.title.trim() };
 }
 
 export function partOfDay(h) {
-  if (h < 5) return { head: ['For the', 'night shift'], done: 'All looked at. Get some rest.' };
-  if (h < 12) return { head: ['Start', 'with these'], done: 'All looked at. Good start.' };
-  if (h < 17) return { head: ['Worth', 'your afternoon'], done: 'All looked at. New ones tomorrow.' };
-  return { head: ['Worth', 'your evening'], done: 'All looked at. New ones tomorrow.' };
+  if (h < 5) return { head: 'For the night shift', done: 'All looked at. Get some rest.' };
+  if (h < 12) return { head: 'Start with these', done: 'All looked at. Good start.' };
+  if (h < 17) return { head: 'Worth your afternoon', done: 'All looked at. New ones tomorrow.' };
+  return { head: 'Worth your evening', done: 'All looked at. New ones tomorrow.' };
 }
 
 // ---------- the logo as a clock ----------

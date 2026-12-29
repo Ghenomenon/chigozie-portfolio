@@ -35,40 +35,38 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; height: 100l
 .pull svg { overflow: visible; }
 .pull circle { fill: none; stroke: var(--ink); stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: var(--drawn, 0) 100; transform: rotate(-90deg); transform-origin: center; }
 
-/* ---------- looping peek card: all its settings are in this first block ---------- */
+/* ---------- slow landscape peek card: all its settings are in this first block ---------- */
 .peek {
-  --peek-move: 700;          /* one move, in milliseconds */
-  --peek-rest: 1600;         /* the wait between moves, in milliseconds */
-  --peek-side: .76;          /* size of a side card next to the main one */
-  --peek-width: .6;          /* main card, as a share of the panel */
-  --peek-show: .35;          /* how much of a side card shows */
+  --peek-rest: 3500;         /* rest on each card, in milliseconds */
+  --peek-move: 1300;         /* one move, in milliseconds */
+  --peek-after: 2400;        /* extra rest after someone moves it by hand */
+  --peek-in: .6;             /* curve: how slowly a move starts, as in cubic-bezier(.6, 0, .8, 1) */
+  --peek-out: .8;            /* curve: how quickly it lands */
+  --peek-side: .6;           /* size of a side card next to the main one */
+  --peek-width: .68;         /* main card, as a share of the panel */
+  --peek-show: .33;          /* how much of a side card shows */
   --peek-panel: var(--tint);
   --peek-card: var(--card);
   --peek-edge: var(--line);
   --peek-accent: var(--key); /* main card's edge and the key words */
 }
-.peek { margin: 0 0 28px; padding: 16px 0 6px; border: 1px solid var(--peek-edge); border-radius: var(--r); overflow: clip;
+.peek { margin: 0 0 28px; padding: 18px 0 16px; border: 1px solid var(--peek-edge); border-radius: var(--r); overflow: clip;
   background: linear-gradient(color-mix(in srgb, var(--peek-edge) 28%, transparent) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, color-mix(in srgb, var(--peek-edge) 28%, transparent) 1px, transparent 1px) 0 0 / 24px 24px, var(--peek-panel); }
-.peek-stage { position: relative; touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none; }
+.peek-stage { position: relative; container-type: inline-size; touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none; }
 .peek-stage.dragging { cursor: grabbing; }
 .peek-item { position: absolute; inset: 0 auto 0 calc((100% - 100% * var(--peek-width)) / 2); width: calc(100% * var(--peek-width)); will-change: transform; outline: none; }
-.pick-card { height: 100%; padding: 14px; border: 2px solid color-mix(in srgb, var(--peek-accent) calc(var(--near, 1) * 100%), var(--peek-edge)); border-radius: 7px; background: var(--peek-card); grid-template-rows: auto auto 1fr auto; gap: 12px; }
-.measure .pick-card { height: auto; }
-.peek-item:focus-visible .pick-card { outline: 3px solid var(--ink); outline-offset: 3px; }
-.peek.single { padding: 0; border: 0; background: none; }
-.peek.single .peek-item { position: static; width: 100%; }
-.pick-card h2 { font-size: 20px; hyphens: auto; }
-.pick-card .actions { flex-wrap: nowrap; }
-.pick-card .btn.primary { min-width: 0; padding: 0 8px; }
-.pick-card .btn { border-radius: 6px; }
-.why-pick { display: flex; justify-content: space-between; gap: 8px; margin: 0; color: var(--muted); font-size: 14px; font-weight: 650; }
-.why-pick b { color: var(--ink); font-variant-numeric: tabular-nums; }
-.facts { align-content: start; }
-.because { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.4; }
-.peek-bar { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; padding: 0 6px 0 16px; min-height: 44px; }
-.peek-place { margin: 0; color: var(--muted); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.peek-play { width: 44px; min-height: 44px; border-color: transparent; background: none; }
-#picks-head em { color: var(--key); font-style: normal; }
+.peek-card { box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: clamp(6px, 2cqw, 12px); height: 100%; min-height: 40cqw; padding: clamp(14px, 4.600cqw, 32px); text-align: left; background: var(--peek-card);
+  border: 2px solid color-mix(in srgb, var(--peek-accent) calc(var(--near, 1) * 100%), var(--peek-edge)); border-radius: 7px; box-shadow: 0 14px 34px -14px rgba(3, 7, 18, calc(var(--near, 1) * .55)); }
+.peek-card h2 { margin: 0; font: 700 clamp(18px, 6.200cqw, 36px)/1.08 var(--display); letter-spacing: -.015em; text-wrap: balance; overflow-wrap: anywhere; opacity: var(--title, 1); filter: blur(calc((1 - var(--title, 1)) * 7px)); transform: translateX(calc((1 - var(--title, 1)) * 18px)); }
+.peek-card p { margin: 0; color: var(--muted); font-size: clamp(14px, 4.100cqw, 20px); line-height: 1.35; opacity: var(--line-in, 1); transform: translateX(calc((1 - var(--line-in, 1)) * 18px)); }
+.peek-card em { color: var(--peek-accent); font-style: normal; font-weight: 650; }
+.measure .peek-card { height: auto; }
+.peek-item:focus-visible .peek-card { outline: 3px solid var(--ink); outline-offset: 3px; }
+.peek-foot { display: flex; gap: 8px; width: calc(100% * var(--peek-width)); margin: 16px auto 0; }
+.peek-foot .btn { border-radius: 7px; }
+.peek-foot .btn.primary { flex: 1; min-width: 0; }
+.peek.single .peek-item { position: static; width: auto; margin: 0 16px; }
+.peek.single .peek-foot { width: auto; margin: 16px 16px 0; }
 #picks-done { margin: 0 0 28px; }
 
 /* ---------- cards: space does the grouping ---------- */
