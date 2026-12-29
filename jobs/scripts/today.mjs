@@ -37,10 +37,10 @@ export function because(j) {
 }
 
 export function partOfDay(h) {
-  if (h < 5) return { head: 'For the night shift', done: 'All looked at. Get some rest.' };
-  if (h < 12) return { head: 'Start with these', done: 'All looked at. Good start.' };
-  if (h < 17) return { head: 'Worth your afternoon', done: 'All looked at. New ones tomorrow.' };
-  return { head: 'Worth your evening', done: 'All looked at. New ones tomorrow.' };
+  if (h < 5) return { head: ['For the', 'night shift'], done: 'All looked at. Get some rest.' };
+  if (h < 12) return { head: ['Start', 'with these'], done: 'All looked at. Good start.' };
+  if (h < 17) return { head: ['Worth', 'your afternoon'], done: 'All looked at. New ones tomorrow.' };
+  return { head: ['Worth', 'your evening'], done: 'All looked at. New ones tomorrow.' };
 }
 
 // ---------- the logo as a clock ----------
@@ -68,6 +68,7 @@ export function radar(root, when, onHour) {
   tick();
   return {
     sweep() { if (moving()) { turns += 1; tick(); } },
+    point(i) { [...blips.children].forEach((c, k) => c.classList.toggle('now', k === i)); },   // marks the pick now in the middle of the row
     show(list) {   // [{ score, done }]
       blips.innerHTML = list.map((p, i) => {
         const r = 19 + Math.min(1.2, Math.max(0, 5 - p.score)) * 13, a = (SPOTS[i] - 90) * Math.PI / 180;

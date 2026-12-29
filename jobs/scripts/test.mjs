@@ -251,3 +251,11 @@ test('picks stay the same all day and do not come round again', () => {
   assert.ok(two.picks.every((p) => !one.picks.some((q) => q.id === p.id)));
   assert.equal(because({ reasons: ['Core analyst title', 'Entry-level title'] }), 'Core analyst role, entry level.');
 });
+
+const { offset, shortest, copies } = await import('./peek.mjs');
+test('the row of picks wraps with no ends and takes the short way round', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map((i) => offset(i, 0, 6)), [0, 1, 2, -3, -2, -1]);
+  assert.equal(offset(0, 5.5, 6), .5);
+  assert.deepEqual([shortest(0, 2, 3), shortest(2, 0, 3), shortest(1, 6, 8), shortest(0, 3, 8)], [-1, 1, -3, 3]);
+  assert.deepEqual([1, 2, 3, 4, 5, 8].map((m) => m * copies(m)), [1, 6, 6, 8, 5, 8]);
+});

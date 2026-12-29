@@ -2,6 +2,7 @@ import { el, moving, chevron, icon, announce, countTo, flip, toast, openMenu, di
 import { payControl, payFits, payLabel, isOpen } from './scripts/pay.mjs';
 import { drawMap, townOf } from './scripts/map.mjs';
 import { picksFor, because, partOfDay, radar } from './scripts/today.mjs';
+import { peek } from './scripts/peek.mjs';
 import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
 
 (() => {
@@ -113,7 +114,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     return [btn, body];
   }
 
-  function card(j, { why = '' } = {}) {
+  function card(j) {
     const t = tracker[j.id];
     const chips = el('div', { class: 'chips' });
     const miles = nearActive() && j.workMode !== 'remote' ? milesTo(j) : null;
@@ -129,8 +130,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     if (t?.followed) chips.append(el('span', { class: 'chip done', text: `Followed up ${shortDate(t.followed)}` }));
     const [fitBtn, more] = details(j);
     const pick = el('button', { type: 'button', class: `btn ic pick${t ? ' on' : ''}`, 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-label': `Status: ${t?.status || 'not tracked'}`, title: t?.status || 'Add to Tracker', onclick: () => statusMenu(pick, j) }, icon('mark'));
-    return el('article', { class: `card job${why ? ' pick-card' : ''}`, 'data-id': j.id },
-      why ? el('p', { class: 'why-pick', text: why }) : null,
+    return el('article', { class: 'card job', 'data-id': j.id },
       el('div', {}, el('div', { class: 'head' },
         el('div', {},
           el('h2', { text: j.title }),
@@ -139,8 +139,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
         fitBtn), more),
       el('div', { class: 'facts' },
         el('p', { class: 'pay' + (j.salaryMin || j.salaryMax ? '' : ' none') }, el('strong', { text: salaryParts(j).main })),
-        chips,
-        why && because(j) ? el('p', { class: 'because', text: because(j) }) : null),
+        chips),
       el('div', { class: 'actions' },
         el('button', { class: 'btn primary', type: 'button', onclick: (e) => openApply(j, e.currentTarget.closest('.card')), text: 'Apply' }),
         pick,
@@ -188,6 +187,16 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   // ---------- the day's picks ----------
   let scope = null;
   let picks = [];
+  let row = null;
+  // A shorter card than the ones in the lists, so it still reads at 60% of a phone's width.
+  function pickCard(j, why) {
+    const pick = el('button', { type: 'button', class: 'btn ic pick', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-label': 'Save or hide this role', title: 'Save or hide', onclick: () => statusMenu(pick, j) }, icon('mark'));
+    return el('article', { class: 'job pick-card', 'data-id': j.id },
+      el('p', { class: 'why-pick' }, el('span', { text: why }), el('b', { text: j.score.toFixed(1), title: 'Fit out of 5' })),
+      el('div', {}, el('h2', { text: j.title }), el('p', { class: 'co', text: j.company }), el('p', { class: 'where', text: j.location || 'UK' })),
+      el('div', { class: 'facts' }, el('p', { class: `pay${j.salaryMin || j.salaryMax ? '' : ' none'}` }, el('strong', { text: salaryParts(j).main })), el('p', { class: 'because', text: because(j) })),
+      el('div', { class: 'actions' }, el('button', { class: 'btn primary', type: 'button', onclick: (e) => openApply(j, e.currentTarget.closest('.pick-card')), text: 'Apply' }), pick));
+  }
   function renderPicks() {
     if (!jobs.length) return;
     const saved = store.get('jr.picks', null);
@@ -198,9 +207,10 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     const words = partOfDay(new Date().getHours());
     scope?.show(picks.map((p) => ({ score: p.job.score, done: Boolean(tracker[p.id]) })));
     $('picks-head').hidden = !picks.length;
-    $('picks-head').textContent = words.head;
-    $('picks').classList.toggle('single', left.length === 1);
-    $('picks').replaceChildren(...(left.length || !picks.length ? left.map((p) => card(p.job, { why: p.why })) : [el('p', { class: 'muted picks-done', text: words.done })]));
+    $('picks-head').replaceChildren(`${words.head[0]} `, el('em', { text: words.head[1] }));
+    row?.show(left.map((p) => ({ id: p.id, name: `${p.why}: ${p.job.title}, ${p.job.company}`, node: pickCard(p.job, p.why) })));
+    $('picks-done').hidden = Boolean(left.length || !picks.length);
+    $('picks-done').textContent = words.done;
   }
 
   function renderToday() {
@@ -733,6 +743,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
       try { if (r.value === 'auto') localStorage.removeItem('jr.motion'); else localStorage.setItem('jr.motion', r.value); } catch { /* private mode */ }
       applyMotion();
       showValues();
+      row.refresh();
       replay();
     });
   });
@@ -768,6 +779,12 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
   document.querySelectorAll('.tabs, .doc-tabs').forEach(glide);
+  row = peek($('picks'), {
+    label: 'Picks for the day',
+    paused: store.get('jr.pause', false),
+    onPause: (v) => store.set('jr.pause', v),
+    onChange: (i) => scope?.point(picks.findIndex((p) => p === picks.filter((x) => !tracker[x.id])[i])),
+  });
   scope = radar($('radar'), $('when'), () => renderPicks());
   shrinkingHeader($('top'));
   pullToRefresh(document.querySelector('main'), refresh);

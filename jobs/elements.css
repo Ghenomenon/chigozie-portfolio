@@ -20,9 +20,11 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; height: 100l
 .radar .ring { fill: none; stroke: currentColor; stroke-width: 4.5; }
 .radar .hand { transform-origin: 50px 50px; }
 .radar .hand path { stroke: currentColor; stroke-width: 4.5; stroke-linecap: round; }
-.radar .hand circle, .why-pick::before { fill: #f0a23a; background: #f0a23a; }   /* the amber in the logo */
+.radar .hand circle { fill: #f0a23a; }   /* the amber in the logo */
 .radar .hub { fill: currentColor; }
 .radar .blips circle { fill: #f0a23a; stroke: var(--paint); stroke-width: 2; }
+.radar .blips circle { transform-box: fill-box; transform-origin: center; }
+.radar .blips .now { transform: scale(1.4); }
 .radar .blips .done { fill: var(--paint); stroke: currentColor; stroke-width: 1.5; opacity: .6; }
 .name { margin: 0 0 7px; font: 650 clamp(27px, 8.4vw, 36px)/1 var(--display); letter-spacing: -.015em; }
 .when { display: block; color: var(--on-paint-2); font: 500 15px/1.2 var(--text); font-variant-numeric: tabular-nums; }
@@ -33,17 +35,41 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; height: 100l
 .pull svg { overflow: visible; }
 .pull circle { fill: none; stroke: var(--ink); stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: var(--drawn, 0) 100; transform: rotate(-90deg); transform-origin: center; }
 
-/* ---------- the day's picks ---------- */
-.picks { display: flex; gap: 10px; margin: 0 -16px 28px; padding: 0 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: none; }
-.picks:empty { display: none; }
-.picks::-webkit-scrollbar { display: none; }
-.picks .card { flex: none; width: min(88%, 440px); margin: 0; scroll-snap-align: start; grid-template-rows: auto auto 1fr auto; }
-.picks.single .card { width: 100%; }
-.picks-done { margin: 0; }
-.why-pick { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 700; }
-.why-pick::before { content: ""; width: 9px; height: 9px; border-radius: 50%; }
+/* ---------- looping peek card: all its settings are in this first block ---------- */
+.peek {
+  --peek-move: 700;          /* one move, in milliseconds */
+  --peek-rest: 1600;         /* the wait between moves, in milliseconds */
+  --peek-side: .76;          /* size of a side card next to the main one */
+  --peek-width: .6;          /* main card, as a share of the panel */
+  --peek-show: .35;          /* how much of a side card shows */
+  --peek-panel: var(--tint);
+  --peek-card: var(--card);
+  --peek-edge: var(--line);
+  --peek-accent: var(--key); /* main card's edge and the key words */
+}
+.peek { margin: 0 0 28px; padding: 16px 0 6px; border: 1px solid var(--peek-edge); border-radius: var(--r); overflow: clip;
+  background: linear-gradient(color-mix(in srgb, var(--peek-edge) 28%, transparent) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, color-mix(in srgb, var(--peek-edge) 28%, transparent) 1px, transparent 1px) 0 0 / 24px 24px, var(--peek-panel); }
+.peek-stage { position: relative; touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none; }
+.peek-stage.dragging { cursor: grabbing; }
+.peek-item { position: absolute; inset: 0 auto 0 calc((100% - 100% * var(--peek-width)) / 2); width: calc(100% * var(--peek-width)); will-change: transform; outline: none; }
+.pick-card { height: 100%; padding: 14px; border: 2px solid color-mix(in srgb, var(--peek-accent) calc(var(--near, 1) * 100%), var(--peek-edge)); border-radius: 7px; background: var(--peek-card); grid-template-rows: auto auto 1fr auto; gap: 12px; }
+.measure .pick-card { height: auto; }
+.peek-item:focus-visible .pick-card { outline: 3px solid var(--ink); outline-offset: 3px; }
+.peek.single { padding: 0; border: 0; background: none; }
+.peek.single .peek-item { position: static; width: 100%; }
+.pick-card h2 { font-size: 20px; hyphens: auto; }
+.pick-card .actions { flex-wrap: nowrap; }
+.pick-card .btn.primary { min-width: 0; padding: 0 8px; }
+.pick-card .btn { border-radius: 6px; }
+.why-pick { display: flex; justify-content: space-between; gap: 8px; margin: 0; color: var(--muted); font-size: 14px; font-weight: 650; }
+.why-pick b { color: var(--ink); font-variant-numeric: tabular-nums; }
 .facts { align-content: start; }
-.because { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
+.because { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.4; }
+.peek-bar { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; padding: 0 6px 0 16px; min-height: 44px; }
+.peek-place { margin: 0; color: var(--muted); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.peek-play { width: 44px; min-height: 44px; border-color: transparent; background: none; }
+#picks-head em { color: var(--key); font-style: normal; }
+#picks-done { margin: 0 0 28px; }
 
 /* ---------- cards: space does the grouping ---------- */
 .job { display: grid; gap: 16px; }
@@ -246,7 +272,7 @@ input[aria-invalid="true"] { border-color: var(--bad) !important; }
 
 /* ---------- motion ---------- */
 :root[data-motion="on"] .radar .hand { transition: transform .9s var(--ease); }
-:root[data-motion="on"] .radar .blips circle { transition: opacity .3s; }
+:root[data-motion="on"] .radar .blips circle { transition: opacity .3s, transform .4s var(--ease); }
 @keyframes slide-view { from { opacity: 0; transform: translateX(var(--from, 32px)); } to { opacity: 1; transform: none; } }
 @keyframes page-back { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
 @keyframes toast-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }

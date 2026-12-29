@@ -39,6 +39,7 @@
   --top: var(--paint);       /* header: charcoal by day, part of the sky by night */
   --sky: none;
   --lift: var(--card);
+  --key: #9e075d;            /* key words and the pick in focus: magenta by day, the logo's amber by night */
 
   --display: "Hanken Grotesk", system-ui, sans-serif;
   --r: 12px;
@@ -77,7 +78,7 @@
   --bad-bg: #44211B;
   --bad: #FFBFB3;
   --shadow: 0 10px 30px -12px rgba(3, 7, 18, .7);
-  --top: var(--bg); --lift: var(--paint-2);
+  --top: var(--bg); --lift: var(--paint-2); --key: #f0a23a;
   --sky: radial-gradient(130% 62% at 84% -6%, rgba(190, 210, 255, .34) 0%, rgba(158, 184, 246, .22) 22%, rgba(120, 150, 220, .11) 46%, rgba(100, 130, 205, .04) 70%, transparent 100%), linear-gradient(#18233f 0%, #111a30 45%, #0e1628 100%);
 }
 @media (prefers-color-scheme: dark) {
@@ -104,7 +105,7 @@
     --bad-bg: #44211B;
     --bad: #FFBFB3;
     --shadow: 0 10px 30px -12px rgba(3, 7, 18, .7);
-    --top: var(--bg); --lift: var(--paint-2);
+    --top: var(--bg); --lift: var(--paint-2); --key: #f0a23a;
     --sky: radial-gradient(130% 62% at 84% -6%, rgba(190, 210, 255, .34) 0%, rgba(158, 184, 246, .22) 22%, rgba(120, 150, 220, .11) 46%, rgba(100, 130, 205, .04) 70%, transparent 100%), linear-gradient(#18233f 0%, #111a30 45%, #0e1628 100%);
   }
 }
