@@ -1,4 +1,4 @@
-import { el, moving, chevron, icon, announce, countTo, flip, toast, openMenu, dismissMenu, glide, setFold, holdButton, fault, busy, copied, shrinkingHeader, pullToRefresh, canGrow, grow } from './scripts/ui.mjs';
+import { el, moving, chevron, icon, announce, countTo, flip, toast, openMenu, dismissMenu, glide, setFold, holdButton, lens, rollTo, fault, busy, copied, shrinkingHeader, pullToRefresh, canGrow, grow } from './scripts/ui.mjs';
 import { payControl, payFits, payLabel, isOpen } from './scripts/pay.mjs';
 import { drawMap, townOf } from './scripts/map.mjs';
 import { picksFor, because, partOfDay, radar } from './scripts/today.mjs';
@@ -126,7 +126,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     const fit = j.score >= 3.8 ? ' hi' : j.score < 2.5 ? ' lo' : '';
     const open = (e) => openRole(j, e.currentTarget.closest('.card'));
     const pick = el('button', { type: 'button', class: `btn ic pick${t ? ' on' : ''}`, 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-label': `Status: ${t?.status || 'not tracked'}`, title: t?.status || 'Save or hide', onclick: () => statusMenu(pick, j) }, icon('mark'));
-    const reason = because(j), taste = opening(j.summary);
+    const reason = because(j), taste = opening(j.summary, j.title);
     return el('article', { class: 'card job', 'data-id': j.id, onclick: (e) => { if (!e.target.closest('button, a') && !String(getSelection())) open(e); } },
       el('div', { class: 'head' },
         el('div', {},
@@ -149,6 +149,20 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   // Each list starts with six roles. Show more adds twelve at a time.
   const FIRST = 6, MORE = 12;
   const limits = { today: FIRST, all: FIRST };
+  // The end of a list: the next role on top of a small stack, and how many wait under it. It is the count and the button in one.
+  function moreStack(next, left, from, deal) {
+    const n = el('span', { class: 'stack-n', 'aria-hidden': 'true' });
+    rollTo(n, from ?? left);
+    if (from) {   // the number rolls when someone reaches the stack, not while it is out of sight
+      const watch = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { watch.disconnect(); rollTo(n, left, from); } }, { rootMargin: '0px 0px -90px' });
+      watch.observe(n);
+    }
+    return el('div', { class: `stack s${Math.min(3, left)}` },
+      el('button', { type: 'button', class: 'stack-top', 'aria-label': `Show ${Math.min(MORE, left)} more roles. ${left.toLocaleString('en-GB')} left. Next: ${next.title}, ${next.company}`, onclick: deal },
+        el('span', { class: 'stack-next' }, el('small', { text: 'Next' }), el('strong', { text: next.title }), el('span', { text: next.company })),
+        el('span', { class: 'stack-count' }, n, el('small', { text: left === 1 ? 'more role' : 'more roles' }), chevron())));
+  }
+
   function fill(container, list, emptyText, opts = {}) {
     container.replaceChildren();
     if (!list.length) { container.append(el('p', { class: 'empty', text: emptyText })); return; }
@@ -159,20 +173,17 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
       c.style.setProperty('--i', Math.min(i, 5));
       container.append(c);
     });
-    if (list.length > shown.length) {
-      const next = Math.min(MORE, list.length - shown.length);
-      container.append(el('div', { class: 'more' },
-        el('p', { class: 'muted', text: `Showing ${shown.length} of ${list.length.toLocaleString('en-GB')}` }),
-        el('button', { type: 'button', class: 'btn wide', text: `Show ${next} more`, onclick: () => {
-          const from = limits[key];
-          limits[key] += MORE;
-          fill(container, list, emptyText, opts);
-          const added = [...container.querySelectorAll('.job')].slice(from);
-          added.forEach((c, i) => { if (moving()) c.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 350, delay: Math.min(i, 5) * 50, easing: 'ease-out', fill: 'backwards' }); });
-          if (added[0]) { added[0].tabIndex = -1; added[0].focus({ preventScroll: true }); }
-          announce(`${added.length} more roles`);
-        } })));
-    }
+    const left = list.length - shown.length;
+    if (left) container.append(moreStack(list[shown.length], left, opts.from, () => {
+      const at = limits[key];
+      limits[key] += MORE;
+      fill(container, list, emptyText, { ...opts, from: left });
+      const added = [...container.querySelectorAll('.job')].slice(at);
+      // The new cards come up out of the stack, one behind another.
+      added.forEach((c, n) => { if (moving() && n < 6) c.animate([{ opacity: 0, transform: `translateY(${-60 - n * 26}px) scale(.94)` }, { opacity: 1, transform: 'none' }], { duration: 420, delay: n * 45, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }); });
+      added[0]?.querySelector('.job-open').focus({ preventScroll: true });
+      announce(`${added.length} more roles`);
+    }));
     if (performance.now() < animateUntil) {
       container.classList.add('enter');
       setTimeout(() => container.classList.remove('enter'), 1100);
@@ -800,7 +811,8 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
-  document.querySelectorAll('.tabs, .doc-tabs').forEach(glide);
+  document.querySelectorAll('.doc-tabs').forEach(glide);
+  lens(document.querySelector('.tabs'), (b) => show(b.dataset.tab));
   row = peek($('picks'), {
     label: 'Picks for the day',
     onOpen: (i, item) => { const p = picksLeft()[i]; if (p) openRole(p.job, item.firstElementChild); },

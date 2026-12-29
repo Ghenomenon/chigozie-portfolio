@@ -90,6 +90,39 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; height: 100l
 .job-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: -4px; }
 .job-foot .src { color: var(--muted); }
 
+/* ---------- the end of a list: a stack that holds the rest ---------- */
+.stack { position: relative; margin: 0 0 12px; padding-bottom: 22px; }
+.stack::before, .stack::after { content: ""; position: absolute; height: 40px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); }
+/* the second pane sits over the third */
+.stack { isolation: isolate; }
+.stack::after { z-index: -1; }
+.stack::before { left: 14px; right: 14px; bottom: 11px; opacity: .95; }
+.stack::after { left: 28px; right: 28px; bottom: 0; opacity: .7; }
+.stack.s1 { padding-bottom: 0; }
+.stack.s1::before, .stack:is(.s1, .s2)::after { display: none; }
+.stack.s2 { padding-bottom: 11px; }
+.stack.s2::before { bottom: 0; }
+.stack-top { position: relative; z-index: 1; display: flex; align-items: center; gap: 16px; width: 100%; min-height: 96px; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); color: var(--ink); font: 500 15px/1.35 var(--text); text-align: left; cursor: pointer; }
+.stack-next { flex: 1; min-width: 0; display: grid; }
+.stack-next > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stack-next strong { margin: 2px 0 1px; font: 650 18px/1.25 var(--display); }
+.stack small, .stack-next > span { color: var(--muted); font-size: 14px; }
+.stack-count { flex: none; display: grid; justify-items: end; text-align: right; }
+.stack-n { display: inline-flex; font: 650 32px/1.1 var(--display); font-variant-numeric: tabular-nums; }
+.stack-count .chev { width: 20px; height: 20px; margin-top: 5px; color: var(--muted); }
+.digit { position: relative; display: inline-block; overflow: hidden; }
+.digit > span { display: block; }
+.digit .was { position: absolute; inset: 0; }
+
+/* ---------- glass lens tab bar ---------- */
+.tabs { padding: 5px; border-radius: 34px; touch-action: none; -webkit-user-select: none; user-select: none; }
+.tabs button { grid-template-rows: 24px 12px; align-items: start; align-content: start; min-height: 56px; padding: 9px 0 6px; border-radius: 28px; }
+.tabs button.on { background: transparent; }
+.tabs svg { position: relative; transform: scale(calc(1 + var(--mag, 0) * .2)); transform-origin: 50% 60%; }
+.tabs button.on svg { color: #f0a23a; }       /* the amber in the logo */
+.lens { position: absolute; top: 5px; bottom: 5px; left: 0; z-index: 0; border-radius: 28px; background: var(--paint-2); pointer-events: none; will-change: transform, width; }
+.pill { top: 1px; left: calc(50% + 11px); min-width: 19px; padding: 0 5px; border-radius: 10px; font: 750 11.500px/19px var(--text); }
+
 /* ---------- one role in full ---------- */
 .role-dialog { animation-fill-mode: backwards !important; }
 .role-dialog .ap { min-height: 100dvh; }
@@ -128,8 +161,6 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; height: 100l
 
 .count-head { display: flex; align-items: baseline; gap: 8px; }
 .count-head .fig { color: var(--muted); }
-.more { display: grid; gap: 10px; margin: 20px 0 12px; text-align: center; }
-.more p { margin: 0; font-size: 14px; }
 
 /* ---------- grey shapes while roles load ---------- */
 .shapes { display: grid; gap: 12px; }
@@ -309,6 +340,8 @@ input[aria-invalid="true"] { border-color: var(--bad) !important; }
 /* ---------- motion ---------- */
 :root[data-motion="on"] .peek-card { transition: scale .2s var(--ease); }
 :root[data-motion="on"] .holding .peek-card { scale: .98; }
+:root[data-motion="on"] .stack-top { transition: transform .2s var(--ease); }
+:root[data-motion="on"] .stack-top:active { transform: translateY(5px) scale(.985); }
 :root[data-motion="on"] .radar .hand { transition: transform .9s var(--ease); }
 :root[data-motion="on"] .radar .blips circle { transition: opacity .3s, transform .4s var(--ease); }
 @keyframes slide-view { from { opacity: 0; transform: translateX(var(--from, 32px)); } to { opacity: 1; transform: none; } }

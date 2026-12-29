@@ -266,6 +266,7 @@ test('adverts read as short paragraphs and lists', () => {
   assert.ok(long.length > 2 && long.every((b) => b.text.length <= 320));
   assert.deepEqual(blocks(''), []);
   assert.equal(opening('Job Description About the role: You will build reports for the sales team.'), 'You will build reports for the sales team.');
+  assert.equal(opening('Data Analyst - Make data count for the whole country.', 'Data Analyst'), 'Make data count for the whole country.');
   assert.equal(opening('Overview'), '');
   assert.equal(because({ reasons: ['Core analyst title', 'Entry-level title'] }), 'Core analyst role, entry level.');
 });

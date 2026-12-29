@@ -21,9 +21,12 @@ export function blocks(text) {
 }
 
 // The first words of an advert that say something, without the headings that adverts tend to start with.
-export function opening(text) {
+export function opening(text, title = '') {
   let t = String(text || '').replace(/\s+/g, ' ').trim();
-  for (let n = 0; n < 3; n += 1) t = t.replace(/^(job description|job summary|job title|job purpose|role overview|overview|description|summary|about the role|about the job|the role|the opportunity|who we are|about us)\b\s*[:\-–.]*\s*(?=[A-Z£])/i, '');
+  for (let n = 0; n < 3; n += 1) {
+    if (title && t.toLowerCase().startsWith(title.toLowerCase())) t = t.slice(title.length).replace(/^[\s:\-–.,|]+/, '');
+    t = t.replace(/^(job description|job summary|job title|job purpose|role overview|overview|description|summary|about the role|about the job|the role|the opportunity|who we are|about us)\b\s*[:\-–.]*\s*(?=[A-Z£])/i, '');
+  }
   return t.length > 24 ? t.slice(0, 220) : '';
 }
 

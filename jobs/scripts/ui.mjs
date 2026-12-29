@@ -179,6 +179,88 @@ export function glide(bar) {
   place();
 }
 
+// ---------- glass lens on the tab bar ----------
+// A pane of glass that slides to the chosen tab. Its front edge goes first and the back edge follows, so it stretches on the way.
+// It enlarges the icon under it, and it can be dragged from tab to tab.
+export function lens(bar, onPick) {
+  const pane = el('span', { class: 'lens', 'aria-hidden': 'true' });
+  bar.prepend(pane);
+  const tabs = [...bar.querySelectorAll('button')];
+  let left = 0, right = 0, frame = 0, drag = null, dragged = false, ready = false;
+  const spot = (b) => [b.offsetLeft, b.offsetLeft + b.offsetWidth];
+  const chosen = () => tabs.find((b) => b.classList.contains('on')) || tabs[0];
+  function paint() {
+    const last = tabs[tabs.length - 1];   // glass presses against the end of the bar, it does not pass through
+    left = Math.max(tabs[0].offsetLeft, left);
+    right = Math.min(last.offsetLeft + last.offsetWidth, right);
+    pane.style.transform = `translateX(${left}px)`;
+    pane.style.width = `${right - left}px`;
+    const mid = (left + right) / 2;
+    for (const b of tabs) {
+      const [l, r] = spot(b);
+      b.style.setProperty('--mag', Math.max(0, 1 - Math.abs(mid - (l + r) / 2) / ((r - l) * .8)).toFixed(3));
+    }
+  }
+  const spring = (t) => (t >= 1 ? 1 : 1 + 2.1 * (t - 1) ** 3 + 1.1 * (t - 1) ** 2);   // a small overshoot, then rest
+  function go(b) {
+    const [l, r] = spot(b);
+    if (!b.offsetWidth) return;
+    cancelAnimationFrame(frame);
+    if (!ready || !moving()) { ready = true; left = l; right = r; paint(); return; }
+    const l0 = left, r0 = right, t0 = performance.now(), ahead = l + r > left + right;
+    const step = (now) => {
+      const t = Math.max(0, now - t0), front = spring(Math.min(1, t / 250)), back = spring(Math.min(1, Math.max(0, t - 120) / 250));
+      left = l0 + (l - l0) * (ahead ? back : front);
+      right = r0 + (r - r0) * (ahead ? front : back);
+      paint();
+      if (t < 370) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+  }
+  const nearest = (mid) => tabs.reduce((a, b) => (Math.abs(b.offsetLeft + b.offsetWidth / 2 - mid) < Math.abs(a.offsetLeft + a.offsetWidth / 2 - mid) ? b : a));
+  bar.addEventListener('pointerdown', (e) => { dragged = false; if (!e.button) drag = { x: e.clientX, left, right }; });
+  addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    if (!dragged && Math.abs(dx) < 8) return;
+    if (!dragged) { dragged = true; cancelAnimationFrame(frame); const w = chosen().offsetWidth; drag.left = e.clientX - bar.getBoundingClientRect().left - w / 2 - dx; drag.right = drag.left + w; }
+    const lo = tabs[0].offsetLeft, last = tabs[tabs.length - 1], hi = last.offsetLeft + last.offsetWidth, w = drag.right - drag.left;
+    left = Math.min(hi - w, Math.max(lo, drag.left + dx));
+    right = left + w;
+    paint();
+  });
+  const drop = (e) => {
+    if (!drag) return;
+    drag = null;
+    if (!dragged) return;
+    const b = nearest((left + right) / 2);
+    if (e.type === 'pointerup' && b !== chosen()) onPick(b); else go(chosen());
+  };
+  addEventListener('pointerup', drop);
+  addEventListener('pointercancel', drop);
+  bar.addEventListener('click', (e) => { if (dragged) { dragged = false; e.preventDefault(); e.stopPropagation(); } }, true);
+  new MutationObserver(() => { if (!drag) go(chosen()); }).observe(bar, { attributes: true, attributeFilter: ['class'], subtree: true });
+  new ResizeObserver(() => { ready = false; go(chosen()); }).observe(bar);
+}
+
+// ---------- rolling counter ----------
+// Only the digits that change roll. A falling number rolls down, a rising one rolls up. The parent carries the spoken value.
+export function rollTo(node, to, from = to) {
+  const next = to.toLocaleString('en-GB'), old = from.toLocaleString('en-GB').padStart(next.length, ' ');
+  node.replaceChildren(...[...next].map((c, i) => {
+    const was = old[old.length - next.length + i];
+    const cell = el('span', { class: 'digit' }, el('span', { text: c }));
+    if (moving() && from !== to && was !== c) {
+      const d = to < from ? 1 : -1, ghost = el('span', { class: 'was', text: was.trim() });
+      cell.append(ghost);
+      const time = { duration: 250, delay: 60 * (next.length - i), easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'both' };
+      cell.firstChild.animate([{ transform: `translateY(${-90 * d}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], time);
+      ghost.animate([{ transform: 'none', opacity: 1 }, { transform: `translateY(${90 * d}%)`, opacity: 0 }], time).finished.then(() => ghost.remove(), () => {});
+    }
+    return cell;
+  }));
+}
+
 // ---------- folds ----------
 export function setFold(btn, open) {
   btn.setAttribute('aria-expanded', String(open));
