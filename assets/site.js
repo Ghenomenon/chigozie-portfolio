@@ -2,31 +2,18 @@
 {
 const root = document.documentElement, $ = (id) => document.getElementById(id);
 const moves = root.classList.contains('move');
-const still = document.body.hasAttribute('data-still'); // this page shows its content at once, with no entrance scenes
 
 const hold = (el, ms) => { // keep a pressed heading still while something above it folds away
   const y = el.getBoundingClientRect().top, end = performance.now() + ms;
   const f = () => { const d = el.getBoundingClientRect().top - y; if (Math.abs(d) > .5) scrollBy({ top: d, behavior: 'instant' }); if (performance.now() < end) requestAnimationFrame(f); };
   requestAnimationFrame(f);
 };
-const tween = (ms, step) => {
-  let id, t0; const f = (t) => { t0 ??= t; const p = Math.min(1, (t - t0) / ms); step(1 - (1 - p) ** 3); if (p < 1) id = requestAnimationFrame(f); };
-  id = requestAnimationFrame(f); return () => cancelAnimationFrame(id);
-};
 const play = (el) => { el.classList.remove('wait', 'run'); void el.offsetWidth; el.classList.add('run'); };
 const scene = (el, go, at) => {
   if (!el || !moves || !('IntersectionObserver' in window)) return;
   new IntersectionObserver((es, io) => es.forEach((e) => { if (e.isIntersecting) { io.disconnect(); go(el); } }), { threshold: at }).observe(el);
 };
-const stops = new Map();
-const countUp = (b, ms) => { // figures climb to the value already in the page
-  const text = b.dataset.t ??= b.textContent, m = text.match(/\d[\d,.]*/)?.[0].replace(/[,.]$/, '');
-  if (!m || !moves) return;
-  const to = +m.replace(/,/g, ''), dp = (m.split('.')[1] || '').length;
-  stops.get(b)?.();
-  stops.set(b, tween(ms, (p) => { b.textContent = p === 1 ? text : text.replace(m, (to * p).toLocaleString('en-GB', { minimumFractionDigits: dp, maximumFractionDigits: dp })); }));
-};
-window.site = { hold, tween, play, scene, countUp, moves };
+window.site = { hold, moves };
 
 // Theme: follows the device until the visitor chooses.
 const mode = $('theme-toggle');
@@ -54,16 +41,9 @@ if (location.hash) addEventListener('load', () => setTimeout(() => { reveal(); }
 document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', () => { if (a.hash === location.hash) reveal(); }));
 addEventListener('beforeprint', () => document.querySelectorAll('.fold').forEach((d) => { d.removeAttribute('name'); d.open = true; }));
 
-// Workflow race, chart bars and headline figures.
+// Workflow race.
 const race = $('race');
 if (race) { if (moves) race.classList.add('wait'); scene(race, play, .35); $('again')?.addEventListener('click', () => play(race)); }
-document.querySelectorAll('.pc,.rd,.dashboard,.cr-panel,.tm-panel,.explorer,.tz,.wm-steps').forEach((e) => { if (!moves) return; e.classList.add('wait'); scene(e, play, .12); });
-document.querySelectorAll('.case-kpis').forEach((e) => scene(e, () => e.querySelectorAll('strong').forEach((b, i) => countUp(b, 700 + i * 120)), .4));
-document.querySelectorAll('.fold h2').forEach((h) => { if (!moves) return; h.classList.add('wait'); scene(h, () => h.classList.remove('wait'), .6); });
-document.querySelectorAll('.habit>summary').forEach((e) => { if (!moves || still) return; e.classList.add('wait'); scene(e, () => e.classList.remove('wait'), .3); });
-document.querySelectorAll('.triobody').forEach((e) => { if (!moves || still) return; e.classList.add('wait'); scene(e, play, .2); });
-// Circular icon links send out three short rings the first time each one is seen.
-document.querySelectorAll('.orb').forEach((e) => scene(e, () => e.classList.add('seen'), .8));
 // Wide tables that scroll sideways can be reached and scrolled with a keyboard.
 const reach = () => document.querySelectorAll('main .table-wrap, main .pm-wrap, main .scroll, main .body > div').forEach((e, i) => {
   if (!/auto|scroll/.test(getComputedStyle(e).overflowX)) return;

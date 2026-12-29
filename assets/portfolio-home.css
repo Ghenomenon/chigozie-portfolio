@@ -4,8 +4,8 @@ section{padding-top:var(--gap)}
 .top{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,5fr);gap:24px 64px;align-items:end;margin-bottom:clamp(24px,2.8vw,40px)}
 .top .lead{margin-bottom:18px}
 .kitrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:18px}.kit{display:flex;gap:8px}
-.kit button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 13px;border:1px solid var(--edge);border-radius:9px;background:var(--pane);font:500 .9688rem/1.1 var(--head);color:var(--ink);cursor:pointer;transition:background-color .2s,color .2s}
-.kit .ic{color:var(--muted)}.kit button:hover{background:var(--sheet)}.kit button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}.kit button[aria-pressed=true] .ic{color:inherit}
+.kit button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 13px;border:1px solid var(--edge);border-radius:8px;background:var(--pane);font:500 .9688rem/1.1 var(--head);color:var(--ink);cursor:pointer;transition:background-color .2s,color .2s}
+.kit .ic{color:var(--muted)}.kit button:hover{background:var(--well)}.kit button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}.kit button[aria-pressed=true] .ic{color:inherit}
 .row,.grp{transition:opacity .3s}.idx.pick .row:not(.hit){opacity:.42}.idx.pick .grp{opacity:.6}.idx.pick .row.hit button{box-shadow:inset 4px 0 var(--hot)}
 .idx{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:36px repeat(3,minmax(58px,1fr)) 48px repeat(2,minmax(58px,1fr)) 48px repeat(2,minmax(58px,1fr));overflow:clip}
 .grp{grid-column:1;padding-inline:20px;align-self:end;padding-bottom:9px;font-size:1rem;letter-spacing:-.01em;line-height:1.1;color:var(--ink);border-bottom:1px solid var(--quiet)}
@@ -75,24 +75,9 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:28px;height:28px;m
 #skills .triobody{padding-top:clamp(20px,2.2vw,30px)}#skills .chap{margin-bottom:18px}#skills .trio>div{display:flex;flex-direction:column;align-items:flex-start}#skills .trio .go{margin-top:auto}
 #kitnote:empty{margin:0;padding:0;min-height:0}.kitrow:has(#kitnote:empty){gap:0}
 
-/* Magenta is kept for the main button, the selected case and the key bar. Everything else is neutral here. */
-.trio .ic,.habit>summary :is(h2,h3) .ic{color:var(--muted)}.dots li::before{background:var(--quiet)}.habit[open]>summary p{color:var(--muted)}
-.go,.panel a.go,.say2 a.go{display:inline-block;padding-block:12px;line-height:1.25;text-decoration-color:var(--quiet)}.go .ic,.trio .go .ic{display:inline-block;width:18px;height:18px;margin-left:8px;vertical-align:-4px;color:inherit}
-.chap .lead{line-height:1}.side .go{white-space:nowrap}
-@media(max-width:899px){.block.side{grid-template-columns:minmax(0,1fr)}.side .go{white-space:normal}}
-
-/* Ledger look: solid paper, ruled lines, figures in mono. No glass, no shadows. */
-:root{--paper:light-dark(#f7f6f3,#141412);--sheet:light-dark(#fdfcfa,#1b1a18);--well:light-dark(#eeece7,#262522);
---ink:light-dark(#1b1a18,#ecebe6);--text:light-dark(#3b3936,#c9c6bf);--muted:light-dark(#66625b,#a09c93);--quiet:light-dark(#8b867d,#807c73);
---rule:light-dark(#dad7d0,#35332f);--edge:var(--rule);--glass:var(--sheet);--pane:var(--sheet);--r:12px;--gap:clamp(64px,7vw,104px)}
-.glass,.mast{box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}.mast,footer{background:var(--paper)}
-.btn,.kit button,.kit .slide{border-radius:8px}.btn:not(.main):hover,.kit button:hover,.row button:hover,.again:hover{background:var(--well)}
-.idx .panel{border-left:1px solid var(--rule)}.idx{background:var(--paper)}.row button[aria-expanded=true]{background:var(--well)}
-/* Skills, approach and tools sit on the page between rules, like rows in a book. */
+.chap .lead{line-height:1}
+.idx{background:var(--paper)}.idx .panel{border-left:1px solid var(--rule)}.row button:hover,.row button[aria-expanded=true]{background:var(--well)}
 #skills .chap{margin-bottom:0}#skills .triobody{padding:28px 0 0}
-.habit{margin:0;border-bottom:1px solid var(--rule)}.habit>summary{min-height:76px;padding:16px 0}.habit>summary .chev{margin-right:-6px}.habit>summary:hover .chev{background:var(--well)}
-.habit .block{padding:8px 0 36px}.habit .triobody{padding:8px 0 24px}.fold>summary:focus-visible{border-radius:8px}
-.flow{border:1px solid var(--rule)}
 /* Discount model */
 .lab{--on-band:var(--ink);--on-band-2:var(--muted);--band-2:color-mix(in oklab,var(--ink) 11%,transparent);--band-hot:var(--fill);background:var(--sheet);border-color:var(--rule);box-shadow:none}
 .lab .bar{background:var(--quiet)}:root .seg input:checked+label{background:var(--ink);color:var(--paper)}
