@@ -277,3 +277,14 @@ test('a move starts slowly, lands faster, and cards stay small as they pass', ()
   assert.ok(Math.abs(f(.65) - .5) < .001, 'halfway at 65% of the time');
   assert.equal(depth(0), 1); assert.equal(depth(.5), 0); assert.equal(depth(1), 0);
 });
+
+test('shared parts serve Sponsor Radar too: many places, other lanes, a search in the day', () => {
+  const j = { location: 'Near NE6 and 1 more', locations: ['Near NE6', 'London'], workMode: 'onsite' };
+  assert.deepEqual(groupByPlace([j], spots).groups.map((g) => g.jobs.length), [1, 1]);
+  const jobs = [{ id: 'a', company: 'A', score: 3.1, posted: '2026-12-01' }, { id: 'b', company: 'B', score: 3, posted: '2026-12-02' }];
+  const lanes = [{ why: 'Any', ok: () => true, by: (a, b) => b.score - a.score }];
+  const one = picksFor('2026-12-29 data', null, jobs, { lanes, good: 3 });
+  assert.deepEqual(one.picks, [{ id: 'a', why: 'Any' }]);
+  assert.deepEqual(picksFor('2026-12-29 care', one, jobs, { lanes, good: 3 }).picks, one.picks, 'a new search does not use up the old picks');
+  assert.deepEqual(blocks('Pay &#163;13.10 &amp; more'), [{ text: 'Pay £13.10 & more' }]);
+});

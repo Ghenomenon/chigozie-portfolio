@@ -1,9 +1,12 @@
 // The details of one role: the facts, why it scored as it did, and the advert to read. Apply sits here, once there is something to go on.
 import { el, icon, busy } from './ui.mjs';
 
+const SIGNS = { amp: '&', pound: '£', nbsp: ' ', quot: '"', apos: "'", lt: '<', gt: '>', ndash: '–', mdash: '–', rsquo: '’', lsquo: '‘', bull: '•' };
+const plain = (s) => String(s || '').replace(/&(?:#(\d+)|([a-z]+));/gi, (m, n, w) => (n ? String.fromCodePoint(Math.min(Number(n), 0x10ffff)) : SIGNS[w.toLowerCase()] ?? m));
+
 // Adverts arrive as plain text. Bullets become lists, and one long block is broken into short paragraphs.
 export function blocks(text) {
-  const lines = String(text || '').split(/\n+/).map((s) => s.trim()).filter(Boolean);
+  const lines = plain(text).split(/\n+/).map((s) => s.trim()).filter(Boolean);
   const parts = [];
   for (const line of lines) {
     const bullet = /^[-*•·▪]\s+(.*)/.exec(line);
@@ -22,10 +25,10 @@ export function blocks(text) {
 
 // The first words of an advert that say something, without the headings that adverts tend to start with.
 export function opening(text, title = '') {
-  let t = String(text || '').replace(/\s+/g, ' ').trim();
+  let t = plain(text).replace(/\s+/g, ' ').trim();
   for (let n = 0; n < 3; n += 1) {
     if (title && t.toLowerCase().startsWith(title.toLowerCase())) t = t.slice(title.length).replace(/^[\s:\-–.,|]+/, '');
-    t = t.replace(/^(job description|job summary|job title|job purpose|role overview|overview|description|summary|about the role|about the job|the role|the opportunity|who we are|about us)\b\s*[:\-–.]*\s*(?=[A-Z£])/i, '');
+    t = t.replace(/^(job description|job summary|job title|job purpose|role overview|overview|description|summary|about the role|about the job|the role|the opportunity|more about the role|who we are|about us)\b\s*[:\-–.]*\s*(?=[A-Z£])/i, '');
   }
   return t.length > 24 ? t.slice(0, 220) : '';
 }
@@ -43,7 +46,7 @@ async function readAdvert(j) {
   } catch { return false; }
 }
 
-// `view(job)` gives the parts the app already draws on its cards: { pay, hourly, chips, reasons, tracked }.
+// `view(job)` gives the parts the app already draws on its cards: { pay, hourly, chips, reasons, notes, tracked }.
 export function rolePage(dialog, { view, onApply, onStatus, close }) {
   const body = dialog.querySelector('.role-body'), foot = dialog.querySelector('.role-foot');
   let job = null;
@@ -57,6 +60,7 @@ export function rolePage(dialog, { view, onApply, onStatus, close }) {
       el('p', { class: 'pay' }, el('strong', { text: v.pay }), v.hourly ? el('span', { class: 'alt', text: ` ${v.hourly}` }) : null),
       v.chips,
       v.reasons.length ? el('ul', { class: 'reasons' }, ...v.reasons.map((r) => el('li', { text: r }))) : null,
+      ...(v.notes || []).map((t) => el('p', { class: 'hint', text: t })),
     ].filter(Boolean));
     foot.replaceChildren(
       el('button', { type: 'button', class: 'btn primary', text: 'Apply', onclick: () => onApply(job) }), mark,

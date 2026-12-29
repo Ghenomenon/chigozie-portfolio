@@ -870,3 +870,20 @@ test('the rewrite prompt keeps the facts and separates keywords the person vouch
   for (const part of ['ORIGINAL', 'TAILORED', 'LETTER', 'Do not invent', DOC_MARKERS.cv, DOC_MARKERS.letter]) assert.ok(p.includes(part), part);
   assert.ok(!keywordsPrompt({ job: { title: 'A', company: 'B' }, keywords: [{ word: 'SQL', confirmed: false }] }).includes('I confirm'), 'no vouching line when there is nothing to vouch for');
 });
+
+test('picks: someone who needs sponsorship gets a likely sponsor, everyone else the best starting pay', async () => {
+  const { lanesFor, searchKey, closing, isNarrow } = await import('./picks.mjs');
+  const base = { needsSponsorship: false, roles: [], exclude: [], regions: [] };
+  assert.equal(lanesFor(base, null)[1].why, 'Best starting pay');
+  const lane = lanesFor({ ...base, needsSponsorship: true }, null)[1];
+  assert.equal(lane.why, 'Sponsor on the list');
+  assert.equal(lane.ok({ title: 'Data Analyst', company: 'Acme', sponsorLicence: 'licensed' }), true);
+  assert.equal(lane.ok({ title: 'Data Analyst', company: 'Acme', sponsorLicence: 'not-found' }), false);
+  assert.notEqual(searchKey(base), searchKey({ ...base, needsSponsorship: true }));
+  assert.equal(closing({ expires: '2026-12-29' }, '2026-12-29'), 'Closes today');
+  assert.equal(closing({ expires: '2027-01-02' }, '2026-12-29'), 'Closes in 4 days');
+  assert.equal(closing({ expires: '2026-12-01' }, '2026-12-29'), '');
+  assert.equal(closing({}, '2026-12-29'), '');
+  assert.equal(isNarrow({ title: 'Female Support Worker' }), true);
+  assert.equal(isNarrow({ title: 'Support Worker' }), false);
+});

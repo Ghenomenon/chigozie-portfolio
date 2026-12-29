@@ -24,18 +24,21 @@ export function groupByPlace(jobs, places) {
   const towns = new Map();
   let unplaced = 0;
   for (const j of jobs) {
-    const t = j.workMode === 'remote' ? null : townOf(j.location, places);
-    if (!t) { unplaced += 1; continue; }
-    const key = t.at.join();
-    if (!towns.has(key)) towns.set(key, { at: t.at, name: null, jobs: [] });
-    const g = towns.get(key);
-    g.name ||= t.name;
-    g.jobs.push(j);
+    // An advert may name several places. It gets a pin at each one.
+    const spots = j.workMode === 'remote' ? [] : (j.locations?.length ? j.locations : [j.location]).map((l) => townOf(l, places)).filter(Boolean);
+    if (!spots.length) { unplaced += 1; continue; }
+    for (const t of spots) {
+      const key = t.at.join();
+      if (!towns.has(key)) towns.set(key, { at: t.at, name: null, jobs: [] });
+      const g = towns.get(key);
+      g.name ||= t.name;
+      if (!g.jobs.includes(j)) g.jobs.push(j);
+    }
   }
   const groups = [];
   for (const t of [...towns.values()].sort((a, b) => Boolean(b.name) - Boolean(a.name) || b.jobs.length - a.jobs.length)) {
     const near = groups.map((g) => [milesBetween(g.at, t.at), g]).filter(([d]) => d < JOIN_MILES).sort((a, b) => a[0] - b[0])[0];
-    if (near) { near[1].jobs.push(...t.jobs); near[1].towns += 1; } else groups.push({ at: t.at, name: titled(t.name || 'Other area'), jobs: [...t.jobs], towns: 1 });
+    if (near) { near[1].jobs.push(...t.jobs.filter((j) => !near[1].jobs.includes(j))); near[1].towns += 1; } else groups.push({ at: t.at, name: titled(t.name || 'Other area'), jobs: [...t.jobs], towns: 1 });
   }
   groups.sort((a, b) => b.jobs.length - a.jobs.length);
   return { groups, unplaced };

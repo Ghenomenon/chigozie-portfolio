@@ -1,654 +1,909 @@
-import {
-  DEFAULT_PROFILE, collapseDuplicates, matchesProfile, scoreJob, belowSponsorThreshold, isRecruiter, isHardToSponsor, normalisePay, belowMinimumWage, explainFilters, familyOf, distanceMiles, manualJob, guessFromUrl,
-} from './scripts/lib.mjs';
+import { el, moving, chevron, icon, announce, countTo, flip, toast, openMenu, dismissMenu, glide, setFold, holdButton, namePill, rollTo, fault, busy, copied, shrinkingHeader, pullToRefresh, canGrow, grow } from '../jobs/scripts/ui.mjs';
+import { payControl, payFits, payLabel, isOpen } from '../jobs/scripts/pay.mjs';
+import { drawMap, townOf } from '../jobs/scripts/map.mjs';
+import { picksFor, because, partOfDay } from '../jobs/scripts/today.mjs';
+import { rolePage, advertOf, opening } from '../jobs/scripts/role.mjs';
+import { peek } from '../jobs/scripts/peek.mjs';
+import { trackerSummary, dayKey } from '../jobs/scripts/progress.mjs';
+import { DEFAULT_PROFILE, collapseDuplicates, matchesProfile, scoreJob, belowSponsorThreshold, isRecruiter, isHardToSponsor, normalisePay, belowMinimumWage, explainFilters, familyOf, milesBetween, manualJob, guessFromUrl } from './scripts/lib.mjs';
 import { initApplySheet, showWriter } from './scripts/apply-sheet.mjs';
+import { certificate } from './scripts/certificate.mjs';
+import { lanesFor, searchKey, closing, isNarrow } from './scripts/picks.mjs';
 
-const STATUSES = ['Saved', 'Applied', 'Interview', 'Offer', 'Rejected', 'Not interested'];
-const store = {
-  get(key, fallback) {
-    try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
-  },
-  set(key, value) {
-    try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode */ }
-  },
-  remove(key) { try { localStorage.removeItem(key); } catch { /* ignore */ } },
-};
+(() => {
 
-let allJobs = [];          // the shared feed
-let view = [];             // jobs that match this user's profile, scored
-let thresholds = null;
-let profile = store.get('sr.profile', null);
-let tracker = store.get('sr.tracker', {});   // id -> { status, job, applied? }
-let seen = new Set(store.get('sr.seen', []));
-let tab = 'today';
-let defaultCv = '';
-let fam = 'all';                       // kind-of-work pill on the All tab
-let didFirstRender = false;
-let places = null;                     // rough coordinates for postcode districts and towns (data/places.json)
-let near = store.get('sr.near', { on: false, miles: 25 });   // the Near me filter
-let where = store.get('sr.where', null);                     // [lat, lon] of this phone, rounded to about 1 km. Never leaves the phone.
-let animateUntil = 0;                  // cards settle in only for a moment after a deliberate change
-const replay = () => { animateUntil = performance.now() + 900; };
+  const STATUSES = ['Saved', 'Applied', 'Interview', 'Offer', 'Rejected', 'Not interested'];
+  const store = {
+    get(key, fallback) {
+      try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
+    },
+    set(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode */ }
+    },
+  };
 
-const $ = (id) => document.getElementById(id);
-const list = (s) => String(s || '').split(/[,\n]/).map((x) => x.trim()).filter(Boolean);
-const num = (s) => { const n = Number(String(s).replace(/[^\d.]/g, '')); return Number.isFinite(n) && n > 0 ? n : 0; };
+  let feed = [];                        // every role in the shared feed
+  let jobs = [];                        // the ones that match this person's search, scored
+  let thresholds = null;
+  let profile = store.get('sr.profile', null);
+  let meta = {};
+  let tracker = store.get('sr.tracker', {});   // id -> { status, note, job snapshot }
+  let seen = new Set(store.get('sr.seen', []));
+  let tab = 'today';
+  let places = null;                    // rough coordinates for postcode districts and towns (data/places.json)
+  let near = store.get('sr.near', { on: false, miles: 25 });   // the Near me filter
+  let where = store.get('sr.where', null);                     // [lat, lon] of this phone, rounded to about 1 km. Never leaves the phone.
 
-function el(tag, props = {}, ...kids) {
-  const n = document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) {
-    if (k === 'class') n.className = v;
-    else if (k === 'text') n.textContent = v;
-    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
-    else n.setAttribute(k, v);
+  const $ = (id) => document.getElementById(id);
+
+  const profileOf = () => ({ ...DEFAULT_PROFILE, ...(profile || {}) });
+  const list = (t) => String(t || '').split(/[,\n]/).map((x) => x.trim()).filter(Boolean);
+  const num = (t) => { const n = Number(String(t).replace(/[^\d.]/g, '')); return Number.isFinite(n) && n > 0 ? n : 0; };
+
+  // The feed, cut down to this person's search and scored against it.
+  function match() {
+    const p = profileOf();
+    jobs = feed.filter((j) => matchesProfile(j, p)).map((j) => ({ ...j, ...scoreJob(j, p, thresholds) }));
+    payUi?.draw(jobs);
   }
-  for (const kid of kids) if (kid) n.append(kid);
-  return n;
-}
 
-const safeUrl = (u) => (/^https:\/\//i.test(u) ? u : '#');
-const gbp = (n) => '£' + Math.round(n).toLocaleString('en-GB');
+  const safeUrl = (u) => (/^https:\/\//i.test(u) ? u : '#');
+  const gbp = (n) => '£' + Math.round(n).toLocaleString('en-GB');
 
-const RATE_WORDS = { hour: 'an hour', day: 'a day', week: 'a week' };
-const money = (n) => '£' + (Math.round(n * 100) % 100 === 0 ? Math.round(n).toLocaleString('en-GB') : n.toFixed(2));
-const range = (lo, hi, f) => (lo && hi && lo !== hi ? `${f(lo)} to ${f(hi)}` : f(lo || hi));
+  const money = (n) => '£' + (Math.round(n * 100) % 100 === 0 ? Math.round(n).toLocaleString('en-GB') : n.toFixed(2));
+  const range = (lo, hi, f) => (lo && hi && lo !== hi ? `${f(lo)} to ${f(hi)}` : f(lo || hi));
 
-// Pay as the advert quoted it (main), with the other form beside it (alt).
-function salaryParts(j) {
-  const unit = j.salaryUnit;
-  if (unit && unit !== 'year') {
-    const top = j.salaryMax || j.salaryMin;
-    return { main: `${range(j.rateMin, j.rateMax, money)} ${RATE_WORDS[unit]}`, alt: `(about ${gbp(top)} a year)` };
+  const RATE_WORDS = { hour: 'an hour', day: 'a day', week: 'a week' };
+  // Pay as the advert quoted it (main), with the other form beside it (alt).
+  function salaryParts(j) {
+    const unit = j.salaryUnit;
+    if (unit && unit !== 'year') return { main: `${range(j.rateMin, j.rateMax, money)} ${RATE_WORDS[unit]}`, alt: `(about ${gbp(j.salaryMax || j.salaryMin)} a year)` };
+    if (j.salaryMin || j.salaryMax) {
+      return {
+        main: `${range(j.salaryMin, j.salaryMax, gbp)} a year`,
+        alt: `(about ${range(j.salaryMin && j.salaryMin / 1950, j.salaryMax && j.salaryMax / 1950, money)} an hour)`,
+      };
+    }
+    return { main: 'Pay not stated', alt: '' };
   }
-  if (j.salaryMin || j.salaryMax) {
-    return {
-      main: `${range(j.salaryMin, j.salaryMax, gbp)} a year`,
-      alt: `(about ${range(j.salaryMin && j.salaryMin / 1950, j.salaryMax && j.salaryMax / 1950, money)} an hour)`,
+  // The same pay on two short lines, for a pick.
+  function payPair(j) {
+    const rated = j.salaryUnit && j.salaryUnit !== 'year', f = rated ? money : gbp;
+    const lo = rated ? j.rateMin || j.rateMax : j.salaryMin || j.salaryMax, hi = (rated ? j.rateMax : j.salaryMax) || lo;
+    if (!lo) return ['Pay', 'not stated'];
+    return hi > lo ? [f(lo), `to ${f(hi)}${rated ? ` ${RATE_WORDS[j.salaryUnit]}` : ''}`] : [f(lo), rated ? RATE_WORDS[j.salaryUnit] : 'a year'];
+  }
+  const salaryText = (j) => { const { main, alt } = salaryParts(j); return alt ? `${main} ${alt}` : main; };
+  const shortDate = (iso) => {
+    const d = new Date(`${iso}T00:00:00Z`);
+    return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  };
+
+  function latestFirstSeen() {
+    return feed.reduce((m, j) => (j.firstSeen && j.firstSeen > m ? j.firstSeen : m), '');
+  }
+  const todayJobs = () => {
+    const d = latestFirstSeen();
+    return jobs.filter((j) => j.firstSeen === d && !isHidden(j));
+  };
+  const isHidden = (j) => tracker[j.id]?.status === 'Not interested';
+
+  // Saves a status at once and offers a way back. `quiet` is for the Apply page, which shows its own message.
+  function setStatus(job, status, { quiet = false } = {}) {
+    const before = tracker[job.id];
+    if ((before?.status || '') === status) return;
+    if (!status) delete tracker[job.id];
+    else tracker[job.id] = { ...before, status, job, ...(status === 'Applied' && !before?.applied ? { applied: dayKey() } : {}) };
+    saveTracker();
+    if (quiet) return;
+    const undo = () => {
+      if (before) tracker[job.id] = before; else delete tracker[job.id];
+      saveTracker();
+      const back = cardOf(job.id);
+      if (back && moving()) back.animate([{ backgroundColor: 'var(--tint)' }, { backgroundColor: 'var(--card)' }], { duration: 700, easing: 'ease-out' });
     };
+    if (status === 'Not interested') toast('Role hidden', { undo, undone: 'Role is back', countdown: true });
+    else if (!status) toast('Removed from your Tracker', { undo, undone: 'Back in your Tracker', countdown: true });
+    else toast(status === 'Saved' ? 'Saved to your Tracker' : `Marked as ${status}`, { undo, undone: 'Changed back' });
   }
-  return { main: 'Pay not stated', alt: '' };
-}
-const salaryText = (j) => { const { main, alt } = salaryParts(j); return alt ? `${main} ${alt}` : main; };
-const shortDate = (iso) => {
-  const d = new Date(`${iso}T00:00:00Z`);
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-};
-
-// ---------- profile and filtering ----------
-
-function recompute() {
-  const p = { ...DEFAULT_PROFILE, ...(profile || {}) };
-  view = allJobs
-    .filter((j) => matchesProfile(j, p))
-    .map((j) => ({ ...j, ...scoreJob(j, p, thresholds) }))
-    .sort((a, b) => b.score - a.score || (b.posted > a.posted ? 1 : -1));
-}
-
-const latestFirstSeen = () => allJobs.reduce((m, j) => (j.firstSeen && j.firstSeen > m ? j.firstSeen : m), '');
-const isHidden = (j) => tracker[j.id]?.status === 'Not interested';
-const todayJobs = () => {
-  const d = latestFirstSeen();
-  return view.filter((j) => j.firstSeen === d && !isHidden(j));
-};
-
-function setStatus(job, status) {
-  if (!status) delete tracker[job.id];
-  else {
-    const applied = status === 'Applied' ? (tracker[job.id]?.applied || new Date().toISOString().slice(0, 10)) : tracker[job.id]?.applied;
-    tracker[job.id] = { status, job, ...(applied ? { applied } : {}) };
-  }
-  store.set('sr.tracker', tracker);
-  render();
-}
-
-// ---------- cards ----------
-
-function card(j, { fresh = false } = {}) {
-  const t = tracker[j.id];
-  const p = profile || DEFAULT_PROFILE;
-  const fitClass = j.score >= 3.8 ? 'hi' : j.score < 2.5 ? 'lo' : '';
-  const chips = el('div', { class: 'chips' });
-  const miles = nearActive() && j.workMode !== 'remote' ? distanceMiles(j, where, places) : null;
-  if (miles !== null) chips.append(el('span', { class: 'chip', title: 'Straight-line distance from you to the place in the advert. Roads are longer.', text: miles < 1 ? 'Under a mile away' : `${Math.round(miles)} mi away` }));
-  if (j.workMode !== 'onsite') chips.append(el('span', { class: 'chip good', text: j.workMode === 'remote' ? 'Remote' : 'Hybrid' }));
-  if (isRecruiter(j)) chips.append(el('span', { class: 'chip warn', title: 'A recruiter advertises for clients. Its licence says little about the real employer.', text: 'Recruiter · ask who the employer is' }));
-  else if (j.sponsorLicence === 'licensed') chips.append(el('span', { class: 'chip good', text: 'Licensed sponsor' }));
-  else if (j.sponsorLicence === 'not-found') chips.append(el('span', { class: 'chip warn', text: 'Not on register' }));
-  else chips.append(el('span', { class: 'chip warn', text: 'Sponsor unchecked' }));
-  if (j.sponsorship === 'offered') chips.append(el('span', { class: 'chip good', text: 'Advert mentions sponsorship' }));
-  if (p.needsSponsorship && isHardToSponsor(j) && j.sponsorship !== 'offered') chips.append(el('span', { class: 'chip warn', title: thresholds?.lowSkill?.text || 'Check the occupation code on gov.uk.', text: 'Rarely sponsored · check gov.uk' }));
-  if (belowMinimumWage(j, thresholds)) chips.append(el('span', { class: 'chip warn', title: 'Compared with the over-21 rate. Part-time or unstated hours can make this wrong.', text: `Below the minimum wage (${money(thresholds.minimumWage.over21)} an hour)` }));
-  if (p.needsSponsorship && belowSponsorThreshold(j, thresholds)) chips.append(el('span', { class: 'chip warn', text: 'Pay may be below visa threshold' }));
-  if (t?.applied) chips.append(el('span', { class: 'chip done', text: `Applied ${t.applied}` }));
-  const isNew = fresh && j.firstSeen === latestFirstSeen() && !t;
-  if (isNew) chips.append(el('span', { class: 'chip new', text: 'New' }));
-
-  const select = el('select', { 'aria-label': 'Status', onchange: (e) => setStatus(j, e.target.value) },
-    el('option', { value: '', text: 'Not tracked' }),
-    ...STATUSES.map((s) => el('option', { value: s, text: s })));
-  select.value = t?.status || '';
-
-  const { main, alt } = salaryParts(j);
-  const payClass = 'pay' + (j.salaryMin || j.salaryMax ? '' : ' none');
-
-  return el('article', { class: 'card job' + (isNew ? ' is-new' : '') },
-    el('div', { class: 'head' },
-      el('div', {},
-        el('h2', { text: j.title }),
-        el('p', { class: 'co', text: j.company }),
-        el('p', { class: 'where', text: j.location || 'UK' })),
-      j.score === undefined ? null : el('div', { class: 'fit ' + fitClass, title: 'Fit out of 5', text: j.score.toFixed(1) })),
-    el('p', { class: payClass }, el('strong', { text: main }), alt ? document.createTextNode(' ') : null, alt ? el('span', { class: 'alt', text: alt }) : null),
-    chips,
-    el('p', { class: 'why', text: (j.reasons || []).join(' · ') }),
-    el('p', { class: 'src', text: `${j.source}, posted ${shortDate(j.posted)}` }),
-    el('div', { class: 'actions' },
-      el('button', { class: 'btn primary', type: 'button', onclick: () => openApply(j), text: 'Apply' }),
-      el('a', { class: 'adv', href: safeUrl(j.url), target: '_blank', rel: 'noopener noreferrer', text: 'Advert' }),
-      select));
-}
-
-function fill(container, items, emptyText, opts = {}) {
-  container.replaceChildren();
-  if (!items.length) { container.append(el('p', { class: 'empty', text: emptyText })); return; }
-  items.forEach((j, i) => {
-    const c = card(j, opts);
-    c.style.setProperty('--i', Math.min(i, 7));
-    container.append(c);
-  });
-  if (performance.now() < animateUntil) {
-    container.classList.add('enter');
-    setTimeout(() => container.classList.remove('enter'), 1100);
-  }
-}
-
-function renderToday() {
-  const c = $('today-list');
-  c.replaceChildren();
-  const found = applyNear(todayJobs());
-  const items = found.list;
-  if (tab === 'today') renderNearNote(found);
-  c.append(el('h3', { text: `New today (${items.length})${nearActive() ? ', nearest first' : ''}` }));
-  const holder = el('div');
-  fill(holder, items, profile
-    ? 'Nothing new that matches your search. Check back after the morning update, or widen your search in Settings.'
-    : 'Set up your search to see roles.', { fresh: true });
-  c.append(holder);
-}
-
-const FAMILY_LABELS = [
-  ['all', 'All'],
-  ['analyst', 'Analyst'],
-  ['support-care', 'Care'],
-  ['service-admin', 'Service and admin'],
-  ['warehouse', 'Warehouse'],
-  ['hospitality-retail', 'Hospitality and retail'],
-];
-
-function renderFchips() {
-  const box = $('fchips');
-  const counts = { all: view.filter((j) => !isHidden(j)).length };
-  for (const j of view) if (!isHidden(j)) counts[familyOf(j)] = (counts[familyOf(j)] || 0) + 1;
-  box.replaceChildren();
-  for (const [key, label] of FAMILY_LABELS) {
-    if (key !== 'all' && !counts[key]) continue;
-    const b = el('button', { type: 'button', class: 'fchip' + (fam === key ? ' on' : ''), 'aria-pressed': String(fam === key), onclick: () => { fam = key; replay(); renderAll(); } }, document.createTextNode(label), el('small', { text: String(counts[key] || 0) }));
-    box.append(b);
-  }
-  if (fam !== 'all' && !counts[fam]) fam = 'all';
-}
-
-const profileOf = () => ({ ...DEFAULT_PROFILE, ...(profile || {}) });
-const nearActive = () => Boolean(near.on && where && places);
-const distanceOf = (j) => {
-  if (j.workMode === 'remote') return 1e6;               // remote roles have no distance, so they follow the nearby ones
-  const d = distanceMiles(j, where, places);
-  return d === null ? Infinity : d;
-};
-
-// Applies Near me to a list: drops what is too far or cannot be placed, then sorts nearest first.
-function applyNear(list) {
-  if (!nearActive()) return { list, tooFar: 0, unplaced: 0 };
-  let tooFar = 0, unplaced = 0;
-  const kept = list.filter((j) => {
-    if (j.workMode === 'remote') return true;
-    const d = distanceMiles(j, where, places);
-    if (d === null) { unplaced += 1; return false; }
-    if (d > near.miles) { tooFar += 1; return false; }
-    return true;
-  });
-  const sorted = kept.map((j, i) => [j, i]).sort((a, b) => distanceOf(a[0]) - distanceOf(b[0]) || a[1] - b[1]).map((x) => x[0]);
-  return { list: sorted, tooFar, unplaced };
-}
-
-function renderNearNote(counts = {}) {
-  $('near-row').hidden = !near.on && !nearNote;           // a refusal stays visible even though the filter is off
-  $('f-near').checked = near.on;
-  $('f-miles').value = String(near.miles);
-  $('f-miles').parentElement.hidden = $('near-update').hidden = !near.on;
-  if (nearNote) { $('near-note').textContent = nearNote; return; }
-  if (!near.on) { $('near-note').textContent = ''; return; }
-  if (!where) { $('near-note').textContent = 'Waiting for your location.'; return; }
-  const bits = [`Measured from where you are now, as a straight line. Your location stays on this phone.`];
-  if (counts.tooFar) bits.push(`${counts.tooFar} are further away.`);
-  if (counts.unplaced) bits.push(`${counts.unplaced} name a place we cannot measure, so they are hidden.`);
-  $('near-note').textContent = bits.join(' ');
-}
-let nearNote = '';
-
-async function loadPlaces() {
-  if (places) return places;
-  try { const r = await fetch('data/places.json'); if (r.ok) places = await r.json(); } catch { /* offline */ }
-  return places;
-}
-
-// Asks the phone where it is. The answer is rounded to about 1 km and kept only on this phone.
-function locate({ quiet = false } = {}) {
-  return new Promise((resolve) => {
-    if (!('geolocation' in navigator)) { nearNote = 'This browser cannot share a location.'; resolve(false); return; }
-    if (!quiet || !where) { nearNote = 'Finding your location…'; renderNearNote(); }
-    navigator.geolocation.getCurrentPosition((pos) => {
-      where = [Math.round(pos.coords.latitude * 100) / 100, Math.round(pos.coords.longitude * 100) / 100];
-      store.set('sr.where', where);
-      nearNote = '';
-      resolve(true);
-    }, (err) => {
-      if (quiet && where) { nearNote = ''; resolve(false); return; }   // keep the last position
-      nearNote = err.code === 1
-        ? 'Location is off for this app. On iPhone, open Settings, Privacy and Security, Location Services, then allow it for Safari Websites.'
-        : 'Could not find your location. Try again outdoors or with Wi-Fi on.';
-      resolve(false);
-    }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 10 * 60 * 1000 });
-  });
-}
-
-async function setNear(on) {
-  near = { ...near, on };
-  store.set('sr.near', near);
-  if (on) {
-    await loadPlaces();
-    if (!places) { near.on = false; store.set('sr.near', near); nearNote = 'The place list did not load. Check your connection.'; renderNearNote(); return; }
-    if (!(await locate()) && !where) { near.on = false; store.set('sr.near', near); renderNearNote(); return; }
-  } else nearNote = '';
-  replay();
-  render();
-}
-
-function renderAll() {
-  const q = $('q').value.trim().toLowerCase();
-  const minScore = Number($('f-score').value);
-  $('f-score-out').textContent = minScore.toFixed(1);
-  let items = view.filter((j) => {
-    if (isHidden(j)) return false;
-    if (q && !(`${j.title} ${j.company}`.toLowerCase().includes(q))) return false;
-    if ($('f-remote').checked && j.workMode === 'onsite') return false;
-    if ($('f-pay').checked && !(j.salaryMin || j.salaryMax)) return false;
-    if (fam !== 'all' && familyOf(j) !== fam) return false;
-    return j.score >= minScore;
-  });
-  renderFchips();
-  const near2 = applyNear(items);
-  items = near2.list;
-  if (tab !== 'today') renderNearNote(near2);
-  $('all-count').textContent = `${items.length} of ${view.length} matching roles${nearActive() ? ', nearest first' : ''}`;
-  renderWhy();
-  fill($('list-all'), items, 'No roles match these filters.');
-}
-
-const WHY_LABELS = {
-  words: (n) => `${n} hidden by your words to hide`,
-  sponsorship: (n) => `${n} hidden because the advert says it will not sponsor`,
-  pay: (n) => `${n} hidden by your pay floor`,
-  place: (n) => `${n} are outside your places`,
-  licence: (n) => `${n} are not on the sponsor list`,
-  recruiter: (n) => `${n} are from recruiters`,
-};
-
-// Explains the gap between the feed size in the header and the roles shown.
-function renderWhy() {
-  const p = { ...DEFAULT_PROFILE, ...(profile || {}) };
-  const x = explainFilters(allJobs, p);
-  const matching = x.total - x.hidden.roles;
-  const lines = [`${x.total} roles in the feed, across all kinds of work`];
-  lines.push(p.roles.length
-    ? `${matching} have a title that matches ${p.roles.join(', ')}${p.similarTitles !== false ? ' or similar titles' : ''}`
-    : `${matching} match, because you set no roles`);
-  for (const step of Object.keys(WHY_LABELS)) if (x.hidden[step]) lines.push(WHY_LABELS[step](x.hidden[step]));
-  lines.push(`${x.shown} shown`);
-  $('why-list').replaceChildren(...lines.map((t) => el('li', { text: t })));
-  $('why-summary').textContent = `Why ${x.total - x.shown} of ${x.total} roles are hidden`;
-}
-
-function renderTracker() {
-  const c = $('view-tracker');
-  c.replaceChildren();
-  const entries = Object.values(tracker).filter((t) => t.status !== 'Not interested');
-  if (!entries.length) { c.append(el('p', { class: 'empty', text: 'Nothing tracked yet. Choose a status on any role.' })); return; }
-  for (const s of STATUSES.filter((x) => x !== 'Not interested')) {
-    const group = entries.filter((t) => t.status === s);
-    if (!group.length) continue;
-    c.append(el('h3', { text: `${s} (${group.length})` }));
-    for (const t of group) c.append(card(view.find((j) => j.id === t.job.id) || t.job));
-  }
-}
-
-function renderSummary() {
-  const p = profile;
-  $('search-summary').textContent = p
-    ? [
-      p.roles.length ? `Roles: ${p.roles.join(', ')}` : 'Roles: any analyst title',
-      p.salaryFloor || p.hourlyFloor ? `Pay floor ${[p.salaryFloor && `${gbp(p.salaryFloor)} a year`, p.hourlyFloor && `${money(p.hourlyFloor)} an hour`].filter(Boolean).join(' or ')}` : 'No pay floor',
-      p.regions.length ? `Places: ${p.regions.join(', ')}${p.includeRemote ? ' and remote' : ''}` : 'UK-wide',
-      p.needsSponsorship ? 'Needs sponsorship' : 'No sponsorship needed',
-      p.hideAgencies ? 'Recruiters hidden' : null,
-    ].filter(Boolean).join(' · ')
-    : 'Not set up yet.';
-  $('threshold-note').textContent = thresholds
-    ? `Visa pay thresholds used for the warning chip: new entrant ${gbp(thresholds.newEntrant)}, general ${gbp(thresholds.general)}. Figures from ${thresholds.asOf}. The real threshold depends on the job. Check gov.uk.${thresholds.lowSkill ? ' ' + thresholds.lowSkill.text : ''}${thresholds.minimumWage ? ` Minimum wage used for the flag: ${money(thresholds.minimumWage.over21)} an hour for over-21s, as of ${thresholds.minimumWage.asOf}.` : ''}`
-    : '';
-}
-
-function updateBadges() {
-  const fresh = todayJobs().filter((j) => !seen.has(j.id)).length;
-  const n = $('n-today');
-  n.hidden = !fresh || tab === 'today';
-  n.textContent = fresh;
-  const active = Object.values(tracker).filter((t) => ['Applied', 'Interview', 'Offer'].includes(t.status)).length;
-  $('n-tracker').hidden = !active;
-  $('n-tracker').textContent = active;
-  if ('setAppBadge' in navigator) {
-    (fresh ? navigator.setAppBadge(fresh) : navigator.clearAppBadge()).catch(() => {});
-  }
-}
-
-function render() {
-  recompute();
-  renderToday();
-  renderAll();
-  renderTracker();
-  renderSummary();
-  updateBadges();
-}
-
-const PAGE_TITLES = { today: 'Today', all: 'All roles', tracker: 'Tracker', settings: 'Settings' };
-
-function show(name) {
-  tab = name;
-  for (const b of document.querySelectorAll('.tabs button')) {
-    b.classList.toggle('on', b.dataset.tab === name);
-    if (b.dataset.tab === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
-  }
-  for (const v of document.querySelectorAll('.view')) {
-    const on = v.id === `view-${name}`;
-    v.hidden = !on;
-    v.classList.remove('fade-in');
-    if (on) { void v.offsetWidth; v.classList.add('fade-in'); }
-  }
-  const slot = name === 'today' ? $('today-slot') : name === 'all' ? $('all-slot') : null;
-  if (slot && $('near-box').parentElement !== slot) slot.append($('near-box'));   // one Near me control, shown in whichever tab is open
-  $('page-title').textContent = PAGE_TITLES[name] || name;
-  if (name === 'today') {
-    todayJobs().forEach((j) => seen.add(j.id));
-    store.set('sr.seen', [...seen].slice(-500));
-  }
-  updateBadges();
-  window.scrollTo(0, 0);
-}
-
-async function load() {
-  $('updated').textContent = 'Loading';
-  try {
-    const [jobsRes, thrRes] = await Promise.all([
-      fetch('data/jobs.json', { cache: 'no-cache' }),
-      fetch('data/thresholds.json', { cache: 'no-cache' }).catch(() => null),
-    ]);
-    if (!jobsRes.ok) throw new Error(jobsRes.status);
-    const data = await jobsRes.json();
-    allJobs = collapseDuplicates(data.jobs || []).map(normalisePay);
-    if (thrRes && thrRes.ok) thresholds = await thrRes.json();
-    const when = new Date(data.updated).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
-    $('updated').textContent = `Updated ${when} · ${allJobs.length} roles in feed`
-      + (data.sponsorRegisterChecked ? '' : ' · sponsor check pending');
-  } catch {
-    $('updated').textContent = 'Offline. Showing saved data if any.';
-  }
-  if (!didFirstRender) { didFirstRender = true; replay(); }
-  render();
-}
-
-// ---------- first-run setup and "Your search" ----------
-
-// ---------- add a role by link ----------
-
-let register;   // the packed sponsor register: an ArrayBuffer, null when it cannot be loaded, undefined until tried
-async function loadRegister() {
-  if (register !== undefined) return register;
-  try { const r = await fetch('data/register.bin'); register = r.ok ? await r.arrayBuffer() : null; } catch { register = null; }
-  return register;
-}
-
-function openAdd(prefill = {}) {
-  $('a-url').value = prefill.url || '';
-  $('a-title').value = prefill.title || '';
-  $('a-company').value = '';
-  $('a-place').value = '';
-  $('a-note').textContent = '';
-  if (prefill.url) fillFromLink();
-  const d = $('add-dialog');
-  if (typeof d.showModal === 'function') { if (!d.open) d.showModal(); } else d.setAttribute('open', '');
-}
-
-// A LinkedIn link names the job and the employer. Other links name only the site.
-function fillFromLink() {
-  const g = guessFromUrl($('a-url').value);
-  if (!g) { $('a-note').textContent = $('a-url').value.trim() ? 'This needs to be a link that starts with https.' : ''; return; }
-  const said = [];
-  if (g.title && !$('a-title').value) { $('a-title').value = g.title; said.push('title'); }
-  if (g.company && !$('a-company').value) { $('a-company').value = g.company; said.push('employer'); }
-  $('a-note').textContent = said.length ? `The link gave the ${said.join(' and ')}. Check ${said.length > 1 ? 'them' : 'it'} against the advert.` : `${g.source} does not share the job details in its links. Add the title and employer.`;
-}
-
-$('add-role').addEventListener('click', () => openAdd());
-$('add-close').addEventListener('click', () => $('add-dialog').close());
-$('a-url').addEventListener('input', fillFromLink);
-$('a-paste').addEventListener('click', async () => {
-  try {
-    const text = (await navigator.clipboard.readText()).trim();
-    const url = /https:\/\/\S+/.exec(text)?.[0];
-    if (!url) { $('a-note').textContent = 'The clipboard holds no link. Copy the job link first.'; return; }
-    $('a-url').value = url;
-    fillFromLink();
-  } catch { $('a-note').textContent = 'The phone did not allow pasting. Press and hold in the link box instead.'; }
-});
-
-$('add-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const today = new Date().toISOString().slice(0, 10);
-  const job = manualJob({ url: $('a-url').value.trim(), title: $('a-title').value, company: $('a-company').value, location: $('a-place').value }, today, await loadRegister());
-  if (!/^https:\/\//.test(job.url)) { $('a-note').textContent = 'This needs to be a link that starts with https.'; return; }
-  if (!tracker[job.id]) {
-    tracker[job.id] = { status: 'Saved', job: { ...job, ...scoreJob(job, { ...DEFAULT_PROFILE, ...(profile || {}) }, thresholds) } };
+  function saveTracker() {
     store.set('sr.tracker', tracker);
+    flip(document.querySelector('.view:not([hidden])'), render);
   }
-  $('add-dialog').close();
-  render();
-  show('tracker');
-});
+  const cardOf = (id) => document.querySelector(`.view:not([hidden]) :is(.job, .peek-card)[data-id="${CSS.escape(id)}"]`);
 
-// A link handed to the app: ?add=<link>, or what the Android share sheet sends (url, text and title).
-function takeSharedLink() {
-  const q = new URLSearchParams(location.search);
-  const fromText = (t) => /https:\/\/\S+/.exec(t || '')?.[0];
-  const url = fromText(q.get('add')) || fromText(q.get('url')) || fromText(q.get('text'));
-  if (!url) return false;
-  history.replaceState(null, '', location.pathname);
-  openAdd({ url, title: q.get('title') || '' });
-  return true;
-}
+  function statusMenu(btn, j, before = () => {}) {
+    const now = tracker[j.id]?.status || '';
+    const items = STATUSES.map((s) => ({ value: s, label: s, on: s === now }));
+    if (now) items.push({ value: '', label: 'Stop tracking', apart: true });
+    openMenu(btn, items, (v) => { before(v); setStatus(j, v); }, 'Status');
+  }
 
-function openSetup() {
-  const p = { ...DEFAULT_PROFILE, ...(profile || {}) };
-  $('s-roles').value = p.roles.join(', ');
-  $('s-exclude').value = p.exclude.join(', ');
-  $('s-floor').value = p.salaryFloor || '';
-  $('s-hfloor').value = p.hourlyFloor || thresholds?.minimumWage?.over21 || '';
-  $('wage-hint').textContent = thresholds?.minimumWage
-    ? `Minimum wage from ${thresholds.minimumWage.asOf}: ${money(thresholds.minimumWage.over21)} for 21 and over, ${money(thresholds.minimumWage.age18to20)} for 18 to 20, ${money(thresholds.minimumWage.under18)} for under 18. Check gov.uk.`
-    : '';
-  $('s-lo').value = p.salaryTarget?.[0] || '';
-  $('s-hi').value = p.salaryTarget?.[1] || '';
-  $('s-regions').value = p.regions.join(', ');
-  $('s-remote').checked = p.includeRemote;
-  $('s-sponsor').checked = p.needsSponsorship;
-  $('s-licensed').checked = p.licensedOnly;
-  $('s-similar').checked = p.similarTitles !== false;
-  $('s-agencies').checked = p.hideAgencies;
-  const d = $('setup');
-  if (typeof d.showModal === 'function') { if (!d.open) d.showModal(); } else d.setAttribute('open', '');
-}
-
-$('setup-form').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const lo = num($('s-lo').value), hi = num($('s-hi').value);
-  profile = {
-    roles: list($('s-roles').value).map((x) => x.toLowerCase()),
-    exclude: list($('s-exclude').value).map((x) => x.toLowerCase()),
-    salaryFloor: num($('s-floor').value),
-    hourlyFloor: num($('s-hfloor').value),
-    salaryTarget: lo && hi && lo <= hi ? [lo, hi] : null,
-    regions: list($('s-regions').value).map((x) => x.toLowerCase()),
-    includeRemote: $('s-remote').checked,
-    needsSponsorship: $('s-sponsor').checked,
-    licensedOnly: $('s-licensed').checked,
-    hideAgencies: $('s-agencies').checked,
-    similarTitles: $('s-similar').checked,
+  const daysAgo = (iso) => {
+    const n = Math.round((Date.parse(`${dayKey()}T00:00:00Z`) - Date.parse(`${iso}T00:00:00Z`)) / 864e5);
+    return Number.isNaN(n) ? '' : n <= 0 ? 'Posted today' : n === 1 ? 'Posted yesterday' : n < 15 ? `Posted ${n} days ago` : `Posted ${shortDate(iso)}`;
   };
-  store.set('sr.profile', profile);
-  $('setup').close();
-  replay();
-  render();
-  show('today');
-});
-$('edit-search').addEventListener('click', openSetup);
 
-// ---------- Apply flow ----------
+  function chipsFor(j) {
+    const t = tracker[j.id];
+    const chips = el('div', { class: 'chips' });
+    const miles = nearActive() && j.workMode !== 'remote' ? milesTo(j) : null;
+    if (miles !== null) chips.append(el('span', { class: 'chip', title: 'Straight-line distance from you to the place in the advert. Roads are longer.', text: miles < 1 ? 'Under a mile away' : `${Math.round(miles)} mi away` }));
+    if (j.workMode && j.workMode !== 'onsite') chips.append(el('span', { class: 'chip good', text: j.workMode === 'remote' ? 'Remote' : 'Hybrid' }));
+    if (isRecruiter(j)) chips.append(el('span', { class: 'chip warn', title: 'A recruiter advertises for clients. Its licence says little about the real employer.', text: 'Recruiter' }));
+    else if (j.sponsorLicence === 'licensed') chips.append(el('span', { class: 'chip good', text: 'Licensed sponsor' }));
+    else if (j.sponsorLicence === 'not-found') chips.append(el('span', { class: 'chip warn', text: 'Not on register' }));
+    else chips.append(el('span', { class: 'chip warn', text: 'Sponsor unchecked' }));
+    if (j.sponsorship === 'offered') chips.append(el('span', { class: 'chip good', text: 'Advert mentions sponsorship' }));
+    const p = profileOf();
+    if (p.needsSponsorship && isHardToSponsor(j) && j.sponsorship !== 'offered') chips.append(el('span', { class: 'chip warn', title: thresholds?.lowSkill?.text || 'Check the occupation code on gov.uk.', text: 'Rarely sponsored' }));
+    if (belowMinimumWage(j, thresholds)) chips.append(el('span', { class: 'chip warn', title: `Compared with ${money(thresholds.minimumWage.over21)} an hour, the over-21 rate. Part-time or unstated hours can make this wrong.`, text: 'Below the minimum wage' }));
+    if (p.needsSponsorship && belowSponsorThreshold(j, thresholds)) chips.append(el('span', { class: 'chip warn', text: 'Pay may be low for a visa' }));
+    if (t && t.status !== 'Applied' && tab !== 'tracker') chips.append(el('span', { class: 'chip done', text: t.status }));
+    if (t?.applied) chips.append(el('span', { class: 'chip done', text: `Applied ${shortDate(t.applied)}` }));
+    if (t?.followed) chips.append(el('span', { class: 'chip done', text: `Followed up ${shortDate(t.followed)}` }));
+    return chips;
+  }
 
-const getCv = () => store.get('sr.cv', '') || '';
-// The sheet itself lives in scripts/apply-sheet.mjs, shared with Job Radar. Sponsor Radar has no API key, so
-// Claude writes the CV and letter through copy and paste.
-showWriter('sr');
-const openApply = initApplySheet({
-  prefix: 'sr',
-  getCv,
-  describe: (j) => ({ title: j.title, company: j.company, location: `${j.location || 'UK'}${j.workMode !== 'onsite' ? ` (${j.workMode})` : ''}`, pay: salaryText(j), url: j.url, recruiter: isRecruiter(j) }),
-  markApplied: (j) => setStatus(j, 'Applied'),
-  appliedOn: (j) => tracker[j.id]?.applied || null,
-});
+  // A card holds what helps someone decide. A tap opens the role in full, and Apply waits there.
+  function card(j) {
+    const t = tracker[j.id];
+    const { main, alt } = salaryParts(j);
+    const fit = j.score >= 3.8 ? ' hi' : j.score < 2.5 ? ' lo' : '';
+    const open = (e) => openRole(j, e.currentTarget.closest('.card'));
+    const pick = el('button', { type: 'button', class: `btn ic pick${t ? ' on' : ''}`, 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-label': `Status: ${t?.status || 'not tracked'}`, title: t?.status || 'Save or hide', onclick: () => statusMenu(pick, j) }, icon('mark'));
+    const reason = because(j), taste = opening(j.summary, j.title);
+    return el('article', { class: 'card job', 'data-id': j.id, onclick: (e) => { if (!e.target.closest('button, a') && !String(getSelection())) open(e); } },
+      el('div', { class: 'head' },
+        el('div', {},
+          el('h2', {}, el('button', { type: 'button', class: 'job-open', onclick: open, text: j.title })),
+          el('p', { class: 'co', text: j.company }),
+          el('p', { class: 'where', text: j.location || 'UK' })),
+        j.score === undefined ? null : el('div', { class: `fit${fit}`, title: 'Fit out of 5', text: j.score.toFixed(1) })),
+      el('div', { class: 'facts' },
+        el('p', { class: 'pay' + (j.salaryMin || j.salaryMax ? '' : ' none') }, el('strong', { text: main }), alt ? el('span', { class: 'alt', text: ` ${alt.slice(1, -1)}` }) : null),
+        chipsFor(j)),
+      reason || taste ? el('div', { class: 'gist' }, reason ? el('p', { class: 'fits', text: reason }) : null, taste ? el('p', { class: 'taste', text: taste }) : null) : null,
+      el('div', { class: 'job-foot' }, el('p', { class: 'src', text: [daysAgo(j.posted), closing(j, dayKey()) || j.source].filter(Boolean).join(', ') }), pick));
+  }
 
-// ---------- CV editor, tracker export, tabs ----------
+  // Cards settle in only for a moment after a deliberate change, not while typing in a search box.
+  let animateUntil = 0;
+  let didFirstRender = false;
+  const replay = () => { animateUntil = performance.now() + 900; };
 
-async function loadCvTemplate() {
-  try { const r = await fetch('cv.md', { cache: 'no-cache' }); if (r.ok) defaultCv = await r.text(); } catch { /* offline */ }
-  $('cv-text').value = getCv();
-  $('cv-text').placeholder = defaultCv || 'Paste your CV here';
-}
-$('cv-save').addEventListener('click', () => {
-  store.set('sr.cv', $('cv-text').value);
-  $('cv-note').textContent = 'Saved on this phone only.';
-});
-$('cv-clear').addEventListener('click', () => {
-  store.remove('sr.cv');
-  $('cv-text').value = '';
-  $('cv-note').textContent = 'CV removed from this phone.';
-});
+  // Each list starts with six roles. Show more adds twelve at a time.
+  const FIRST = 6, MORE = 12;
+  const limits = { today: FIRST, all: FIRST };
+  // The end of a list: the next role on top of a small stack, and how many wait under it. It is the count and the button in one.
+  function moreStack(next, left, from, deal) {
+    const n = el('span', { class: 'stack-n', 'aria-hidden': 'true' });
+    rollTo(n, from ?? left);
+    if (from) {   // the number rolls when someone reaches the stack, not while it is out of sight
+      const watch = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { watch.disconnect(); rollTo(n, left, from); } }, { rootMargin: '0px 0px -90px' });
+      watch.observe(n);
+    }
+    return el('div', { class: `stack s${Math.min(3, left)}` },
+      el('button', { type: 'button', class: 'stack-top', 'aria-label': `Show ${Math.min(MORE, left)} more roles. ${left.toLocaleString('en-GB')} left. Next: ${next.title}, ${next.company}`, onclick: deal },
+        el('span', { class: 'stack-next' }, el('small', { text: 'Next' }), el('strong', { text: next.title }), el('span', { text: next.company })),
+        el('span', { class: 'stack-count' }, n, el('small', { text: left === 1 ? 'more role' : 'more roles' }), chevron())));
+  }
 
-function exportTracker() {
-  const blob = new Blob([JSON.stringify(tracker, null, 1)], { type: 'application/json' });
-  const a = el('a', { href: URL.createObjectURL(blob), download: 'sponsor-radar-tracker.json' });
-  document.body.append(a); a.click(); a.remove();
-}
+  function fill(container, list, emptyText, opts = {}) {
+    container.replaceChildren();
+    if (!list.length) { container.append(el('p', { class: 'empty', text: emptyText })); return; }
+    const key = opts.key;
+    const shown = list.slice(0, limits[key]);
+    shown.forEach((j, i) => {
+      const c = card(j);
+      c.style.setProperty('--i', Math.min(i, 5));
+      container.append(c);
+    });
+    const left = list.length - shown.length;
+    if (left) container.append(moreStack(list[shown.length], left, opts.from, () => {
+      const at = limits[key];
+      limits[key] += MORE;
+      fill(container, list, emptyText, { ...opts, from: left });
+      const added = [...container.querySelectorAll('.job')].slice(at);
+      // The new cards come up out of the stack, one behind another.
+      added.forEach((c, n) => { if (moving() && n < 6) c.animate([{ opacity: 0, transform: `translateY(${-60 - n * 26}px) scale(.94)` }, { opacity: 1, transform: 'none' }], { duration: 420, delay: n * 45, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }); });
+      added[0]?.querySelector('.job-open').focus({ preventScroll: true });
+      announce(`${added.length} more roles`);
+    }));
+    if (performance.now() < animateUntil) {
+      container.classList.add('enter');
+      setTimeout(() => container.classList.remove('enter'), 1100);
+    }
+  }
 
-function importTracker(file) {
-  const reader = new FileReader();
-  reader.onload = () => {
+  // ---------- one role in full ----------
+  const roleBox = $('role');
+  function closeRole(quick) {
+    const id = role.job?.id;
+    if (!id) return;
+    if (quick === true) roleBox.close(); else grow(roleBox, () => roleBox.close(), () => cardOf(id));
+  }
+  // What to know before applying: the closing date, and any sponsorship or pay warning in full.
+  function notesFor(j) {
+    const p = profileOf(), notes = [];
+    if (j.expires && j.expires >= dayKey()) notes.push(`Closes ${shortDate(j.expires)}.`);
+    if (j.locations?.length > 1) notes.push(`Also in ${j.locations.length - 1} other place${j.locations.length > 2 ? 's' : ''}: ${j.locations.slice(1, 6).map((x) => x.replace(/^Near /, '')).join(', ')}${j.locations.length > 6 ? ' and more' : ''}.`);
+    if (p.needsSponsorship && isHardToSponsor(j) && j.sponsorship !== 'offered' && thresholds?.lowSkill) notes.push(thresholds.lowSkill.text);
+    if (p.needsSponsorship && belowSponsorThreshold(j, thresholds)) notes.push(`The pay is under ${gbp(thresholds.newEntrant)}, the lowest usual visa figure. The real figure depends on the job. Check gov.uk.`);
+    if (belowMinimumWage(j, thresholds)) notes.push(`The pay works out below ${money(thresholds.minimumWage.over21)} an hour, the over-21 minimum. Part-time hours can make this wrong.`);
+    return notes;
+  }
+  const role = rolePage(roleBox, {
+    close: () => closeRole(),
+    view: (j) => { const { main, alt } = salaryParts(j); return { pay: main, hourly: alt, chips: chipsFor(j), reasons: j.reasons || [], notes: notesFor(j), tracked: tracker[j.id]?.status || '' }; },
+    onApply: (j) => openApply(j),
+    onStatus: (btn, j) => statusMenu(btn, j, (v) => { if (v === 'Not interested') closeRole(true); }),
+  });
+  function openRole(j, from) {
+    roleBox.classList.toggle('grows', canGrow());
+    grow(from, () => role.open(j, shortDate(j.posted)), () => roleBox);
+  }
+
+  // ---------- the day's picks ----------
+  let scope = null;
+  let picks = [];
+  let row = null;
+  // Everything needed to decide whether to read on. Apply waits on the details page.
+  function pickCard(j, why) {
+    // Employer and place on the left, pay on the right, so the card stays wider than it is tall.
+    const [payTop, payNext] = payPair(j);
+    return el('article', { class: 'peek-card', 'data-id': j.id },
+      el('p', { class: 'why-pick' }, el('em', { text: why }), el('b', { text: j.score.toFixed(1), title: 'Fit out of 5' })),
+      el('h2', { text: j.title }),
+      el('div', { class: 'peek-mid' },
+        el('div', {}, el('p', { class: 'co', text: j.company }), el('p', { class: 'where', text: j.location || 'UK' })),
+        el('p', { class: 'pay' }, el('strong', { text: payTop }), el('small', { text: payNext }))),
+      el('p', { class: 'because', text: because(j) }));
+  }
+  const picksLeft = () => picks.filter((p) => !tracker[p.id]);
+
+  function renderPicks() {
+    if (!feed.length) return;
+    const saved = store.get('sr.picks', null);
+    const p = profileOf();
+    const now = picksFor(`${dayKey()} ${searchKey(p)}`, saved, jobs, { skip: (j) => Boolean(tracker[j.id]) || isNarrow(j), isRecruiter, lanes: lanesFor(p, thresholds), good: p.roles.length ? 3 : 2.5 });
+    if (now !== saved) store.set('sr.picks', now);
+    picks = now.picks.map((p) => ({ ...p, job: jobs.find((j) => j.id === p.id) })).filter((p) => p.job);
+    const left = picksLeft();
+    const words = partOfDay(new Date().getHours());
+    scope?.show(picks.map((p) => ({ score: p.job.score, done: Boolean(tracker[p.id]) })));
+    $('picks-head').hidden = !picks.length;
+    $('picks-head').textContent = words.head;
+    row?.show(left.map((p) => ({ id: p.id, name: `${p.why}, fit ${p.job.score.toFixed(1)}. ${p.job.title}, ${p.job.company}, ${p.job.location || 'UK'}. ${salaryParts(p.job).main}`, node: pickCard(p.job, p.why) })));
+    $('picks-done').hidden = Boolean(left.length || !picks.length);
+    $('picks-done').textContent = words.done;
+  }
+
+  function renderToday() {
+    renderPicks();
+    const shown = new Set(picks.map((p) => p.id));
+    const found = applyNear(todayJobs().filter((j) => !shown.has(j.id)));
+    if (tab === 'today') renderNearNote(found);
+    countTo($('today-n'), found.list.length);
+    $('today-head').hidden = !feed.length;
+    fill($('today-list'), found.list, !feed.length ? 'You are offline. Connect once to load the roles.' : jobs.length ? `Nothing else new today. ${jobs.length.toLocaleString('en-GB')} role${jobs.length === 1 ? ' matches' : 's match'} your search.` : 'No roles match your search yet. Try fewer words, more places or a lower pay floor.', { key: 'today' });
+    // A quiet day still leads somewhere: to the roles that match, or to the search itself.
+    if (feed.length && !found.list.length) $('today-list').append(el('button', { type: 'button', class: 'btn quiet-day', onclick: () => (jobs.length ? show('all') : openSetup()) }, document.createTextNode(jobs.length ? 'See all matches' : 'Change my search')));
+    $('today-list').removeAttribute('aria-busy');
+  }
+
+  // Measured to the nearest town the advert names, the same ones the map shows.
+  const townCache = new Map();
+  function milesTo(j) {
+    if (!townCache.has(j.id)) townCache.set(j.id, (j.locations?.length ? j.locations : [j.location]).map((l) => townOf(l, places)).filter(Boolean));
+    const towns = townCache.get(j.id);
+    return towns.length ? Math.min(...towns.map((t) => milesBetween(where, t.at))) : null;
+  }
+  const nearActive = () => Boolean(near.on && where && places);
+  const distanceOf = (j) => {
+    if (j.workMode === 'remote') return 1e6;               // remote roles have no distance, so they follow the nearby ones
+    const d = milesTo(j);
+    return d === null ? Infinity : d;
+  };
+
+  // Applies Near me to a list: drops what is too far or cannot be placed, then sorts nearest first.
+  function applyNear(list) {
+    if (!nearActive()) return { list, tooFar: 0, unplaced: 0 };
+    let tooFar = 0, unplaced = 0;
+    const kept = list.filter((j) => {
+      if (j.workMode === 'remote') return true;
+      const d = milesTo(j);
+      if (d === null) { unplaced += 1; return false; }
+      if (d > near.miles) { tooFar += 1; return false; }
+      return true;
+    });
+    const sorted = kept.map((j, i) => [j, i]).sort((a, b) => distanceOf(a[0]) - distanceOf(b[0]) || a[1] - b[1]).map((x) => x[0]);
+    return { list: sorted, tooFar, unplaced };
+  }
+
+  function renderNearNote(counts = {}) {
+    $('near-row').hidden = !near.on && !nearNote;           // a refusal stays visible even though the filter is off
+    $('f-near').checked = near.on;
+    $('f-miles').value = String(near.miles);
+    $('f-miles').parentElement.hidden = !near.on;
+    if (nearNote) { $('near-note').textContent = nearNote; return; }
+    if (!near.on) { $('near-note').textContent = ''; return; }
+    if (!where) { $('near-note').textContent = 'Waiting for your location.'; return; }
+    const bits = ['Straight-line distance. Your location stays on this phone.'];
+    if (counts.tooFar) bits.push(`${counts.tooFar} further away.`);
+    if (counts.unplaced) bits.push(`${counts.unplaced} with no clear place.`);
+    $('near-note').textContent = bits.join(' ');
+  }
+  let nearNote = '';
+
+  async function loadPlaces() {
+    if (places) return places;
     try {
-      const data = JSON.parse(reader.result);
-      for (const [id, t] of Object.entries(data)) {
-        if (t && STATUSES.includes(t.status) && t.job && typeof t.job.title === 'string') tracker[id] = t;
-      }
-      store.set('sr.tracker', tracker);
-      render();
-    } catch { alert('That file is not a valid tracker export.'); }
-  };
-  reader.readAsText(file);
-}
+      const r = await fetch('data/places.json');
+      if (r.ok) places = await r.json();
+    } catch { /* offline */ }
+    return places;
+  }
 
-// ---------- appearance: match the phone, or choose light or dark ----------
-// The saved value is a plain string, because the script in the page head reads it before anything else runs.
+  // Asks the phone where it is. The answer is rounded to about 1 km and kept only on this phone.
+  function locate({ quiet = false } = {}) {
+    return new Promise((resolve) => {
+      if (!('geolocation' in navigator)) { nearNote = 'This browser cannot share a location.'; resolve(false); return; }
+      if (!quiet || !where) { nearNote = 'Finding your location…'; renderNearNote(); }
+      navigator.geolocation.getCurrentPosition((pos) => {
+        where = [Math.round(pos.coords.latitude * 100) / 100, Math.round(pos.coords.longitude * 100) / 100];
+        store.set('sr.where', where);
+        nearNote = '';
+        resolve(true);
+      }, (err) => {
+        if (quiet && where) { nearNote = ''; resolve(false); return; }   // keep the last position
+        nearNote = err.code === 1
+          ? 'Location is off for this app. On iPhone, open Settings, Privacy and Security, Location Services, then allow it for Safari Websites.'
+          : 'Could not find your location. Try again outdoors or with Wi-Fi on.';
+        resolve(false);
+      }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 10 * 60 * 1000 });
+    });
+  }
 
-const rootEl = document.documentElement;
-const phoneDark = window.matchMedia('(prefers-color-scheme: dark)');
-const readTheme = () => { try { const t = localStorage.getItem('sr.theme'); return t === 'light' || t === 'dark' ? t : 'auto'; } catch { return 'auto'; } };
-
-// The browser bar takes its colour from the header paint, so it follows whichever theme is showing.
-function syncThemeColour() {
-  const meta = document.querySelector('meta[name="theme-color"]');
-  const colour = getComputedStyle(rootEl).getPropertyValue('--paint-4').trim();
-  if (meta && colour) meta.setAttribute('content', colour);
-}
-
-function applyTheme(choice) {
-  if (choice === 'light' || choice === 'dark') rootEl.setAttribute('data-theme', choice); else rootEl.removeAttribute('data-theme');
-  syncThemeColour();
-}
-
-applyTheme(readTheme());
-document.querySelectorAll('input[name="theme"]').forEach((r) => {
-  r.checked = r.value === readTheme();
-  r.addEventListener('change', () => {
-    if (!r.checked) return;
-    try { if (r.value === 'auto') localStorage.removeItem('sr.theme'); else localStorage.setItem('sr.theme', r.value); } catch { /* private mode */ }
-    applyTheme(r.value);
-  });
-});
-phoneDark.addEventListener('change', syncThemeColour);   // matters when the choice is "match my phone"
-// Motion: plays when the phone allows it, or always when chosen here.
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const readMotion = () => { try { return localStorage.getItem('sr.motion') === 'on' ? 'on' : 'auto'; } catch { return 'auto'; } };
-function applyMotion() {
-  if (readMotion() === 'on' || !reduceMotion.matches) rootEl.setAttribute('data-motion', 'on'); else rootEl.removeAttribute('data-motion');
-}
-applyMotion();
-reduceMotion.addEventListener('change', applyMotion);
-document.querySelectorAll('input[name="motion"]').forEach((r) => {
-  r.checked = r.value === readMotion();
-  r.addEventListener('change', () => {
-    if (!r.checked) return;
-    try { if (r.value === 'auto') localStorage.removeItem('sr.motion'); else localStorage.setItem('sr.motion', r.value); } catch { /* private mode */ }
-    applyMotion();
+  async function setNear(on) {
+    near = { ...near, on };
+    store.set('sr.near', near);
+    if (on) {
+      await loadPlaces();
+      if (!places) { near.on = false; store.set('sr.near', near); nearNote = 'The place list did not load. Check your connection.'; renderNearNote(); return; }
+      if (!(await locate()) && !where) { near.on = false; store.set('sr.near', near); renderNearNote(); return; }
+    } else nearNote = '';
+    sortBy = on ? 'near' : sortBy === 'near' ? 'fit' : sortBy;
+    store.set('sr.sort', sortBy);
+    limits.all = limits.today = FIRST;
     replay();
+    render();
+  }
+
+  // ---------- all roles: filters, order, list or map ----------
+  const pay = store.get('sr.pay', null) || {};
+  if (!(pay.lo < pay.hi)) { pay.lo = 20000; pay.hi = 100000; }
+  let payUi = null;
+  let sortBy = store.get('sr.sort', 'fit');
+  let layout = 'list';
+  let pickedPlace = null;
+  const topPay = (j) => j.salaryMax || j.salaryMin || 0;
+  const SORTS = {
+    fit: { label: 'Best fit', by: (a, b) => (b.score ?? 0) - (a.score ?? 0) || (b.posted > a.posted ? 1 : b.posted < a.posted ? -1 : 0) },
+    new: { label: 'Newest', by: (a, b) => (b.posted > a.posted ? 1 : b.posted < a.posted ? -1 : 0) || (b.score ?? 0) - (a.score ?? 0) },
+    pay: { label: 'Highest pay', by: (a, b) => topPay(b) - topPay(a) || (b.score ?? 0) - (a.score ?? 0) },
+    near: { label: 'Nearest', by: (a, b) => distanceOf(a) - distanceOf(b) || (b.score ?? 0) - (a.score ?? 0) },
+  };
+  const sortNow = () => (sortBy === 'near' && !nearActive() ? 'fit' : sortBy);
+  let kind = 'all';                     // kind of work
+  const filtersChanged = () => { limits.all = FIRST; renderAll(); };
+
+  function renderAll() {
+    const q = $('q').value.trim().toLowerCase();
+    const minScore = Number($('f-score').value);
+    $('f-score-out').textContent = minScore.toFixed(1);
+    $('pay-now').textContent = payLabel(pay);
+    $('pay-note').textContent = isOpen(pay) ? '' : 'Roles with no stated pay are left out.';
+    const on = [$('f-sponsor').checked, $('f-remote').checked, near.on, kind !== 'all', !isOpen(pay), minScore > 0].filter(Boolean).length;
+    $('filter-n').hidden = !on;
+    $('filter-n').textContent = on;
+    $('filter-btn').setAttribute('aria-label', on ? `Filters, ${on} on` : 'Filters');
+    renderKinds();
+    const kept = jobs.filter((j) => {
+      if (isHidden(j)) return false;
+      if (q && !(`${j.title} ${j.company}`.toLowerCase().includes(q))) return false;
+      if ($('f-sponsor').checked && j.sponsorLicence !== 'licensed') return false;
+      if ($('f-remote').checked && j.workMode === 'onsite') return false;
+      if (kind !== 'all' && familyOf(j) !== kind) return false;
+      return payFits(j, pay) && j.score >= minScore;
+    });
+    const near2 = applyNear(kept);
+    const list = [...near2.list].sort(SORTS[sortNow()].by);
+    if (tab !== 'today') renderNearNote(near2);
+    countTo($('all-n'), list.length);
+    $('all-of').textContent = list.length === 1 ? ' role' : ' roles';
+    clearTimeout(renderAll.say);
+    if (tab === 'all') renderAll.say = setTimeout(() => announce(`${list.length} roles`), 700);
+    renderPlaces(list);
+    renderWhy();
+  }
+
+  const KINDS = { all: 'All', analyst: 'Analyst', 'support-care': 'Care', 'service-admin': 'Service and admin', warehouse: 'Warehouse', 'hospitality-retail': 'Hospitality and retail' };
+  function renderKinds() {
+    const counts = { all: 0 };
+    for (const j of jobs) if (!isHidden(j)) { counts.all += 1; counts[familyOf(j)] = (counts[familyOf(j)] || 0) + 1; }
+    if (kind !== 'all' && !counts[kind]) kind = 'all';
+    const shown = Object.keys(KINDS).filter((k) => counts[k]);
+    $('kinds-box').hidden = shown.length < 3;             // with one kind there is nothing to choose
+    $('kinds').replaceChildren(...shown.map((k) => el('button', { type: 'button', class: 'kind', 'data-kind': k, 'aria-pressed': String(kind === k), onclick: () => { kind = k; filtersChanged(); $('kinds').querySelector(`[data-kind="${k}"]`)?.focus({ preventScroll: true }); } }, document.createTextNode(KINDS[k]), el('b', { text: counts[k].toLocaleString('en-GB') }))));
+  }
+
+  const WHY = {
+    words: (n) => `${n} hidden by your words to hide`,
+    sponsorship: (n) => `${n} hidden because the advert says it will not sponsor`,
+    pay: (n) => `${n} hidden by your pay floor`,
+    place: (n) => `${n} are outside your places`,
+    licence: (n) => `${n} are not on the sponsor list`,
+    recruiter: (n) => `${n} are from recruiters`,
+  };
+  // Explains the gap between the feed and the roles shown.
+  function renderWhy() {
+    const p = profileOf(), x = explainFilters(feed, p), gone = x.total - x.shown;
+    $('why').hidden = !gone || layout === 'map';
+    const matching = x.total - x.hidden.roles;
+    const lines = [`${x.total} roles in the feed, across all kinds of work`, p.roles.length ? `${matching} have a title that matches ${p.roles.join(', ')}${p.similarTitles !== false ? ' or similar titles' : ''}` : `${matching} match, because you set no roles`];
+    for (const step of Object.keys(WHY)) if (x.hidden[step]) lines.push(WHY[step](x.hidden[step]));
+    lines.push(`${x.shown} shown`);
+    $('why-list').replaceChildren(...lines.map((t) => el('li', { text: t })));
+    $('why-summary').textContent = `Why ${gone} of ${x.total} roles are hidden`;
+  }
+
+  function renderSummary() {
+    const p = profileOf();
+    $('search-summary').textContent = !profile ? 'Not set up yet' : [p.roles.length ? p.roles.join(', ') : 'Any role', p.regions.length ? p.regions.join(', ') : 'UK-wide', p.needsSponsorship ? 'needs sponsorship' : ''].filter(Boolean).join(' · ');
+    const w = thresholds?.minimumWage;
+    $('threshold-note').textContent = thresholds ? `Visa pay: ${gbp(thresholds.newEntrant)} for new entrants and ${gbp(thresholds.general)} in general, as of ${shortDate(thresholds.asOf)} ${thresholds.asOf.slice(0, 4)}. The real figure depends on the job, so check gov.uk.${thresholds.lowSkill ? ` ${thresholds.lowSkill.text}` : ''}${w ? ` Minimum wage: ${money(w.over21)} an hour for over-21s, from ${shortDate(w.asOf)} ${w.asOf.slice(0, 4)}.` : ''}` : '';
+  }
+
+  // The list, or the map with the roles for the pin that was tapped.
+  let groups = [];
+  function renderPlaces(list) {
+    const onMap = layout === 'map';
+    $('map-box').hidden = !onMap;
+    const label = onMap ? (pickedPlace || 'All places') : SORTS[sortNow()].label;
+    $('sort').firstElementChild.textContent = label;
+    $('sort').setAttribute('aria-label', `${onMap ? 'Place' : 'Sort'}: ${label}`);
+    if (!onMap) { $('place-head').hidden = true; fill($('list-all'), list, 'No roles match these filters.', { key: 'all' }); return; }
+    if (tab !== 'all') return;
+    if (!places) { $('map').replaceChildren(el('p', { class: 'empty', text: 'Loading the map' })); $('list-all').replaceChildren(); return; }
+    groups = drawMap($('map'), { jobs: list, places, where: near.on ? where : null, picked: pickedPlace, onPick: pickPlace });
+    const group = groups.find((g) => g.name === pickedPlace);
+    $('place-head').hidden = !group;
+    if (!group) { $('list-all').replaceChildren(); return; }
+    $('place-head').textContent = `${group.name} area, ${group.jobs.length} role${group.jobs.length === 1 ? '' : 's'}`;
+    const inGroup = new Set(group.jobs);
+    fill($('list-all'), list.filter((j) => inGroup.has(j)), '', { key: 'all' });
+  }
+  function pickPlace(name) {
+    pickedPlace = name || null;
+    limits.all = FIRST;
+    renderAll();
+    if (name) { $('place-head').scrollIntoView({ behavior: moving() ? 'smooth' : 'auto', block: 'start' }); $('place-head').focus({ preventScroll: true }); }
+  }
+
+  async function setLayout(name) {
+    layout = name;
+    pickedPlace = null;
+    limits.all = FIRST;
+    $('map').replaceChildren();
+    $('layout').replaceChildren(icon(name === 'map' ? 'list' : 'map'));
+    $('layout').setAttribute('aria-label', name === 'map' ? 'Show as a list' : 'Show on a map');
+    renderAll();
+    if (name === 'map' && !places) {
+      await loadPlaces();
+      if (places) renderAll(); else $('map').replaceChildren(el('p', { class: 'empty', text: 'The map did not load. Check your connection.' }));
+    }
+  }
+
+  let stage = 'Applied';   // the bar chosen in the Tracker chart
+  function renderTracker() {
+    const c = $('view-tracker');
+    c.replaceChildren();
+    if (tab !== 'tracker') return;   // drawn when the tab opens
+    const entries = Object.values(tracker).filter((t) => t.status !== 'Not interested');
+    if (!entries.length) { c.append(el('p', { class: 'empty', text: 'Nothing tracked yet. Choose a status on any role.' })); return; }
+    const has = (s) => entries.some((t) => t.status === s);
+    if (!has(stage)) stage = ['Applied', 'Interview', 'Offer', 'Saved', 'Rejected'].find(has);
+    c.append(...trackerSummary(tracker, {
+      stage,
+      onStage: (s) => { stage = s; renderTracker(); $('view-tracker').querySelector('.bars [aria-pressed="true"]')?.focus({ preventScroll: true }); },
+      onFollowed: (t) => {
+        const id = t.job.id;
+        tracker[id] = { ...tracker[id], followed: dayKey() };
+        saveTracker();
+        toast('Follow-up noted', { undone: 'Changed back', undo: () => { const { followed, ...rest } = tracker[id]; tracker[id] = rest; saveTracker(); } });
+      },
+      onOpen: (j, from) => openRole(jobs.find((x) => x.id === j.id) || j, from),
+    }));
+    // Prefer the live job so scores refresh, fall back to the saved snapshot if it has expired.
+    for (const t of entries.filter((x) => x.status === stage)) c.append(card(jobs.find((j) => j.id === t.job.id) || t.job));
+  }
+
+  function updateBadges() {
+    const fresh = todayJobs().filter((j) => !seen.has(j.id)).length;
+    const n = $('n-today');
+    n.hidden = !fresh || tab === 'today';
+    n.textContent = fresh;
+    const active = Object.values(tracker).filter((t) => ['Applied', 'Interview', 'Offer'].includes(t.status)).length;
+    $('n-tracker').hidden = !active;
+    $('n-tracker').textContent = active;
+    if ('setAppBadge' in navigator) {
+      (fresh ? navigator.setAppBadge(fresh) : navigator.clearAppBadge()).catch(() => {});
+    }
+  }
+
+  function render() {
+    dismissMenu();
+    renderToday();
+    renderAll();
+    renderTracker();
+    renderSummary();
+    updateBadges();
+    role.refresh();
+  }
+
+  // ---------- add a role by link ----------
+  let register;   // the packed sponsor register: an ArrayBuffer, null when it cannot be loaded, undefined until tried
+  async function loadRegister() {
+    if (register !== undefined) return register;
+    try { const r = await fetch('data/register.bin'); register = r.ok ? await r.arrayBuffer() : null; } catch { register = null; }
+    return register;
+  }
+
+  function openAdd(prefill = {}) {
+    $('a-url').value = prefill.url || '';
+    $('a-title').value = prefill.title || '';
+    $('a-company').value = '';
+    $('a-place').value = '';
+    $('a-note').textContent = '';
+    $('add-form').querySelectorAll('.field-err').forEach((n) => { n.textContent = ''; });
+    $('add-form').querySelectorAll('[aria-invalid]').forEach((n) => n.removeAttribute('aria-invalid'));
+    if (prefill.url) fillFromLink();
+    const d = $('add-dialog');
+    if (typeof d.showModal === 'function') { if (!d.open) d.showModal(); } else d.setAttribute('open', '');
+  }
+
+  // A LinkedIn link names the job and the employer. Other links name only the site.
+  function fillFromLink() {
+    const g = guessFromUrl($('a-url').value);
+    if (!g) { $('a-note').textContent = ''; return; }
+    const said = [];
+    if (g.title && !$('a-title').value) { $('a-title').value = g.title; said.push('title'); }
+    if (g.company && !$('a-company').value) { $('a-company').value = g.company; said.push('employer'); }
+    $('a-note').textContent = said.length ? `The link gave the ${said.join(' and ')}. Check ${said.length > 1 ? 'them' : 'it'} against the advert.` : `${g.source} does not share the job details in its links. Add the title and employer.`;
+  }
+
+  $('add-role').addEventListener('click', () => openAdd());
+  $('add-close').addEventListener('click', () => $('add-dialog').close());
+  $('a-url').addEventListener('input', fillFromLink);
+  $('a-paste').addEventListener('click', async () => {
+    try {
+      const text = (await navigator.clipboard.readText()).trim();
+      const url = /https:\/\/\S+/.exec(text)?.[0];
+      if (!url) { $('a-note').textContent = 'The clipboard holds no link. Copy the job link first.'; return; }
+      $('a-url').value = url;
+      fillFromLink();
+    } catch { $('a-note').textContent = 'The phone did not allow pasting. Press and hold in the link box instead.'; }
   });
-});
 
-document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)));
-['q', 'f-remote', 'f-pay', 'f-score'].forEach((id) => $(id).addEventListener('input', renderAll));
-$('f-near').addEventListener('change', (e) => setNear(e.target.checked));
-$('f-miles').addEventListener('change', (e) => { near = { ...near, miles: Number(e.target.value) }; store.set('sr.near', near); replay(); render(); });
-$('near-update').addEventListener('click', async () => { await locate(); replay(); render(); });
-$('refresh').addEventListener('click', load);
-$('export').addEventListener('click', exportTracker);
-$('import').addEventListener('change', (e) => e.target.files[0] && importTracker(e.target.files[0]));
-$('badge-btn').addEventListener('click', () => {
-  if ('setAppBadge' in navigator && 'Notification' in window) Notification.requestPermission().then(updateBadges);
-  else alert('Icon badges need iOS 16.4 or later, with the app added to your Home Screen.');
-});
-document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+  $('add-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const link = $('a-url').value.trim();
+    if (!link) { fault($('a-url'), 'Add the link to the advert.'); return; }
+    if (!/^https:\/\/[^\s.]+\.\S+$/i.test(link)) { fault($('a-url'), 'This needs to be a link that starts with https.'); return; }
+    if (!$('a-title').value.trim()) { fault($('a-title'), 'Add the job title.'); return; }
+    if (!$('a-company').value.trim()) { fault($('a-company'), 'Add the employer.'); return; }
+    const today = dayKey();
+    const job = manualJob({ url: $('a-url').value.trim(), title: $('a-title').value, company: $('a-company').value, location: $('a-place').value }, today, await loadRegister());
+    if (!/^https:\/\//.test(job.url)) { fault($('a-url'), 'This needs to be a link that starts with https.'); return; }
+    const already = tracker[job.id];
+    if (!tracker[job.id]) {
+      tracker[job.id] = { status: 'Saved', job: { ...job, ...scoreJob(job, profileOf(), thresholds) } };
+      store.set('sr.tracker', tracker);
+    }
+    $('add-dialog').close();
+    render();
+    show('tracker');
+    toast(already ? `Already in your Tracker as ${already.status}` : 'Saved to your Tracker');
+  });
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  // A link handed to the app: ?add=<link>, or what the Android share sheet sends (url, text and title).
+  function takeSharedLink() {
+    const q = new URLSearchParams(location.search);
+    const fromText = (t) => /https:\/\/\S+/.exec(t || '')?.[0];
+    const url = fromText(q.get('add')) || fromText(q.get('url')) || fromText(q.get('text'));
+    if (!url) return false;
+    history.replaceState(null, '', location.pathname);
+    openAdd({ url, title: q.get('title') || '' });
+    return true;
+  }
 
-loadCvTemplate();
-if (near.on) loadPlaces().then(() => locate({ quiet: true })).then(() => render());   // refreshes the position quietly on each open
-load().then(() => {
-  show('today');
-  if (!profile) openSetup(); else takeSharedLink();
-});
+  // ---------- setting up a search ----------
+  function openSetup() {
+    const p = profileOf(), w = thresholds?.minimumWage;
+    $('setup-close').hidden = !profile;
+    $('s-roles').value = p.roles.join(', ');
+    $('s-exclude').value = p.exclude.join(', ');
+    $('s-floor').value = p.salaryFloor || '';
+    $('s-hfloor').value = p.hourlyFloor || w?.over21 || '';
+    $('wage-hint').textContent = w ? `Minimum wage from ${shortDate(w.asOf)} ${w.asOf.slice(0, 4)}: ${money(w.over21)} for 21 and over, ${money(w.age18to20)} for 18 to 20, ${money(w.under18)} for under 18. Check gov.uk.` : '';
+    $('s-lo').value = p.salaryTarget?.[0] || '';
+    $('s-hi').value = p.salaryTarget?.[1] || '';
+    $('s-regions').value = p.regions.join(', ');
+    for (const [id, v] of [['s-remote', p.includeRemote], ['s-sponsor', p.needsSponsorship], ['s-licensed', p.licensedOnly], ['s-similar', p.similarTitles !== false], ['s-agencies', p.hideAgencies]]) $(id).checked = v;
+    if (!$('setup').open) $('setup').showModal();
+    $('setup').scrollTop = 0;
+  }
+  $('setup-close').addEventListener('click', () => $('setup').close());
+  $('edit-search').addEventListener('click', openSetup);
+  $('widen').addEventListener('click', openSetup);
+  $('setup-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const lo = num($('s-lo').value), hi = num($('s-hi').value);
+    if (lo && hi && lo > hi) { fault($('s-hi'), 'This needs to be more than the first figure.'); return; }
+    const words = (id) => list($(id).value).map((x) => x.toLowerCase());
+    profile = {
+      roles: words('s-roles'), exclude: words('s-exclude'), regions: words('s-regions'),
+      salaryFloor: num($('s-floor').value), hourlyFloor: num($('s-hfloor').value), salaryTarget: lo && hi ? [lo, hi] : null,
+      includeRemote: $('s-remote').checked, needsSponsorship: $('s-sponsor').checked, licensedOnly: $('s-licensed').checked,
+      hideAgencies: $('s-agencies').checked, similarTitles: $('s-similar').checked,
+    };
+    store.set('sr.profile', profile);
+    $('setup').close();
+    kind = 'all';
+    limits.all = limits.today = FIRST;
+    match();
+    replay();
+    render();
+    show('today');
+    toast(`${jobs.length.toLocaleString('en-GB')} role${jobs.length === 1 ? '' : 's'} match your search`);
+  });
+
+  const PAGE_TITLES = { today: 'Today', all: 'All roles', tracker: 'Tracker', settings: 'Settings' };
+
+  const TAB_ORDER = ['today', 'all', 'tracker', 'settings'];
+  function show(name) {
+    dismissMenu();
+    const forward = TAB_ORDER.indexOf(name) >= TAB_ORDER.indexOf(tab);
+    const changed = name !== tab;
+    tab = name;
+    for (const b of document.querySelectorAll('.tabs button')) {
+      b.classList.toggle('on', b.dataset.tab === name);
+      if (b.dataset.tab === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    }
+    for (const v of document.querySelectorAll('.view')) {
+      const on = v.id === `view-${name}`;
+      v.hidden = !on;
+      v.classList.remove('fade-in');
+      if (on && changed) { v.style.setProperty('--from', forward ? '32px' : '-32px'); void v.offsetWidth; v.classList.add('fade-in'); }
+    }
+    const slot = name === 'today' ? $('today-slot') : name === 'all' ? $('all-slot') : null;
+    if (slot && $('near-box').parentElement !== slot) slot.append($('near-box'));   // one Near me control, shown in whichever tab is open
+    $('page-title').textContent = PAGE_TITLES[name] || name;
+    if (name === 'today') {
+      todayJobs().forEach((j) => seen.add(j.id));
+      store.set('sr.seen', [...seen].slice(-500));
+    }
+    if (name === 'tracker') renderTracker();
+    if (name === 'all') renderAll();
+    updateBadges();
+    window.scrollTo(0, 0);
+  }
+
+  async function load() {
+    let changed = true;
+    try {
+      const [res, figures] = await Promise.all([fetch('data/jobs.json', { cache: 'no-cache' }), fetch('data/thresholds.json', { cache: 'no-cache' }).catch(() => null)]);
+      if (!res.ok) throw new Error(res.status);
+      const data = await res.json();
+      changed = data.updated !== meta.updated;
+      if (!changed && didFirstRender) return 'same';
+      feed = collapseDuplicates(data.jobs || []).map(normalisePay);
+      if (figures?.ok) thresholds = await figures.json();
+      meta = data;
+      match();
+      const when = new Date(data.updated).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      $('updated').textContent = `Roles last updated ${when}`
+        + (data.sponsorRegisterChecked ? '' : ' · sponsor check pending');
+    } catch {
+      $('updated').textContent = feed.length ? 'Offline. Showing the last roles loaded.' : '';
+      if (didFirstRender) return 'offline';
+    }
+    if (!didFirstRender) { didFirstRender = true; replay(); }
+    render();
+    return 'new';
+  }
+  async function refresh() {
+    scope.sweep();
+    const [got] = await Promise.all([load(), near.on ? locate({ quiet: true }).then(() => render()) : null, new Promise((r) => { setTimeout(r, 600); })]);
+    if (got === 'offline') toast('You are offline. Try again when connected.', { error: true });
+    else toast(got === 'same' ? 'Up to date' : 'New roles loaded');
+  }
+
+  function exportTracker() {
+    const blob = new Blob([JSON.stringify(tracker, null, 1)], { type: 'application/json' });
+    const a = el('a', { href: URL.createObjectURL(blob), download: 'sponsor-radar-tracker.json' });
+    document.body.append(a); a.click(); a.remove();
+  }
+
+  function importTracker(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        let found = 0;
+        for (const [id, t] of Object.entries(data)) {
+          if (t && STATUSES.includes(t.status) && t.job && typeof t.job.title === 'string') { tracker[id] = t; found += 1; }
+        }
+        if (!found) throw new Error('no roles');
+        store.set('sr.tracker', tracker);
+        render();
+        toast('Tracker imported');
+      } catch { toast('That file is not a Sponsor Radar export. Choose sponsor-radar-tracker.json.', { error: true }); }
+    };
+    reader.readAsText(file);
+  }
+
+  // ---------- Apply flow ----------
+  const getCv = () => store.get('sr.cv', '') || '';
+
+  // The sheet lives in scripts/apply-sheet.mjs, shared with Job Radar. There is no API key here, so documents are written through copy and paste.
+  showWriter('sr');
+  let openSheet = null;
+  let openId = null;
+  // Back from Apply lands on the details, unless that role is now sent or Apply moved on to the next one.
+  $('apply').addEventListener('close', () => { const j = role.job; if (j && (j.id !== openId || tracker[j.id]?.status === 'Applied')) closeRole(true); });
+  const sheet = $('apply');
+  // Next best role that has no status yet, offered after an application is sent.
+  const nextRole = (j) => picks.map((p) => p.job).find((x) => x.id !== j.id && !tracker[x.id]) || [...jobs].sort(SORTS.fit.by).find((x) => x.id !== j.id && !tracker[x.id]);
+  function celebrate(j) {
+    const box = $('sent');
+    const next = nextRole(j);
+    box.hidden = false;
+    box.classList.remove('play'); void box.offsetWidth; box.classList.add('play');
+    $('sent-text').textContent = `Sent to ${j.company}. Follow up in a week if you hear nothing.`;
+    $('sent-next').hidden = !next;
+    if (next) { $('sent-next').textContent = `Next: ${next.title}`; $('sent-next').onclick = () => { sheet.addEventListener('close', () => openRole(next), { once: true }); sheet.close(); }; }
+  }
+  function openApply(j, from = null) {
+    if (!openSheet) {
+      openSheet = initApplySheet({
+        prefix: 'jr',
+        getCv,
+        describe: (x) => ({ title: x.title, company: x.company, location: `${x.location || 'UK'}${x.workMode && x.workMode !== 'onsite' ? ` (${x.workMode})` : ''}`, pay: salaryText(x), url: x.url, recruiter: isRecruiter(x) }),
+        markApplied: (x) => { setStatus(jobs.find((j) => j.id === x.id) || x, 'Applied', { quiet: true }); celebrate(x); },
+        busy,
+        copied,
+        closeWith: (close) => { if (roleBox.open) close(); else grow(sheet, close, () => cardOf(openId)); },
+        appliedOn: (x) => tracker[x.id]?.applied || null,
+      });
+    }
+    $('sent').hidden = true;
+    openId = j.id;
+    sheet.classList.toggle('grows', canGrow() && Boolean(from));
+    grow(sheet.open ? null : from, () => openSheet({ ...j, summary: advertOf(j) }), () => sheet);
+  }
+
+  // CV editor in Settings
+  const cvValue = () => { $('val-cv').textContent = getCv() ? 'Saved' : 'None yet'; };
+  async function loadCvHint() {
+    let hint = 'Paste your CV here';
+    try { const r = await fetch('cv.md', { cache: 'no-cache' }); if (r.ok) hint = await r.text(); } catch { /* offline */ }
+    $('cv-text').value = getCv();
+    $('cv-text').placeholder = hint;
+    cvValue();
+  }
+  $('cv-save').addEventListener('click', () => { store.set('sr.cv', $('cv-text').value); cvValue(); toast('CV saved on this phone'); });
+  holdButton($('cv-clear'), () => {
+    const mine = getCv(), typed = $('cv-text').value;
+    try { localStorage.removeItem('sr.cv'); } catch { /* ignore */ }
+    $('cv-text').value = '';
+    cvValue();
+    toast('CV removed from this phone', { countdown: true, undone: 'Your CV is back', undo: () => { if (mine) store.set('sr.cv', mine); $('cv-text').value = typed; cvValue(); } });
+  }, 'Remove your CV from this phone?');
+
+  // ---------- appearance: match the phone, or choose light or dark ----------
+  // The saved value is a plain string, because the script in the page head reads it before anything else runs.
+
+  const rootEl = document.documentElement;
+  const phoneDark = window.matchMedia('(prefers-color-scheme: dark)');
+  const readTheme = () => { try { const t = localStorage.getItem('sr.theme'); return t === 'light' || t === 'dark' ? t : 'auto'; } catch { return 'auto'; } };
+
+  // The browser bar takes its colour from the header paint, so it follows whichever theme is showing.
+  function syncThemeColour() {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const colour = getComputedStyle(rootEl).getPropertyValue('--top').trim();
+    if (meta && colour) meta.setAttribute('content', colour);
+  }
+
+  function applyTheme(choice) {
+    if (choice === 'light' || choice === 'dark') rootEl.setAttribute('data-theme', choice); else rootEl.removeAttribute('data-theme');
+    syncThemeColour();
+  }
+
+  const showValues = () => { for (const [id, name] of [['val-theme', 'theme']]) $(id).textContent = document.querySelector(`input[name="${name}"]:checked`)?.nextElementSibling.textContent || ''; };
+  applyTheme(readTheme());
+  document.querySelectorAll('input[name="theme"]').forEach((r) => {
+    r.checked = r.value === readTheme();
+    r.addEventListener('change', () => {
+      if (!r.checked) return;
+      try { if (r.value === 'auto') localStorage.removeItem('sr.theme'); else localStorage.setItem('sr.theme', r.value); } catch { /* private mode */ }
+      applyTheme(r.value);
+      showValues();
+    });
+  });
+  phoneDark.addEventListener('change', syncThemeColour);   // matters when the choice is "match my phone"
+  // Motion: plays when the phone allows it, or always when chosen here.
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const readMotion = () => { try { return localStorage.getItem('sr.motion') === 'on' ? 'on' : 'auto'; } catch { return 'auto'; } };
+  function applyMotion() {
+    if (readMotion() === 'on' || !reduceMotion.matches) rootEl.setAttribute('data-motion', 'on'); else rootEl.removeAttribute('data-motion');
+  }
+  applyMotion();
+  reduceMotion.addEventListener('change', applyMotion);
+  document.querySelectorAll('input[name="motion"]').forEach((r) => {
+    r.checked = r.value === readMotion();
+    r.addEventListener('change', () => {
+      if (!r.checked) return;
+      try { if (r.value === 'auto') localStorage.removeItem('sr.motion'); else localStorage.setItem('sr.motion', r.value); } catch { /* private mode */ }
+      applyMotion();
+      showValues();
+      row.refresh();
+      replay();
+    });
+  });
+  showValues();
+
+  document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)));
+  ['q', 'f-sponsor', 'f-remote', 'f-score'].forEach((id) => $(id).addEventListener('input', filtersChanged));
+  payUi = payControl($('pay-range'), pay, () => { store.set('sr.pay', pay); filtersChanged(); });
+  $('sort').addEventListener('click', () => {
+    if (layout === 'map') {
+      openMenu($('sort'), [{ value: '', label: 'All places', on: !pickedPlace }, ...groups.map((g) => ({ value: g.name, label: `${g.name} (${g.jobs.length})`, on: g.name === pickedPlace }))], pickPlace, 'Place');
+      return;
+    }
+    openMenu($('sort'), Object.entries(SORTS).filter(([k]) => k !== 'near' || nearActive()).map(([value, x]) => ({ value, label: x.label, on: value === sortNow() })), (v) => {
+      sortBy = v;
+      store.set('sr.sort', v);
+      flip($('list-all'), renderAll);
+      announce(`Sorted by ${SORTS[v].label.toLowerCase()}`);
+    }, 'Sort by');
+  });
+  $('layout').addEventListener('click', () => setLayout(layout === 'map' ? 'list' : 'map'));
+  $('f-near').addEventListener('change', (e) => setNear(e.target.checked));
+  $('f-miles').addEventListener('change', (e) => { near = { ...near, miles: Number(e.target.value) }; store.set('sr.near', near); replay(); render(); });
+  $('radar').addEventListener('click', refresh);
+  $('export').addEventListener('click', exportTracker);
+  $('import').addEventListener('change', (e) => e.target.files[0] && importTracker(e.target.files[0]));
+  $('badge-btn').addEventListener('click', () => {
+    if ('setAppBadge' in navigator && 'Notification' in window) Notification.requestPermission().then(updateBadges);
+    else toast('Icon badges need iOS 16.4 or later, with the app on your Home Screen.', { error: true });
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+  document.querySelectorAll('.doc-tabs').forEach(glide);
+  namePill(document.querySelector('.tabs'));
+  row = peek($('picks'), {
+    label: 'Picks for the day',
+    onOpen: (i, item) => { const p = picksLeft()[i]; if (p) openRole(p.job, item.firstElementChild); },
+    onChange: (i) => { const p = picksLeft()[i]; if (p) scope?.point(picks.indexOf(p)); },
+  });
+  scope = certificate($('radar'), $('when'), () => renderPicks());
+  shrinkingHeader($('top'));
+  pullToRefresh(document.querySelector('main'), refresh);
+  loadCvHint();
+  if (near.on) loadPlaces().then(() => locate({ quiet: true })).then(() => render());   // refreshes the position quietly on each open
+  load().then(() => { show('today'); if (!profile) openSetup(); else takeSharedLink(); });
+})();
