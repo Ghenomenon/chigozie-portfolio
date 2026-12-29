@@ -1,6 +1,6 @@
 // Home page only. Loaded after site.js.
 {
-const $ = (id) => document.getElementById(id), { hold, tween, play, scene, countUp, moves } = window.site;
+const $ = (id) => document.getElementById(id), { hold, moves } = window.site;
 
 // Case index: a list beside its chart on wide screens, an accordion on phones.
 const tabs = [...document.querySelectorAll('.row button')], phone = matchMedia('(max-width: 899px)');
@@ -19,12 +19,8 @@ kit.forEach((b) => b.addEventListener('click', () => {
   if (on && !hits.some((r) => r.firstChild.getAttribute('aria-expanded') === 'true')) hits[0].firstChild.click();
 }));
 
-document.querySelectorAll('.idx .grp, .idx .row').forEach((e, i) => e.style.setProperty('--n', i));
-
-// Chart figures count up to the real value each time a case opens.
-const count = (panel) => panel.querySelectorAll('.bars b').forEach((b, i) => countUp(b, 750 + i * 90));
-tabs.forEach((b) => b.addEventListener('click', () => count($(b.getAttribute('aria-controls')))));
-count($('p0'));
+// Bars grow only when the visitor opens a case. On load they are already at their real length.
+tabs.forEach((b) => b.addEventListener('click', () => idx.classList.add('used')));
 
 // Discount model: contribution falls in a straight line, because product cost and fixed fees do not move.
 const sets = { all: { rev: 80568, keep: 20221, perPoint: 782.2 }, el: { rev: 34982, keep: 5650, perPoint: 339.7 } };
@@ -39,18 +35,8 @@ const draw = (d = +$('cut').value) => {
   $('rb').style.transform = `scaleX(${rev / s.rev})`;
   $('kb').style.transform = `scaleX(${Math.max(0, keep / s.keep)})`;
 };
-let halt, touched = false;
-['cut', 'all', 'el'].forEach((id) => $(id).addEventListener('input', () => { touched = true; halt?.(); draw(); }));
-$('cut').addEventListener('pointerdown', () => { touched = true; halt?.(); });
+['cut', 'all', 'el'].forEach((id) => $(id).addEventListener('input', () => draw()));
 draw();
-const demo = () => { if (touched) return; halt = tween(1700, (p) => { $('cut').value = 10 * p; draw(10 * p); }); };
-
-// Scenes that play once, when they come into view.
-if (moves) {
-  const waits = (el, go, at) => { el.classList.add('wait'); scene(el, go, at); };
-  waits(document.querySelector('.twice'), play, .25); waits($('where'), play, .9);
-  scene(document.querySelector('.lab'), demo, .5);
-}
 
 // Copy the email address, and only confirm when it worked.
 $('copy').addEventListener('click', async () => {

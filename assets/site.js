@@ -2,6 +2,7 @@
 {
 const root = document.documentElement, $ = (id) => document.getElementById(id);
 const moves = root.classList.contains('move');
+const still = document.body.hasAttribute('data-still'); // this page shows its content at once, with no entrance scenes
 
 const hold = (el, ms) => { // keep a pressed heading still while something above it folds away
   const y = el.getBoundingClientRect().top, end = performance.now() + ms;
@@ -59,8 +60,8 @@ if (race) { if (moves) race.classList.add('wait'); scene(race, play, .35); $('ag
 document.querySelectorAll('.pc,.rd,.dashboard,.cr-panel,.tm-panel,.explorer,.tz,.wm-steps').forEach((e) => { if (!moves) return; e.classList.add('wait'); scene(e, play, .12); });
 document.querySelectorAll('.case-kpis').forEach((e) => scene(e, () => e.querySelectorAll('strong').forEach((b, i) => countUp(b, 700 + i * 120)), .4));
 document.querySelectorAll('.fold h2').forEach((h) => { if (!moves) return; h.classList.add('wait'); scene(h, () => h.classList.remove('wait'), .6); });
-document.querySelectorAll('.habit>summary').forEach((e) => { if (!moves) return; e.classList.add('wait'); scene(e, () => e.classList.remove('wait'), .3); });
-document.querySelectorAll('.triobody').forEach((e) => { if (!moves) return; e.classList.add('wait'); scene(e, play, .2); });
+document.querySelectorAll('.habit>summary').forEach((e) => { if (!moves || still) return; e.classList.add('wait'); scene(e, () => e.classList.remove('wait'), .3); });
+document.querySelectorAll('.triobody').forEach((e) => { if (!moves || still) return; e.classList.add('wait'); scene(e, play, .2); });
 // Circular icon links send out three short rings the first time each one is seen.
 document.querySelectorAll('.orb').forEach((e) => scene(e, () => e.classList.add('seen'), .8));
 // Wide tables that scroll sideways can be reached and scrolled with a keyboard.
