@@ -254,6 +254,7 @@ export function shrinkingHeader(top) {
   const paint = () => {
     frame = 0;
     let p = Math.min(1, Math.max(0, scrollY / shrink));
+    top.style.setProperty('--head', Math.min(1, Math.max(0, scrollY) / shrink).toFixed(3));
     top.style.backgroundPositionY = `${Math.min(shrink, Math.max(0, scrollY))}px`;   // keeps the night sky in line with the page behind
     if (!moving()) p = p > .6 ? 1 : 0;
     title.style.transform = p ? `translateY(${titleY * p}px) scale(${1 - (1 - small) * p})` : '';
