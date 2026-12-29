@@ -30,6 +30,9 @@ const ICONS = {
 };
 export const icon = (name) => svg(ICONS[name], 22);
 
+// Anything that floats goes inside the open dialog, if there is one, because a dialog covers the rest of the page.
+const host = () => [...document.querySelectorAll('dialog[open]')].pop() || document.body;
+
 export function announce(text) {
   const live = document.getElementById('live');
   live.textContent = '';
@@ -92,7 +95,7 @@ export function toast(text, { undo = null, undone = 'Put back', countdown = fals
   }
   if (error) node.append(el('button', { type: 'button', class: 'toast-btn', text: 'Close', onclick: closeToast }));
   for (const [ev, on] of [['pointerenter', true], ['pointerleave', false], ['focusin', true], ['focusout', false]]) node.addEventListener(ev, (e) => { if (e.pointerType !== 'touch') held = on; });
-  document.body.append(node);
+  host().append(node);
   toastNode = node;
   announce(text);
   if (error) return;
@@ -116,7 +119,7 @@ export function openMenu(btn, items, onPick, label) {
     if (it.on) b.append(tick(18));
     menu.append(b);
   }
-  document.body.append(menu);
+  host().append(menu);
   const r = btn.getBoundingClientRect();
   menu.style.minWidth = `${Math.min(Math.max(r.width, 200), innerWidth - 24)}px`;
   const w = menu.offsetWidth, h = menu.offsetHeight;

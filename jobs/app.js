@@ -1,7 +1,8 @@
 import { el, moving, chevron, icon, announce, countTo, flip, toast, openMenu, dismissMenu, glide, setFold, holdButton, fault, busy, copied, shrinkingHeader, pullToRefresh, canGrow, grow } from './scripts/ui.mjs';
 import { payControl, payFits, payLabel, isOpen } from './scripts/pay.mjs';
 import { drawMap, townOf } from './scripts/map.mjs';
-import { picksFor, pitch, partOfDay, radar } from './scripts/today.mjs';
+import { picksFor, because, partOfDay, radar } from './scripts/today.mjs';
+import { rolePage, advertOf } from './scripts/role.mjs';
 import { peek } from './scripts/peek.mjs';
 import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
 
@@ -89,11 +90,11 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   }
   const cardOf = (id) => document.querySelector(`.view:not([hidden]) :is(.job, .peek-card)[data-id="${CSS.escape(id)}"]`);
 
-  function statusMenu(btn, j) {
+  function statusMenu(btn, j, before = () => {}) {
     const now = tracker[j.id]?.status || '';
     const items = STATUSES.map((s) => ({ value: s, label: s, on: s === now }));
     if (now) items.push({ value: '', label: 'Stop tracking', apart: true });
-    openMenu(btn, items, (v) => setStatus(j, v), 'Status');
+    openMenu(btn, items, (v) => { before(v); setStatus(j, v); }, 'Status');
   }
 
   const openWhy = new Set();   // cards whose reasons are open, so they stay open when the list is drawn again
@@ -114,7 +115,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     return [btn, body];
   }
 
-  function card(j) {
+  function chipsFor(j) {
     const t = tracker[j.id];
     const chips = el('div', { class: 'chips' });
     const miles = nearActive() && j.workMode !== 'remote' ? milesTo(j) : null;
@@ -128,6 +129,11 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     if (t && t.status !== 'Applied' && tab !== 'tracker') chips.append(el('span', { class: 'chip done', text: t.status }));
     if (t?.applied) chips.append(el('span', { class: 'chip done', text: `Applied ${shortDate(t.applied)}` }));
     if (t?.followed) chips.append(el('span', { class: 'chip done', text: `Followed up ${shortDate(t.followed)}` }));
+    return chips;
+  }
+
+  function card(j) {
+    const t = tracker[j.id];
     const [fitBtn, more] = details(j);
     const pick = el('button', { type: 'button', class: `btn ic pick${t ? ' on' : ''}`, 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-label': `Status: ${t?.status || 'not tracked'}`, title: t?.status || 'Add to Tracker', onclick: () => statusMenu(pick, j) }, icon('mark'));
     return el('article', { class: 'card job', 'data-id': j.id },
@@ -139,7 +145,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
         fitBtn), more),
       el('div', { class: 'facts' },
         el('p', { class: 'pay' + (j.salaryMin || j.salaryMax ? '' : ' none') }, el('strong', { text: salaryParts(j).main })),
-        chips),
+        chipsFor(j)),
       el('div', { class: 'actions' },
         el('button', { class: 'btn primary', type: 'button', onclick: (e) => openApply(j, e.currentTarget.closest('.card')), text: 'Apply' }),
         pick,
@@ -184,17 +190,36 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     }
   }
 
+  // ---------- one role in full ----------
+  const roleBox = $('role');
+  function closeRole(quick) {
+    const id = role.job?.id;
+    if (!id) return;
+    if (quick === true) roleBox.close(); else grow(roleBox, () => roleBox.close(), () => cardOf(id));
+  }
+  const role = rolePage(roleBox, {
+    close: () => closeRole(),
+    view: (j) => { const { main, alt } = salaryParts(j); return { pay: main, hourly: alt, chips: chipsFor(j), reasons: j.reasons || [], tracked: tracker[j.id]?.status || '' }; },
+    onApply: (j) => openApply(j),
+    onStatus: (btn, j) => statusMenu(btn, j, (v) => { if (v === 'Not interested') closeRole(true); }),
+  });
+  function openRole(j, from) {
+    roleBox.classList.toggle('grows', canGrow());
+    grow(from, () => role.open(j, shortDate(j.posted)), () => roleBox);
+  }
+
   // ---------- the day's picks ----------
   let scope = null;
   let picks = [];
   let row = null;
-  // One title and one sentence, 18 words at most, with the reason it was picked in the accent colour.
+  // Everything needed to decide whether to read on. Apply waits on the details page.
   function pickCard(j, why) {
-    const { title, before, key, after } = pitch(j, why, { pay: j.salaryMin || j.salaryMax ? range(j.salaryMin, j.salaryMax, gbp) : '', day: shortDate(j.posted) });
-    return el('article', { class: 'peek-card', 'data-id': j.id }, el('h2', { text: title }), el('p', {}, before, el('em', { text: key }), after));
+    return el('article', { class: 'peek-card', 'data-id': j.id },
+      el('p', { class: 'why-pick' }, el('em', { text: why }), el('b', { text: j.score.toFixed(1), title: 'Fit out of 5' })),
+      el('div', {}, el('h2', { text: j.title }), el('p', { class: 'co', text: j.company }), el('p', { class: 'where', text: j.location || 'UK' })),
+      el('div', {}, el('p', { class: 'pay' }, el('strong', { text: salaryParts(j).main })), el('p', { class: 'because', text: because(j) })));
   }
   const picksLeft = () => picks.filter((p) => !tracker[p.id]);
-  const pickNow = () => picksLeft()[row.current()]?.job;
 
   function renderPicks() {
     if (!jobs.length) return;
@@ -207,7 +232,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     scope?.show(picks.map((p) => ({ score: p.job.score, done: Boolean(tracker[p.id]) })));
     $('picks-head').hidden = !picks.length;
     $('picks-head').textContent = words.head;
-    row?.show(left.map((p) => ({ id: p.id, name: `${p.job.title}, ${p.job.company}`, node: pickCard(p.job, p.why) })));
+    row?.show(left.map((p) => ({ id: p.id, name: `${p.why}, fit ${p.job.score.toFixed(1)}. ${p.job.title}, ${p.job.company}, ${p.job.location || 'UK'}. ${salaryParts(p.job).main}`, node: pickCard(p.job, p.why) })));
     $('picks-done').hidden = Boolean(left.length || !picks.length);
     $('picks-done').textContent = words.done;
   }
@@ -439,6 +464,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     renderAll();
     renderTracker();
     updateBadges();
+    role.refresh();
   }
 
   // ---------- add a role by link ----------
@@ -618,6 +644,8 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   import('../sponsor-radar/scripts/apply-sheet.mjs').then((m) => m.showWriter('jr')).catch(() => { /* offline: stays hidden */ });
   let openSheet = null;
   let openId = null;
+  // Back from Apply lands on the details, unless that role is now sent or Apply moved on to the next one.
+  $('apply').addEventListener('close', () => { const j = role.job; if (j && (j.id !== openId || tracker[j.id]?.status === 'Applied')) closeRole(true); });
   const sheet = $('apply');
   // Next best role that has no status yet, offered after an application is sent.
   const nextRole = (j) => picks.map((p) => p.job).find((x) => x.id !== j.id && !tracker[x.id]) || [...jobs].sort(SORTS.fit.by).find((x) => x.id !== j.id && !tracker[x.id]);
@@ -637,10 +665,10 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
         prefix: 'jr',
         getCv,
         describe: (x) => ({ title: x.title, company: x.company, location: `${x.location || 'UK'}${x.workMode && x.workMode !== 'onsite' ? ` (${x.workMode})` : ''}`, pay: salaryText(x), url: x.url, recruiter: isRecruiter(x) }),
-        markApplied: (x) => { setStatus(x, 'Applied', { quiet: true }); celebrate(x); },
+        markApplied: (x) => { setStatus(jobs.find((j) => j.id === x.id) || x, 'Applied', { quiet: true }); celebrate(x); },
         busy,
         copied,
-        closeWith: (close) => grow(sheet, close, () => cardOf(openId)),
+        closeWith: (close) => { if (roleBox.open) close(); else grow(sheet, close, () => cardOf(openId)); },
         appliedOn: (x) => tracker[x.id]?.applied || null,
         writer: async ({ prompt, images }) => (await import('./scripts/write.mjs')).writeDocs({ key: getKey(), prompt, images }),
         writerReady: () => Boolean(getKey()),
@@ -649,8 +677,8 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     }
     $('sent').hidden = true;
     openId = j.id;
-    sheet.classList.toggle('grows', canGrow());
-    grow(sheet.open ? null : from, () => openSheet(j), () => sheet);
+    sheet.classList.toggle('grows', canGrow() && Boolean(from));
+    grow(sheet.open ? null : from, () => openSheet({ ...j, summary: advertOf(j) }), () => sheet);
   }
 
   // Claude API key, for writing in the app. Kept on this phone and sent only to Anthropic.
@@ -778,19 +806,10 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
   document.querySelectorAll('.tabs, .doc-tabs').forEach(glide);
-  const pickApply = el('button', { type: 'button', class: 'btn primary', text: 'Apply', onclick: () => { const j = pickNow(); if (j) openApply(j, row.card().firstElementChild); } });
-  const pickSave = el('button', { type: 'button', class: 'btn ic pick', 'aria-haspopup': 'menu', 'aria-expanded': 'false', title: 'Save or hide', onclick: () => { const j = pickNow(); if (j) statusMenu(pickSave, j); } }, icon('mark'));
   row = peek($('picks'), {
     label: 'Picks for the day',
-    foot: el('div', { class: 'peek-foot' }, pickApply, pickSave),
-    onEnter: () => pickApply.click(),
-    onChange: (i) => {
-      const p = picksLeft()[i];
-      if (!p) return;
-      scope?.point(picks.indexOf(p));
-      pickApply.setAttribute('aria-label', `Apply: ${p.job.title}`);
-      pickSave.setAttribute('aria-label', `Save or hide: ${p.job.title}`);
-    },
+    onOpen: (i, item) => { const p = picksLeft()[i]; if (p) openRole(p.job, item.firstElementChild); },
+    onChange: (i) => { const p = picksLeft()[i]; if (p) scope?.point(picks.indexOf(p)); },
   });
   scope = radar($('radar'), $('when'), () => renderPicks());
   shrinkingHeader($('top'));

@@ -50,24 +50,50 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; height: 100l
   --peek-edge: var(--line);
   --peek-accent: var(--key); /* main card's edge and the key words */
 }
-.peek { margin: 0 0 28px; padding: 18px 0 16px; border: 1px solid var(--peek-edge); border-radius: var(--r); overflow: clip;
+.peek { margin: 0 0 28px; padding: 18px 0; border: 1px solid var(--peek-edge); border-radius: var(--r); overflow: clip;
   background: linear-gradient(color-mix(in srgb, var(--peek-edge) 28%, transparent) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, color-mix(in srgb, var(--peek-edge) 28%, transparent) 1px, transparent 1px) 0 0 / 24px 24px, var(--peek-panel); }
-.peek-stage { position: relative; container-type: inline-size; touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none; }
+.peek-stage { position: relative; container-type: inline-size; -webkit-touch-callout: none; touch-action: pan-y; cursor: pointer; -webkit-user-select: none; user-select: none; }
 .peek-stage.dragging { cursor: grabbing; }
 .peek-item { position: absolute; inset: 0 auto 0 calc((100% - 100% * var(--peek-width)) / 2); width: calc(100% * var(--peek-width)); will-change: transform; outline: none; }
-.peek-card { box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: clamp(6px, 2cqw, 12px); height: 100%; min-height: 40cqw; padding: clamp(14px, 4.600cqw, 32px); text-align: left; background: var(--peek-card);
+.peek-card { box-sizing: border-box; display: grid; align-content: center; gap: clamp(10px, 3cqw, 18px); height: 100%; min-height: 40cqw; padding: clamp(14px, 4.600cqw, 30px); text-align: left; background: var(--peek-card);
   border: 2px solid color-mix(in srgb, var(--peek-accent) calc(var(--near, 1) * 100%), var(--peek-edge)); border-radius: 7px; box-shadow: 0 14px 34px -14px rgba(3, 7, 18, calc(var(--near, 1) * .55)); }
-.peek-card h2 { margin: 0; font: 700 clamp(18px, 6.200cqw, 36px)/1.08 var(--display); letter-spacing: -.015em; text-wrap: balance; overflow-wrap: anywhere; opacity: var(--title, 1); filter: blur(calc((1 - var(--title, 1)) * 7px)); transform: translateX(calc((1 - var(--title, 1)) * 18px)); }
-.peek-card p { margin: 0; color: var(--muted); font-size: clamp(14px, 4.100cqw, 20px); line-height: 1.35; opacity: var(--line-in, 1); transform: translateX(calc((1 - var(--line-in, 1)) * 18px)); }
-.peek-card em { color: var(--peek-accent); font-style: normal; font-weight: 650; }
+.peek-card p { margin: 0; }
+.peek-card h2 { margin: 0; font: 700 clamp(18px, 6cqw, 32px)/1.08 var(--display); letter-spacing: -.015em; text-wrap: balance; overflow-wrap: break-word; opacity: var(--title, 1); filter: blur(calc((1 - var(--title, 1)) * 7px)); transform: translateX(calc((1 - var(--title, 1)) * 18px)); }
+.peek-card :is(.why-pick, .co, .where, .pay, .because) { opacity: var(--line-in, 1); transform: translateX(calc((1 - var(--line-in, 1)) * 18px)); }
+.why-pick { display: flex; justify-content: space-between; gap: 8px; color: var(--ink); font-size: clamp(14px, 3.900cqw, 17px); font-weight: 700; font-variant-numeric: tabular-nums; }
+.why-pick em { color: var(--peek-accent); font-style: normal; }
+.peek-card .co { margin-top: 6px; font-size: clamp(14px, 4.300cqw, 19px); font-weight: 600; line-height: 1.25; }
+.peek-card :is(.where, .because) { color: var(--muted); font-size: clamp(14px, 3.900cqw, 17px); line-height: 1.35; }
+.peek-card .pay strong { font: 650 clamp(17px, 5.300cqw, 25px)/1.15 var(--display); font-variant-numeric: tabular-nums; }
+.peek-card .because { margin-top: 5px; }
+.holding .peek-item { cursor: default; }
 .measure .peek-card { height: auto; }
 .peek-item:focus-visible .peek-card { outline: 3px solid var(--ink); outline-offset: 3px; }
-.peek-foot { display: flex; gap: 8px; width: calc(100% * var(--peek-width)); margin: 16px auto 0; }
-.peek-foot .btn { border-radius: 7px; }
-.peek-foot .btn.primary { flex: 1; min-width: 0; }
 .peek.single .peek-item { position: static; width: auto; margin: 0 16px; }
-.peek.single .peek-foot { width: auto; margin: 16px 16px 0; }
-#picks-done { margin: 0 0 28px; }
+.peek.single #picks-done { margin: 0 0 28px; }
+
+/* ---------- one role in full ---------- */
+.role-dialog { animation-fill-mode: backwards !important; }
+.role-dialog .ap { min-height: 100dvh; }
+.role-body { flex: 1; gap: 22px; }
+.role-body .ap-h { outline: none; overflow-wrap: anywhere; }
+.role-body .co { margin: 10px 0 0; font-size: 18px; font-weight: 600; }
+.role-body .where { margin: 2px 0 0; color: var(--muted); }
+.role-facts { display: grid; gap: 12px; }
+.role-facts > * { margin: 0; }
+.role-facts .pay strong { font: 650 24px/1.1 var(--display); font-variant-numeric: tabular-nums; }
+.role-facts .pay .alt { color: var(--muted); font-size: 14px; }
+.role-body h3 { margin: 0 0 10px; font: 650 22px/1.1 var(--display); }
+.role-advert { font-size: 16px; line-height: 1.6; }
+.role-advert > * { margin: 0 0 14px; overflow-wrap: anywhere; }
+.role-advert ul { padding-left: 20px; }
+.role-advert li { margin: 4px 0; }
+.role-body .hint { margin: 0 0 6px; }
+.role-body .hint.busy { padding-bottom: 12px; }
+.role-foot { position: sticky; bottom: 0; display: flex; gap: 8px; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--card); }
+.role-foot .btn { border-radius: var(--r-pill); }
+.role-foot .btn.primary { flex: 1; }
+.role-dialog .toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
 
 /* ---------- cards: space does the grouping ---------- */
 .job { display: grid; gap: 16px; }
@@ -269,6 +295,8 @@ input[aria-invalid="true"] { border-color: var(--bad) !important; }
 .ap-dialog.grows[open], .ap-dialog.grows[open]::backdrop { animation: none !important; }
 
 /* ---------- motion ---------- */
+:root[data-motion="on"] .peek-card { transition: scale .2s var(--ease); }
+:root[data-motion="on"] .holding .peek-card { scale: .98; }
 :root[data-motion="on"] .radar .hand { transition: transform .9s var(--ease); }
 :root[data-motion="on"] .radar .blips circle { transition: opacity .3s, transform .4s var(--ease); }
 @keyframes slide-view { from { opacity: 0; transform: translateX(var(--from, 32px)); } to { opacity: 1; transform: none; } }

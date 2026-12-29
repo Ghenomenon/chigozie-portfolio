@@ -25,16 +25,16 @@ const smooth = (t) => { const x = Math.min(1, Math.max(0, t)); return x * x * (3
 // How far a card has dived in, from its distance to the middle. Cards stay small while they pass, and grow only close to the middle.
 export const depth = (o) => smooth(1 - Math.abs(o) / .46);
 
-export function peek(root, { label, foot = null, onChange = () => {}, onEnter = () => {} }) {
+export function peek(root, { label, onChange = () => {}, onOpen = () => {} }) {
   const stage = el('div', { class: 'peek-stage' });
   root.classList.add('peek');
   root.setAttribute('role', 'region');
   root.setAttribute('aria-roledescription', 'carousel');
   root.setAttribute('aria-label', label);
   root.append(stage);
-  if (foot) root.append(foot);
 
   let items = [], m = 0, n = 0, pos = 0, target = 0, frame = 0, timer = 0, key = null;
+  let holding = 0, longPress = false;
   let hover = false, keys = false, drag = null, seen = false, moved = false, stopped = false;
   let dive = 0, dived = false;           // the first card dives in when the row is first seen
   const setting = (name) => parseFloat(getComputedStyle(root).getPropertyValue(name));
@@ -109,8 +109,14 @@ export function peek(root, { label, foot = null, onChange = () => {}, onEnter = 
   // ---------- hands ----------
   root.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hover = true; });
   root.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { hover = false; rest(); } });
+  // Hold to pause: the row waits for as long as the finger is down, and letting go does not open anything.
+  const HOLD = 350;
+  const letGo = () => { clearTimeout(holding); stage.classList.remove('holding'); };
+  stage.addEventListener('contextmenu', (e) => e.preventDefault());
   stage.addEventListener('pointerdown', (e) => {
-    moved = false;
+    moved = longPress = false;
+    clearTimeout(holding);
+    if (!e.button) holding = setTimeout(() => { longPress = true; stage.classList.add('holding'); }, HOLD);
     if (m < 2 || e.button) return;
     cancelAnimationFrame(frame);
     drag = { x: e.clientX, y: e.clientY, from: pos, at: e.timeStamp, base: Math.round(target), live: false };
@@ -118,6 +124,7 @@ export function peek(root, { label, foot = null, onChange = () => {}, onEnter = 
   addEventListener('pointermove', (e) => {
     if (!drag) return;
     const dx = e.clientX - drag.x;
+    if (!longPress && Math.hypot(dx, e.clientY - drag.y) > 8) clearTimeout(holding);
     if (!drag.live) {
       if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - drag.y)) return;
       drag.live = moved = true;
@@ -127,6 +134,7 @@ export function peek(root, { label, foot = null, onChange = () => {}, onEnter = 
     layout();
   });
   const drop = (e) => {
+    letGo();
     if (!drag) return;
     const d = drag, dx = e.clientX - d.x;
     drag = null;
@@ -137,14 +145,15 @@ export function peek(root, { label, foot = null, onChange = () => {}, onEnter = 
   };
   addEventListener('pointerup', drop);
   addEventListener('pointercancel', drop);
-  // A tap on a side card brings it to the middle. A tap on the main card stops or restarts the row.
+  // A tap on a side card brings it to the middle. A tap on the main card opens it.
   stage.addEventListener('click', (e) => {
-    if (m < 2) return;
+    if (moved || longPress) { moved = longPress = false; return; }
+    if (e.detail === 0) { const i = items.findIndex((it) => it.contains(e.target)); if (i >= 0) { if (i % m === shown()) open(); else goTo(i % m); } return; }   // a screen reader
     const r = stage.getBoundingClientRect(), half = setting('--peek-width') / 2, x = (e.clientX - r.left) / r.width - .5;
-    const side = x < -half ? -1 : x > half ? 1 : 0;   // detail 0 is a key press or a screen reader
-    if (!moved) { if (side) by(side, extra()); else toggle(); }
-    moved = false;
+    const side = m < 2 ? 0 : x < -half ? -1 : x > half ? 1 : 0;
+    if (side) by(side, extra()); else open();
   });
+  const open = () => onOpen(shown(), items[shown()]);
 
   // ---------- keyboard ----------
   root.addEventListener('focusin', (e) => {
@@ -156,7 +165,7 @@ export function peek(root, { label, foot = null, onChange = () => {}, onEnter = 
   root.addEventListener('keydown', (e) => {
     const onCard = e.target.classList.contains('peek-item');
     if (onCard && e.key === ' ') { e.preventDefault(); toggle(); return; }
-    if (onCard && e.key === 'Enter') { e.preventDefault(); onEnter(shown(), items[shown()]); return; }
+    if (onCard && e.key === 'Enter') { e.preventDefault(); open(); return; }
     if (m < 2) return;
     const to = { ArrowRight: now() + 1, ArrowLeft: now() - 1, Home: 0, End: m - 1 }[e.key];
     if (to === undefined) return;
@@ -179,7 +188,7 @@ export function peek(root, { label, foot = null, onChange = () => {}, onEnter = 
       cancelAnimationFrame(frame);
       const keep = now() || 0;
       m = cards.length;
-      const real = cards.map((c, i) => el('div', { class: 'peek-item', tabindex: '0', role: 'group', 'aria-label': `Card ${i + 1} of ${m}. ${c.name}` }, c.node));
+      const real = cards.map((c, i) => el('div', { class: 'peek-item', tabindex: '0', role: 'button', 'aria-label': `Card ${i + 1} of ${m}. ${c.name}` }, c.node));
       items = [...real];
       for (let k = 1; k < copies(m); k += 1) {
         for (const r of real) {
@@ -200,7 +209,5 @@ export function peek(root, { label, foot = null, onChange = () => {}, onEnter = 
       settle();
     },
     refresh() { layout(); rest(); },
-    current: shown,
-    card: () => items[shown()],
   };
 }

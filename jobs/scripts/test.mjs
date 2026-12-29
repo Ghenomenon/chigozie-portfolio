@@ -235,7 +235,7 @@ test('the calendar runs in whole weeks and holds what was sent and what is due',
   assert.equal(c.total, 2);
 });
 
-const { choosePicks, picksFor, pitch } = await import('./today.mjs');
+const { choosePicks, picksFor, because } = await import('./today.mjs');
 test('picks give three reasons, one per employer, and leave out recruiters and weak matches', () => {
   const j = (id, company, score, posted, salaryMin, reasons = ['Pay in your range']) => ({ id, company, score, posted, salaryMin, reasons });
   const jobs = [j('a', 'A', 5, '2026-12-01', 30000), j('a2', 'A', 5, '2026-12-28', 60000), j('b', 'B', 4, '2026-12-02', 45000), j('c', 'C', 3.9, '2026-12-27', 90000, ['Pay above range, likely more senior']), j('d', 'D', 2, '2026-12-29', 99000), j('r', 'R', 5, '2026-12-29', 99000)];
@@ -259,14 +259,13 @@ test('the row of picks wraps with no ends and takes the short way round', () => 
   assert.deepEqual([1, 2, 3, 4, 5, 8].map((m) => m * copies(m)), [1, 6, 6, 8, 5, 8]);
 });
 
-test('every pick says its piece in 18 words or fewer', () => {
-  for (const why of ['Strongest match', 'Best starting pay', 'Fresh in']) {
-    for (const x of [...JSON.parse(readFileSync(new URL('../data/jobs.json', import.meta.url), 'utf8')).jobs, { title: 'One two three four five six seven eight nine ten eleven twelve thirteen fourteen', company: 'A Very Long Employer Name Indeed Limited' }]) {
-      const p = pitch(x, why, { pay: '£30,000 to £37,000', day: '24 Dec' });
-      const n = `${p.title} ${p.before}${p.key}${p.after}`.split(/\s+/).length;
-      assert.ok(n <= 18 || p.title.split(/\s+/).length <= 3, `${n} words: ${p.title}`);
-    }
-  }
+const { blocks } = await import('./role.mjs');
+test('adverts read as short paragraphs and lists', () => {
+  assert.deepEqual(blocks('About us\n- One\n• Two\nEnd'), [{ text: 'About us' }, { list: ['One', 'Two'] }, { text: 'End' }]);
+  const long = blocks('This is a sentence that says a little about the job. '.repeat(20));
+  assert.ok(long.length > 2 && long.every((b) => b.text.length <= 320));
+  assert.deepEqual(blocks(''), []);
+  assert.equal(because({ reasons: ['Core analyst title', 'Entry-level title'] }), 'Core analyst role, entry level.');
 });
 test('a move starts slowly, lands faster, and cards stay small as they pass', () => {
   const f = curve(.6, .8);
