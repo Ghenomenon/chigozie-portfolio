@@ -66,6 +66,11 @@ Both apps share one layout. Job Radar uses the portfolio's paper, charcoal and m
 - **Shape.** Pill buttons and filter pills, large rounded cards, a floating tab bar with line icons, and a header band behind a very large title.
 - **Colour.** Set in the variables at the top of `styles.css`. Every text and background pairing was checked against WCAG AA contrast, in light and dark.
 - **Light and dark.** Settings has an Appearance option: match the phone (the default), light, or dark. The choice is saved on the phone and applied before the page paints. Native controls follow the theme, and the browser bar takes its colour from the header paint. The dark colours live in two blocks in `styles.css` that must stay identical. `sponsor-radar/scripts/design.test.mjs` checks both apps.
+- **Refresh.** Pull down from the top of any tab. Settings also has Check for new roles, for a keyboard or mouse.
+- **Lists.** Six roles show first, then twelve more at a time. All roles can be sorted by fit, date, pay or distance, and shown on a map. The map is drawn from `data/places.json`, so nothing is fetched from a map service. Pins mark the town in the advert, and towns within 30 miles share one.
+- **Tracker.** Follow-ups fall due seven days after you mark a role as Applied (`FOLLOW_UP_DAYS` in `scripts/progress.mjs`). Below that, a chart shows where each role stands, and a six-week grid shows the days you applied.
+- **Undo.** Every status change can be undone for ten seconds. Resetting the CV and removing the API key need a hold of just over a second.
+- **Files.** `styles.css` is the shared design system. `elements.css` and `scripts/ui.mjs` hold the parts only Job Radar uses.
 - **Motion.** A soft blur that clears as things settle: cards on first load and after a deliberate change (a filter pill or saved settings), tab views, and the Apply sheet. It does not replay while typing. It switches off when the phone asks for reduced motion. Settings has a Motion option: Match my phone (default) or Always on, which plays the motion even with Reduce Motion turned on.
 
 ## Job alerts and Indeed searches

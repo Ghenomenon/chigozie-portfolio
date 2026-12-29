@@ -1,5 +1,9 @@
+import { el, moving, chevron, announce, countTo, flip, toast, openMenu, dismissMenu, glide, setFold, holdButton, fault, busy, copied, shrinkingHeader, pullToRefresh, canGrow, grow } from './scripts/ui.mjs';
+import { payControl, payFits, payLabel, isOpen } from './scripts/pay.mjs';
+import { drawMap, townOf } from './scripts/map.mjs';
+import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
+
 (() => {
-  'use strict';
 
   const STATUSES = ['Saved', 'Applied', 'Interview', 'Offer', 'Rejected', 'Not interested'];
   const store = {
@@ -22,18 +26,6 @@
   let where = store.get('jr.where', null);                     // [lat, lon] of this phone, rounded to about 1 km. Never leaves the phone.
 
   const $ = (id) => document.getElementById(id);
-
-  function el(tag, props = {}, ...kids) {
-    const n = document.createElement(tag);
-    for (const [k, v] of Object.entries(props)) {
-      if (k === 'class') n.className = v;
-      else if (k === 'text') n.textContent = v;
-      else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
-      else n.setAttribute(k, v);
-    }
-    for (const kid of kids) if (kid) n.append(kid);
-    return n;
-  }
 
   // Same guess as the feed makes (jobs/scripts/lib.mjs). Older saved records have no flag, so work it out from the name.
   const AGENCY_WORDS = /\b(recruit\w*|staffing|resourcing|headhunt\w*|personnel|appointments|executive search|search (and|&) selection|interim)\b/i;
@@ -71,53 +63,86 @@
   };
   const isHidden = (j) => tracker[j.id]?.status === 'Not interested';
 
-  function setStatus(job, status) {
+  // Saves a status at once and offers a way back. `quiet` is for the Apply page, which shows its own message.
+  function setStatus(job, status, { quiet = false } = {}) {
+    const before = tracker[job.id];
+    if ((before?.status || '') === status) return;
     if (!status) delete tracker[job.id];
-    else {
-      const applied = status === 'Applied' ? (tracker[job.id]?.applied || new Date().toISOString().slice(0, 10)) : tracker[job.id]?.applied;
-      tracker[job.id] = { status, job, ...(applied ? { applied } : {}) };
-    }
+    else tracker[job.id] = { ...before, status, job, ...(status === 'Applied' && !before?.applied ? { applied: dayKey() } : {}) };
+    saveTracker();
+    if (quiet) return;
+    const undo = () => {
+      if (before) tracker[job.id] = before; else delete tracker[job.id];
+      saveTracker();
+      const back = cardOf(job.id);
+      if (back && moving()) back.animate([{ backgroundColor: 'var(--tint)' }, { backgroundColor: 'var(--card)' }], { duration: 700, easing: 'ease-out' });
+    };
+    if (status === 'Not interested') toast('Role hidden', { undo, undone: 'Role is back', countdown: true });
+    else if (!status) toast('Removed from your Tracker', { undo, undone: 'Back in your Tracker', countdown: true });
+    else toast(status === 'Saved' ? 'Saved to your Tracker' : `Marked as ${status}`, { undo, undone: 'Changed back' });
+  }
+  function saveTracker() {
     store.set('jr.tracker', tracker);
-    render();
+    flip(document.querySelector('.view:not([hidden])'), render);
+  }
+  const cardOf = (id) => document.querySelector(`.view:not([hidden]) .job[data-id="${CSS.escape(id)}"]`);
+
+  function statusMenu(btn, j) {
+    const now = tracker[j.id]?.status || '';
+    const items = STATUSES.map((s) => ({ value: s, label: s, on: s === now }));
+    if (now) items.push({ value: '', label: 'Stop tracking', apart: true });
+    openMenu(btn, items, (v) => setStatus(j, v), 'Status');
+  }
+
+  const openWhy = new Set();   // cards whose reasons are open, so they stay open when the list is drawn again
+  let foldId = 0;
+  function whyFold(j) {
+    const reasons = j.reasons || [];
+    const id = `why-${foldId += 1}`;
+    const open = openWhy.has(j.id);
+    const btn = el('button', { type: 'button', class: 'fold-btn', 'data-fold': '', 'aria-expanded': 'false', 'aria-controls': id, onfold: (e) => (e.detail ? openWhy.add(j.id) : openWhy.delete(j.id)) }, el('span', { text: reasons.length ? 'Why this score' : 'About this advert' }), chevron());
+    const body = el('div', { class: `fold-body${open ? ' open' : ''}`, id }, el('div', {},
+      reasons.length ? el('ul', { class: 'reasons' }, ...reasons.map((x) => el('li', { text: x }))) : null,
+      el('p', { class: 'src', text: `${j.source}, posted ${shortDate(j.posted)}` })));
+    btn.setAttribute('aria-expanded', String(open));
+    body.inert = !open;
+    return el('div', { class: 'fold' }, btn, body);
   }
 
   function card(j, { fresh = false } = {}) {
     const t = tracker[j.id];
     const fitClass = j.score >= 3.8 ? 'hi' : j.score < 2.5 ? 'lo' : '';
     const chips = el('div', { class: 'chips' });
-    const miles = nearActive() && j.workMode !== 'remote' ? geo.distanceMiles(j, where, places) : null;
+    const miles = nearActive() && j.workMode !== 'remote' ? milesTo(j) : null;
     if (miles !== null) chips.append(el('span', { class: 'chip', title: 'Straight-line distance from you to the place in the advert. Roads are longer.', text: miles < 1 ? 'Under a mile away' : `${Math.round(miles)} mi away` }));
-    if (j.workMode !== 'onsite') chips.append(el('span', { class: 'chip good', text: j.workMode === 'remote' ? 'Remote' : 'Hybrid' }));
+    if (j.workMode && j.workMode !== 'onsite') chips.append(el('span', { class: 'chip good', text: j.workMode === 'remote' ? 'Remote' : 'Hybrid' }));
     if (isRecruiter(j)) chips.append(el('span', { class: 'chip warn', title: 'A recruiter advertises for clients. Its licence says little about the real employer.', text: 'Recruiter · ask who the employer is' }));
     else if (j.sponsorLicence === 'licensed') chips.append(el('span', { class: 'chip good', text: 'Licensed sponsor' }));
     else if (j.sponsorLicence === 'not-found') chips.append(el('span', { class: 'chip warn', text: 'Not on register' }));
     else chips.append(el('span', { class: 'chip warn', text: 'Sponsor unchecked' }));
     if (j.sponsorship === 'offered') chips.append(el('span', { class: 'chip good', text: 'Advert mentions sponsorship' }));
-    if (t?.applied) chips.append(el('span', { class: 'chip done', text: `Applied ${t.applied}` }));
+    if (t?.applied) chips.append(el('span', { class: 'chip done', text: `Applied ${shortDate(t.applied)}` }));
+    if (t?.followed) chips.append(el('span', { class: 'chip done', text: `Followed up ${shortDate(t.followed)}` }));
     const isNew = fresh && j.firstSeen === latestFirstSeen() && !t;
     if (isNew) chips.append(el('span', { class: 'chip new', text: 'New' }));
 
-    const select = el('select', { 'aria-label': 'Status', onchange: (e) => setStatus(j, e.target.value) },
-      el('option', { value: '', text: 'Not tracked' }),
-      ...STATUSES.map((s) => el('option', { value: s, text: s })));
-    select.value = t?.status || '';
-
     const { main, alt } = salaryParts(j);
-    return el('article', { class: 'card job' + (isNew ? ' is-new' : '') },
+    const pick = el('button', { type: 'button', class: 'btn pick', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-label': `Status: ${t?.status || 'not tracked'}`, onclick: () => statusMenu(pick, j) }, el('span', { text: t?.status || 'Add to Tracker' }), chevron());
+    return el('article', { class: 'card job' + (isNew ? ' is-new' : ''), 'data-id': j.id },
       el('div', { class: 'head' },
         el('div', {},
           el('h2', { text: j.title }),
           el('p', { class: 'co', text: j.company }),
           el('p', { class: 'where', text: j.location || 'UK' })),
         j.score === undefined ? null : el('div', { class: 'fit ' + fitClass, title: 'Fit out of 5', text: j.score.toFixed(1) })),
-      el('p', { class: 'pay' + (j.salaryMin || j.salaryMax ? '' : ' none') }, el('strong', { text: main }), alt ? document.createTextNode(' ') : null, alt ? el('span', { class: 'alt', text: alt }) : null),
-      chips,
-      el('p', { class: 'why', text: (j.reasons || []).join(' · ') }),
-      el('p', { class: 'src', text: `${j.source}, posted ${shortDate(j.posted)}` }),
+      el('div', { class: 'facts' },
+        el('p', { class: 'pay' + (j.salaryMin || j.salaryMax ? '' : ' none') }, el('strong', { text: main }), alt ? document.createTextNode(' ') : null, alt ? el('span', { class: 'alt', text: alt }) : null),
+        chips),
+      whyFold(j),
       el('div', { class: 'actions' },
-        el('button', { class: 'btn primary', type: 'button', onclick: () => openApply(j), text: 'Apply' }),
+        el('button', { class: 'btn primary', type: 'button', onclick: (e) => openApply(j, e.currentTarget.closest('.card')), text: 'Apply' }),
         el('a', { class: 'adv', href: safeUrl(j.url), target: '_blank', rel: 'noopener noreferrer', text: 'Advert' }),
-        select));
+        pick));
   }
 
   // Cards settle in only for a moment after a deliberate change, not while typing in a search box.
@@ -125,14 +150,33 @@
   let didFirstRender = false;
   const replay = () => { animateUntil = performance.now() + 900; };
 
+  // Each list starts with six roles. Show more adds twelve at a time.
+  const FIRST = 6, MORE = 12;
+  const limits = { today: FIRST, all: FIRST };
   function fill(container, list, emptyText, opts = {}) {
     container.replaceChildren();
     if (!list.length) { container.append(el('p', { class: 'empty', text: emptyText })); return; }
-    list.forEach((j, i) => {
+    const key = opts.key;
+    const shown = list.slice(0, limits[key]);
+    shown.forEach((j, i) => {
       const c = card(j, opts);
-      c.style.setProperty('--i', Math.min(i, 7));
+      c.style.setProperty('--i', Math.min(i, 5));
       container.append(c);
     });
+    if (list.length > shown.length) {
+      const next = Math.min(MORE, list.length - shown.length);
+      container.append(el('div', { class: 'more' },
+        el('p', { class: 'muted', text: `Showing ${shown.length} of ${list.length.toLocaleString('en-GB')}` }),
+        el('button', { type: 'button', class: 'btn wide', text: `Show ${next} more`, onclick: () => {
+          const from = limits[key];
+          limits[key] += MORE;
+          fill(container, list, emptyText, opts);
+          const added = [...container.querySelectorAll('.job')].slice(from);
+          added.forEach((c, i) => { if (moving()) c.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 350, delay: Math.min(i, 5) * 50, easing: 'ease-out', fill: 'backwards' }); });
+          if (added[0]) { added[0].tabIndex = -1; added[0].focus({ preventScroll: true }); }
+          announce(`${added.length} more roles`);
+        } })));
+    }
     if (performance.now() < animateUntil) {
       container.classList.add('enter');
       setTimeout(() => container.classList.remove('enter'), 1100);
@@ -140,21 +184,26 @@
   }
 
   function renderToday() {
-    const c = $('today-list');
-    c.replaceChildren();
     const found = applyNear(todayJobs());
-    const list = found.list;
     if (tab === 'today') renderNearNote(found);
-    c.append(el('h3', { text: `New today (${list.length})${nearActive() ? ', nearest first' : ''}` }));
-    const holder = el('div');
-    fill(holder, list, 'Nothing new yet. Check back after the morning update.', { fresh: true });
-    c.append(holder);
+    countTo($('today-n'), found.list.length);
+    $('today-head').hidden = !jobs.length;
+    $('today-near').hidden = !nearActive();
+    fill($('today-list'), found.list, 'Nothing new yet. Check back after the morning update.', { fresh: true, key: 'today' });
+    $('today-list').removeAttribute('aria-busy');
   }
 
+  // Measured to the same town the map shows, so "New York, Lincoln" means Lincoln and not New York near Newcastle.
+  const townCache = new WeakMap();
+  function milesTo(j) {
+    if (!townCache.has(j)) townCache.set(j, townOf(j.location, places));
+    const t = townCache.get(j);
+    return t ? geo.milesBetween(where, t.at) : null;
+  }
   const nearActive = () => Boolean(near.on && where && places && geo);
   const distanceOf = (j) => {
     if (j.workMode === 'remote') return 1e6;               // remote roles have no distance, so they follow the nearby ones
-    const d = geo.distanceMiles(j, where, places);
+    const d = milesTo(j);
     return d === null ? Infinity : d;
   };
 
@@ -164,7 +213,7 @@
     let tooFar = 0, unplaced = 0;
     const kept = list.filter((j) => {
       if (j.workMode === 'remote') return true;
-      const d = geo.distanceMiles(j, where, places);
+      const d = milesTo(j);
       if (d === null) { unplaced += 1; return false; }
       if (d > near.miles) { tooFar += 1; return false; }
       return true;
@@ -226,34 +275,109 @@
       if (!places) { near.on = false; store.set('jr.near', near); nearNote = 'The place list did not load. Check your connection.'; renderNearNote(); return; }
       if (!(await locate()) && !where) { near.on = false; store.set('jr.near', near); renderNearNote(); return; }
     } else nearNote = '';
+    sortBy = on ? 'near' : sortBy === 'near' ? 'fit' : sortBy;
+    store.set('jr.sort', sortBy);
+    limits.all = limits.today = FIRST;
     replay();
     render();
   }
+
+  // ---------- all roles: filters, order, list or map ----------
+  const pay = store.get('jr.pay', null) || {};
+  if (!(pay.lo < pay.hi)) { pay.lo = 20000; pay.hi = 100000; }
+  let payUi = null;
+  let sortBy = store.get('jr.sort', 'fit');
+  let layout = 'list';
+  let pickedPlace = null;
+  const topPay = (j) => j.salaryMax || j.salaryMin || 0;
+  const SORTS = {
+    fit: { label: 'Best fit', by: (a, b) => (b.score ?? 0) - (a.score ?? 0) || (b.posted > a.posted ? 1 : b.posted < a.posted ? -1 : 0) },
+    new: { label: 'Newest', by: (a, b) => (b.posted > a.posted ? 1 : b.posted < a.posted ? -1 : 0) || (b.score ?? 0) - (a.score ?? 0) },
+    pay: { label: 'Highest pay', by: (a, b) => topPay(b) - topPay(a) || (b.score ?? 0) - (a.score ?? 0) },
+    near: { label: 'Nearest', by: (a, b) => distanceOf(a) - distanceOf(b) || (b.score ?? 0) - (a.score ?? 0) },
+  };
+  const sortNow = () => (sortBy === 'near' && !nearActive() ? 'fit' : sortBy);
+  const filtersChanged = () => { limits.all = FIRST; renderAll(); };
 
   function renderAll() {
     const q = $('q').value.trim().toLowerCase();
     const minScore = Number($('f-score').value);
     $('f-score-out').textContent = minScore.toFixed(1);
-    let list = jobs.filter((j) => {
+    $('refine-val').textContent = `${payLabel(pay)}, ${minScore ? `fit ${minScore.toFixed(1)} and up` : 'any fit'}`;
+    $('pay-note').textContent = isOpen(pay) ? '' : 'Roles with no stated pay are left out.';
+    const kept = jobs.filter((j) => {
       if (isHidden(j)) return false;
       if (q && !(`${j.title} ${j.company}`.toLowerCase().includes(q))) return false;
       if ($('f-sponsor').checked && j.sponsorLicence !== 'licensed') return false;
       if ($('f-remote').checked && j.workMode === 'onsite') return false;
       if ($('f-pay').checked && !(j.salaryMin || j.salaryMax)) return false;
-      return j.score >= minScore;
+      return payFits(j, pay) && j.score >= minScore;
     });
-    const near2 = applyNear(list);
-    list = near2.list;
+    const near2 = applyNear(kept);
+    const list = [...near2.list].sort(SORTS[sortNow()].by);
     if (tab !== 'today') renderNearNote(near2);
-    $('all-count').textContent = `${list.length} of ${jobs.length} roles${nearActive() ? ', nearest first' : ''}`;
-    fill($('list-all'), list, 'No roles match these filters.');
+    countTo($('all-n'), list.length);
+    $('all-of').textContent = ` of ${jobs.length.toLocaleString('en-GB')} roles`;
+    clearTimeout(renderAll.say);
+    if (tab === 'all') renderAll.say = setTimeout(() => announce(`${list.length} roles`), 700);
+    $('sort').firstElementChild.textContent = SORTS[sortNow()].label;
+    $('sort').setAttribute('aria-label', `Sort: ${SORTS[sortNow()].label}`);
+    renderPlaces(list);
+  }
+
+  // The list, or the map with the roles for the pin that was tapped.
+  function renderPlaces(list) {
+    const onMap = layout === 'map';
+    $('map-box').hidden = !onMap;
+    $('sort').hidden = onMap && !pickedPlace;
+    if (!onMap) { $('place-head').hidden = true; fill($('list-all'), list, 'No roles match these filters.', { key: 'all' }); return; }
+    if (tab !== 'all') return;
+    if (!places) { $('map').replaceChildren(el('p', { class: 'empty', text: 'Loading the map' })); $('list-all').replaceChildren(); return; }
+    const group = drawMap($('map'), $('places'), {
+      jobs: list, places, where: near.on ? where : null, picked: pickedPlace,
+      onPick: (name) => {
+        pickedPlace = name;
+        limits.all = FIRST;
+        renderAll();
+        if (name) { $('place-head').scrollIntoView({ behavior: moving() ? 'smooth' : 'auto', block: 'start' }); $('place-head').focus({ preventScroll: true }); }
+      },
+    });
+    $('place-head').hidden = !group;
+    if (!group) { pickedPlace = null; $('sort').hidden = true; $('list-all').replaceChildren(); return; }
+    $('place-head').textContent = `${group.name} area, ${group.jobs.length} role${group.jobs.length === 1 ? '' : 's'}`;
+    const inGroup = new Set(group.jobs);
+    fill($('list-all'), list.filter((j) => inGroup.has(j)), '', { key: 'all' });
+  }
+
+  async function setLayout(name) {
+    layout = name;
+    pickedPlace = null;
+    limits.all = FIRST;
+    $('map').replaceChildren();
+    for (const b of document.querySelectorAll('[data-layout]')) { const on = b.dataset.layout === name; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
+    renderAll();
+    if (name === 'map' && !places) {
+      await loadPlaces();
+      if (places) renderAll(); else $('map').replaceChildren(el('p', { class: 'empty', text: 'The map did not load. Check your connection.' }));
+    }
   }
 
   function renderTracker() {
     const c = $('view-tracker');
     c.replaceChildren();
+    if (tab !== 'tracker') return;   // drawn when the tab opens
     const entries = Object.values(tracker).filter((t) => t.status !== 'Not interested');
     if (!entries.length) { c.append(el('p', { class: 'empty', text: 'Nothing tracked yet. Choose a status on any role.' })); return; }
+    c.append(...trackerSummary(tracker, {
+      onFollowed: (t) => {
+        const id = t.job.id;
+        tracker[id] = { ...tracker[id], followed: dayKey() };
+        saveTracker();
+        toast('Follow-up noted', { undone: 'Changed back', undo: () => { const { followed, ...rest } = tracker[id]; tracker[id] = rest; saveTracker(); } });
+      },
+      onOpen: (j, from) => openApply(j, from),
+    }));
+    c.querySelector('.strip')?.goHome();
     for (const s of STATUSES.filter((x) => x !== 'Not interested')) {
       const group = entries.filter((t) => t.status === s);
       if (!group.length) continue;
@@ -277,6 +401,7 @@
   }
 
   function render() {
+    dismissMenu();
     renderToday();
     renderAll();
     renderTracker();
@@ -302,6 +427,8 @@
     $('a-company').value = '';
     $('a-place').value = '';
     $('a-note').textContent = '';
+    $('add-form').querySelectorAll('.field-err').forEach((n) => { n.textContent = ''; });
+    $('add-form').querySelectorAll('[aria-invalid]').forEach((n) => n.removeAttribute('aria-invalid'));
     if (prefill.url) fillFromLink();
     const d = $('add-dialog');
     if (typeof d.showModal === 'function') { if (!d.open) d.showModal(); } else d.setAttribute('open', '');
@@ -310,7 +437,7 @@
   // A LinkedIn link names the job and the employer. Other links name only the site.
   function fillFromLink() {
     const g = lib && lib.guessFromUrl($('a-url').value);
-    if (!g) { $('a-note').textContent = $('a-url').value.trim() ? 'This needs to be a link that starts with https.' : ''; return; }
+    if (!g) { $('a-note').textContent = ''; return; }
     const said = [];
     if (g.title && !$('a-title').value) { $('a-title').value = g.title; said.push('title'); }
     if (g.company && !$('a-company').value) { $('a-company').value = g.company; said.push('employer'); }
@@ -333,10 +460,16 @@
 
   $('add-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const link = $('a-url').value.trim();
+    if (!link) { fault($('a-url'), 'Add the link to the advert.'); return; }
+    if (!/^https:\/\/[^\s.]+\.\S+$/i.test(link)) { fault($('a-url'), 'This needs to be a link that starts with https.'); return; }
+    if (!$('a-title').value.trim()) { fault($('a-title'), 'Add the job title.'); return; }
+    if (!$('a-company').value.trim()) { fault($('a-company'), 'Add the employer.'); return; }
     await loadLib();
-    const today = new Date().toISOString().slice(0, 10);
+    const today = dayKey();
     const job = lib.manualJob({ url: $('a-url').value.trim(), title: $('a-title').value, company: $('a-company').value, location: $('a-place').value }, today, await loadRegister());
-    if (!/^https:\/\//.test(job.url)) { $('a-note').textContent = 'This needs to be a link that starts with https.'; return; }
+    if (!/^https:\/\//.test(job.url)) { fault($('a-url'), 'This needs to be a link that starts with https.'); return; }
+    const already = tracker[job.id];
     if (!tracker[job.id]) {
       tracker[job.id] = { status: 'Saved', job };
       store.set('jr.tracker', tracker);
@@ -344,6 +477,7 @@
     $('add-dialog').close();
     render();
     show('tracker');
+    toast(already ? `Already in your Tracker as ${already.status}` : 'Saved to your Tracker');
   });
 
   // A link handed to the app: ?add=<link>, or what the Android share sheet sends (url, text and title).
@@ -359,7 +493,11 @@
 
   const PAGE_TITLES = { today: 'Today', all: 'All roles', tracker: 'Tracker', settings: 'Settings' };
 
+  const TAB_ORDER = ['today', 'all', 'tracker', 'settings'];
   function show(name) {
+    dismissMenu();
+    const forward = TAB_ORDER.indexOf(name) >= TAB_ORDER.indexOf(tab);
+    const changed = name !== tab;
     tab = name;
     for (const b of document.querySelectorAll('.tabs button')) {
       b.classList.toggle('on', b.dataset.tab === name);
@@ -369,7 +507,7 @@
       const on = v.id === `view-${name}`;
       v.hidden = !on;
       v.classList.remove('fade-in');
-      if (on) { void v.offsetWidth; v.classList.add('fade-in'); }
+      if (on && changed) { v.style.setProperty('--from', forward ? '32px' : '-32px'); void v.offsetWidth; v.classList.add('fade-in'); }
     }
     const slot = name === 'today' ? $('today-slot') : name === 'all' ? $('all-slot') : null;
     if (slot && $('near-box').parentElement !== slot) slot.append($('near-box'));   // one Near me control, shown in whichever tab is open
@@ -378,26 +516,39 @@
       todayJobs().forEach((j) => seen.add(j.id));
       store.set('jr.seen', [...seen].slice(-500));
     }
+    if (name === 'tracker') renderTracker();
+    if (name === 'all') renderAll();
     updateBadges();
     window.scrollTo(0, 0);
   }
 
   async function load() {
-    $('updated').textContent = 'Loading';
+    let changed = true;
+    if (!didFirstRender) $('updated').textContent = 'Loading';
     try {
       const res = await fetch('data/jobs.json', { cache: 'no-cache' });
       if (!res.ok) throw new Error(res.status);
       const data = await res.json();
+      changed = data.updated !== meta.updated;
+      if (!changed && didFirstRender) return 'same';
       jobs = data.jobs || [];
       meta = data;
+      payUi.draw(jobs);
       const when = new Date(data.updated).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
       $('updated').textContent = `Updated ${when} · ${jobs.length} roles`
         + (data.sponsorRegisterChecked ? '' : ' · sponsor check pending');
     } catch {
-      $('updated').textContent = 'Offline. Showing saved data if any.';
+      $('updated').textContent = jobs.length ? 'Offline. Showing the last roles loaded.' : 'Offline. Connect once to load the roles.';
+      if (didFirstRender) return 'offline';
     }
     if (!didFirstRender) { didFirstRender = true; replay(); }
     render();
+    return 'new';
+  }
+  async function refresh() {
+    const [got] = await Promise.all([load(), new Promise((r) => { setTimeout(r, 600); })]);
+    if (got === 'offline') toast('You are offline. Try again when connected.', { error: true });
+    else toast(got === 'same' ? 'Up to date' : 'New roles loaded');
   }
 
   function exportTracker() {
@@ -411,12 +562,15 @@
     reader.onload = () => {
       try {
         const data = JSON.parse(reader.result);
+        let found = 0;
         for (const [id, t] of Object.entries(data)) {
-          if (t && STATUSES.includes(t.status) && t.job && typeof t.job.title === 'string') tracker[id] = t;
+          if (t && STATUSES.includes(t.status) && t.job && typeof t.job.title === 'string') { tracker[id] = t; found += 1; }
         }
+        if (!found) throw new Error('no roles');
         store.set('jr.tracker', tracker);
         render();
-      } catch { alert('That file is not a valid tracker export.'); }
+        toast('Tracker imported');
+      } catch { toast('That file is not a Job Radar export. Choose job-radar-tracker.json.', { error: true }); }
     };
     reader.readAsText(file);
   }
@@ -430,21 +584,40 @@
   const getKey = () => { try { return localStorage.getItem('jr.apikey') || ''; } catch { return ''; } };
   import('../sponsor-radar/scripts/apply-sheet.mjs').then((m) => m.showWriter('jr')).catch(() => { /* offline: stays hidden */ });
   let openSheet = null;
-  async function openApply(j) {
+  let openId = null;
+  const sheet = $('apply');
+  // Next best role that has no status yet, offered after an application is sent.
+  const nextRole = (j) => [...jobs].sort(SORTS.fit.by).find((x) => x.id !== j.id && !tracker[x.id]);
+  function celebrate(j) {
+    const box = $('sent');
+    const next = nextRole(j);
+    box.hidden = false;
+    box.classList.remove('play'); void box.offsetWidth; box.classList.add('play');
+    $('sent-text').textContent = `Sent to ${j.company}. Follow up in a week if you hear nothing.`;
+    $('sent-next').hidden = !next;
+    if (next) { $('sent-next').textContent = `Next: ${next.title}`; $('sent-next').onclick = () => openApply(next); }
+  }
+  async function openApply(j, from = null) {
     if (!openSheet) {
       const { initApplySheet } = await import('../sponsor-radar/scripts/apply-sheet.mjs');
       openSheet = initApplySheet({
         prefix: 'jr',
         getCv,
         describe: (x) => ({ title: x.title, company: x.company, location: `${x.location || 'UK'}${x.workMode && x.workMode !== 'onsite' ? ` (${x.workMode})` : ''}`, pay: salaryText(x), url: x.url, recruiter: isRecruiter(x) }),
-        markApplied: (x) => setStatus(x, 'Applied'),
+        markApplied: (x) => { setStatus(x, 'Applied', { quiet: true }); celebrate(x); },
+        busy,
+        copied,
+        closeWith: (close) => grow(sheet, close, () => cardOf(openId)),
         appliedOn: (x) => tracker[x.id]?.applied || null,
         writer: async ({ prompt, images }) => (await import('./scripts/write.mjs')).writeDocs({ key: getKey(), prompt, images }),
         writerReady: () => Boolean(getKey()),
-        onNeedKey: () => { show('settings'); $('api-key').focus(); },
+        onNeedKey: () => { show('settings'); setFold($('fold-key'), true); $('api-key').focus(); },
       });
     }
-    openSheet(j);
+    $('sent').hidden = true;
+    openId = j.id;
+    sheet.classList.toggle('grows', canGrow());
+    grow(sheet.open ? null : from, () => openSheet(j), () => sheet);
   }
 
   // Claude API key, for writing in the app. Kept on this phone and sent only to Anthropic.
@@ -453,35 +626,42 @@
     $('api-key').value = '';
     $('api-key').placeholder = k ? `Saved, ending ${k.slice(-4)}` : 'sk-ant-...';
     $('key-remove').hidden = !k;
+    $('val-key').textContent = k ? 'On' : 'Off';
   }
   $('key-save').addEventListener('click', () => {
     const k = $('api-key').value.trim();
-    if (!/^sk-ant-[\w-]{20,}$/.test(k)) { $('key-note').textContent = 'That does not look like an Anthropic API key. It starts with sk-ant-.'; return; }
+    if (!/^sk-ant-[\w-]{20,}$/.test(k)) { fault($('api-key'), 'That does not look like an Anthropic API key. It starts with sk-ant-.'); return; }
     try { localStorage.setItem('jr.apikey', k); } catch { /* private mode */ }
     $('key-note').textContent = 'Saved on this phone. Apply now writes your CV and letter in the app.';
     showKey();
   });
-  $('key-remove').addEventListener('click', () => {
+  holdButton($('key-remove'), () => {
     try { localStorage.removeItem('jr.apikey'); } catch { /* ignore */ }
     $('key-note').textContent = 'Removed. Apply goes back to copy and paste.';
     showKey();
-  });
+  }, 'Remove your API key from this phone?');
   showKey();
 
   // CV editor in Settings
   async function loadDefaultCv() {
     try { const r = await fetch('cv.md', { cache: 'no-cache' }); if (r.ok) defaultCv = await r.text(); } catch { /* offline */ }
     $('cv-text').value = getCv();
+    cvValue();
   }
+  const cvValue = () => { $('val-cv').textContent = store.get('jr.cv', '') ? 'Your version' : 'Default'; };
   $('cv-save').addEventListener('click', () => {
     store.set('jr.cv', $('cv-text').value);
-    $('cv-note').textContent = 'Saved on this phone.';
+    $('cv-note').textContent = '';
+    cvValue();
+    toast('CV saved on this phone');
   });
-  $('cv-reset').addEventListener('click', () => {
+  holdButton($('cv-reset'), () => {
+    const mine = store.get('jr.cv', ''), typed = $('cv-text').value;
     try { localStorage.removeItem('jr.cv'); } catch { /* ignore */ }
     $('cv-text').value = defaultCv;
-    $('cv-note').textContent = 'Reset to the default CV.';
-  });
+    cvValue();
+    toast('CV reset to the default', { countdown: true, undone: 'Your CV is back', undo: () => { if (mine) store.set('jr.cv', mine); $('cv-text').value = typed; cvValue(); } });
+  }, 'Replace your CV text with the default?');
 
   // ---------- appearance: match the phone, or choose light or dark ----------
   // The saved value is a plain string, because the script in the page head reads it before anything else runs.
@@ -502,6 +682,7 @@
     syncThemeColour();
   }
 
+  const showValues = () => { for (const [id, name] of [['val-theme', 'theme'], ['val-motion', 'motion']]) $(id).textContent = document.querySelector(`input[name="${name}"]:checked`)?.nextElementSibling.textContent || ''; };
   applyTheme(readTheme());
   document.querySelectorAll('input[name="theme"]').forEach((r) => {
     r.checked = r.value === readTheme();
@@ -509,6 +690,7 @@
       if (!r.checked) return;
       try { if (r.value === 'auto') localStorage.removeItem('jr.theme'); else localStorage.setItem('jr.theme', r.value); } catch { /* private mode */ }
       applyTheme(r.value);
+      showValues();
     });
   });
   phoneDark.addEventListener('change', syncThemeColour);   // matters when the choice is "match my phone"
@@ -526,26 +708,39 @@
       if (!r.checked) return;
       try { if (r.value === 'auto') localStorage.removeItem('jr.motion'); else localStorage.setItem('jr.motion', r.value); } catch { /* private mode */ }
       applyMotion();
+      showValues();
       replay();
     });
   });
+  showValues();
 
   document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)));
-  ['q', 'f-sponsor', 'f-remote', 'f-pay', 'f-score'].forEach((id) => $(id).addEventListener('input', renderAll));
+  ['q', 'f-sponsor', 'f-remote', 'f-pay', 'f-score'].forEach((id) => $(id).addEventListener('input', filtersChanged));
+  payUi = payControl($('pay-range'), pay, () => { store.set('jr.pay', pay); filtersChanged(); });
+  $('sort').addEventListener('click', () => openMenu($('sort'), Object.entries(SORTS).filter(([k]) => k !== 'near' || nearActive()).map(([value, x]) => ({ value, label: x.label, on: value === sortNow() })), (v) => {
+    sortBy = v;
+    store.set('jr.sort', v);
+    flip($('list-all'), renderAll);
+    announce(`Sorted by ${SORTS[v].label.toLowerCase()}`);
+  }, 'Sort by'));
+  document.querySelectorAll('[data-layout]').forEach((b) => b.addEventListener('click', () => setLayout(b.dataset.layout)));
   $('f-near').addEventListener('change', (e) => setNear(e.target.checked));
   $('f-miles').addEventListener('change', (e) => { near = { ...near, miles: Number(e.target.value) }; store.set('jr.near', near); replay(); render(); });
-  $('near-update').addEventListener('click', async () => { await locate(); replay(); render(); });
-  $('refresh').addEventListener('click', load);
+  $('near-update').addEventListener('click', async () => { busy($('near-update'), true); await locate(); busy($('near-update'), false); replay(); render(); });
+  $('check-now').addEventListener('click', refresh);
   $('export').addEventListener('click', exportTracker);
   $('import').addEventListener('change', (e) => e.target.files[0] && importTracker(e.target.files[0]));
   $('badge-btn').addEventListener('click', () => {
     if ('setAppBadge' in navigator && 'Notification' in window) Notification.requestPermission().then(updateBadges);
-    else alert('Icon badges need iOS 16.4 or later, with the app added to your Home Screen.');
+    else toast('Icon badges need iOS 16.4 or later, with the app on your Home Screen.', { error: true });
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
+  document.querySelectorAll('.tabs, .doc-tabs, .switch').forEach(glide);
+  shrinkingHeader($('top'));
+  pullToRefresh(document.querySelector('main'), refresh);
   loadDefaultCv();
   if (near.on) loadPlaces().then(() => locate({ quiet: true })).then(() => render());   // refreshes the position quietly on each open
   load().then(() => { show('today'); takeSharedLink(); });

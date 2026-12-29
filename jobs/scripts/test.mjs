@@ -182,3 +182,53 @@ test('well-known UK recruiters and hiring platforms are tagged as agencies', () 
   for (const c of ['Harvey Nash', 'Goodman Masson', 'Oliver James Associates', 'Hackajob Ltd']) assert.ok(isAgency({ company: c, title: '' }), c);
   assert.ok(!isAgency({ company: 'Monzo Bank', title: '' }));
 });
+
+// ---------- pay range, map and Tracker summary ----------
+// These modules draw with the page's document, so the tests hand them the few parts they touch on load.
+globalThis.document ??= { addEventListener() {}, documentElement: { getAttribute: () => null } };
+const { payFits, payBins, payLabel } = await import('./pay.mjs');
+const { townOf, groupByPlace } = await import('./map.mjs');
+const { followUps, activity, stageCounts } = await import('./progress.mjs');
+const spots = { d: { NE6: [54.98, -1.58] }, t: { london: [51.51, -0.1], liverpool: [53.41, -2.93], swindon: [51.56, -1.78], shaw: [53.58, -2.09], newcastle: [54.97, -1.61], croydon: [51.37, -0.1], durham: [54.78, -1.57] } };
+
+test('pay range keeps roles whose pay touches it, and drops unstated pay once it is narrowed', () => {
+  const all = { lo: 20000, hi: 100000 };
+  assert.ok(payFits({}, all));
+  assert.ok(!payFits({}, { lo: 30000, hi: 100000 }));
+  assert.ok(payFits({ salaryMin: 28000, salaryMax: 32000 }, { lo: 30000, hi: 40000 }));
+  assert.ok(!payFits({ salaryMin: 45000 }, { lo: 30000, hi: 40000 }));
+  assert.ok(payFits({ salaryMin: 156000 }, { lo: 90000, hi: 100000 }), 'the top setting has no upper limit');
+  assert.equal(payBins([{ salaryMax: 20000 }, { salaryMin: 156000 }, {}]).reduce((a, b) => a + b), 2);
+  assert.equal(payLabel(all), 'Any pay');
+});
+
+test('the map places a role in the last town its advert names', () => {
+  assert.equal(townOf('Shaw, Swindon', spots).name, 'swindon');
+  assert.equal(townOf('Liverpool Street, Central London', spots).name, 'london');
+  assert.equal(townOf('Durham, County Durham', spots).name, 'durham');
+  assert.deepEqual(townOf('NE62RP', spots), { name: null, at: [54.98, -1.58] });
+  assert.equal(townOf('', spots), null);
+});
+
+test('nearby towns share a pin, and every role is counted once', () => {
+  const role = (location, workMode = 'onsite') => ({ location, workMode });
+  const list = [role('London'), role('London'), role('Croydon'), role('NE62RP'), role('Newcastle'), role('London', 'remote'), role('Nowhere')];
+  const { groups, unplaced } = groupByPlace(list, spots);
+  assert.deepEqual(groups.map((g) => [g.name, g.jobs.length]), [['London', 3], ['Newcastle', 2]]);
+  assert.equal(unplaced, 2);
+});
+
+test('follow-ups fall due a week after applying and stop once done', () => {
+  const t = { a: { status: 'Applied', applied: '2026-12-20', job: {} }, b: { status: 'Applied', applied: '2026-12-27', job: {} }, c: { status: 'Applied', applied: '2026-12-01', followed: '2026-12-09', job: {} }, d: { status: 'Interview', applied: '2026-12-01', job: {} }, e: { status: 'Applied', job: {} } };
+  assert.deepEqual(followUps(t, '2026-12-29').map((x) => [x.ago, x.in]), [[9, -2], [2, 5]]);
+  assert.deepEqual(stageCounts(t).map((x) => x.n), [0, 4, 1, 0]);
+});
+
+test('the activity grid runs in whole weeks and ends with this one', () => {
+  const a = activity({ x: { applied: '2026-12-28' }, y: { applied: '2026-12-28' }, z: { applied: '2026-10-01' } }, '2026-12-29');
+  assert.equal(a.days.length, 42);
+  assert.equal(a.days[35].date, '2026-12-28');
+  assert.equal(a.days[36].today, true);
+  assert.equal(a.days.filter((d) => d.future).length, 5);
+  assert.deepEqual([a.total, a.active], [2, 1]);
+});
