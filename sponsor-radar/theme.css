@@ -6,7 +6,7 @@
   --glass-float: rgba(251, 253, 255, .8);
   --rim-lo: rgba(38, 58, 92, .1);
   --rim-end: rgba(38, 58, 92, .24);
-  --glass-shade: 0 16px 34px -20px rgba(22, 35, 58, .4);
+  --glass-shade: 0 8px 24px rgba(22, 35, 58, .1);
   --sky: radial-gradient(120% 60% at 88% -4%, #ffffff 0%, rgba(255, 255, 255, .6) 34%, rgba(255, 255, 255, 0) 72%), linear-gradient(200deg, #f4f7fa 0%, #ebf0f5 46%, #dde5ee 100%);
 }
 
@@ -21,7 +21,7 @@
   --rim-hi: rgba(232, 255, 242, .72);
   --rim-lo: rgba(184, 236, 208, .11);
   --rim-end: rgba(206, 246, 224, .28);
-  --glass-shade: 0 18px 40px -18px rgba(1, 10, 6, .78);
+  --glass-shade: 0 8px 24px rgba(1, 10, 6, .36);
   --glint: rgba(228, 255, 240, .2);
   --muted: #cbe0d4;
   --glass-paint: var(--glass-float);
@@ -36,7 +36,7 @@
   --rim-hi: rgba(232, 255, 242, .72);
   --rim-lo: rgba(184, 236, 208, .11);
   --rim-end: rgba(206, 246, 224, .28);
-  --glass-shade: 0 18px 40px -18px rgba(1, 10, 6, .78);
+  --glass-shade: 0 8px 24px rgba(1, 10, 6, .36);
   --glint: rgba(228, 255, 240, .2);
   --muted: #cbe0d4;
   --glass-paint: var(--glass-float);
@@ -57,7 +57,7 @@
 #kinds-box { margin-top: 18px; }
 #kinds-box .refine-head { margin: 0 0 10px; }
 .kinds { display: flex; flex-wrap: wrap; gap: 8px; }
-.kind { min-height: 44px; padding: 0 14px; border: 1.5px solid var(--glass-line); border-radius: 6px; background: var(--glass-well); color: var(--muted); font: 650 15px/1 var(--text); cursor: pointer; }
+.kind { min-height: 44px; padding: 0 18px; border: 1.5px solid var(--glass-line); border-radius: 22px; background: var(--glass-well); color: var(--muted); font: 650 15px/1 var(--text); cursor: pointer; }
 .kind b { margin-left: 6px; font-weight: 600; font-variant-numeric: tabular-nums; opacity: .8; }
 .kind[aria-pressed="true"] { border-color: var(--chip-on); background: var(--chip-on); color: var(--on-chip-on); }
 .why-hidden { margin: 18px 0 0; }
@@ -68,7 +68,7 @@
 /* ---------- setting up a search ---------- */
 #setup .sheet { display: grid; gap: 28px; }
 #setup .part { display: grid; gap: 14px; }
-#setup .part h3 { margin: 0; font: 650 20px/1.1 var(--display); }
+#setup .part h3 { margin: 0; font: 650 20px/1.1 var(--display); letter-spacing: -.02em; }
 #setup .field, #setup .check, #setup .hint { margin: 0; }
 #setup { background: var(--card); }
 #setup .sheet { padding-bottom: 0; }

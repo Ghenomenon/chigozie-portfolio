@@ -46,7 +46,8 @@ function calendarCard(tracker, today, { onFollowed, onOpen }) {
   countTo(figure, cal.total);
   const words = (d) => `${say(d.date)}: ${[d.n && `${plural(d.n, 'application')} sent`, d.due && `${plural(d.due, 'follow-up')} due`].filter(Boolean).join(', ') || (d.future ? 'still to come' : 'none')}`;
   const card = el('section', { class: 'card cal' },
-    el('p', { class: 'grid-head' }, figure, document.createTextNode(` sent in 4 weeks`)),
+    el('h3', { class: 'ask', text: 'How many have I sent?' }),
+    el('p', { class: 'grid-head' }, figure, document.createTextNode(' in the last 4 weeks')),
     el('div', { class: 'grid-days', 'aria-hidden': 'true' }, ...'MTWTFSS'.split('').map((c) => el('span', { text: c }))),
     el('ol', { class: 'grid' }, ...cal.days.map((d) => el('li', { class: `l${Math.min(3, d.n)}${d.today ? ' today' : ''}${d.future ? ' future' : ''}${d.due ? ' due' : ''}`, title: words(d) }, el('span', { class: 'sr', text: words(d) })))));
   if (cal.days.some((d) => d.due)) card.append(el('p', { class: 'hint key' }, el('i', { 'aria-hidden': 'true' }), document.createTextNode('Follow-up due')));
@@ -76,5 +77,5 @@ function stageChart(tracker, { stage, onStage }) {
 }
 
 export function trackerSummary(tracker, actions) {
-  return [calendarCard(tracker, dayKey(), actions), stageChart(tracker, actions)];
+  return [calendarCard(tracker, dayKey(), actions), el('div', {}, el('h3', { class: 'ask', text: 'Where does each role stand?' }), stageChart(tracker, actions))];
 }

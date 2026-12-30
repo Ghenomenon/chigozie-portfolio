@@ -17,7 +17,7 @@
   --rim-lo: rgba(74, 66, 52, .1);
   --rim-end: rgba(74, 66, 52, .24);
   --glass-top: rgba(255, 255, 255, .9);
-  --glass-shade: 0 16px 34px -20px rgba(58, 48, 30, .42);
+  --glass-shade: 0 8px 24px rgba(58, 48, 30, .1);
   --glint: rgba(255, 255, 255, .85);
   --glass-blur: blur(20px) saturate(1.7);
   --sky: radial-gradient(120% 60% at 88% -4%, #ffffff 0%, rgba(255, 255, 255, .6) 34%, rgba(255, 255, 255, 0) 72%), linear-gradient(200deg, #faf9f6 0%, #f4f2ec 46%, #ebe7dd 100%);
@@ -33,7 +33,7 @@
   --rim-lo: rgba(176, 200, 250, .1);
   --rim-end: rgba(200, 216, 252, .26);
   --glass-top: rgba(255, 255, 255, .07);
-  --glass-shade: 0 18px 40px -18px rgba(2, 5, 14, .75);
+  --glass-shade: 0 8px 24px rgba(2, 5, 14, .36);
   --glint: rgba(222, 233, 255, .17);
   --muted: #b4c0d7;                            /* a step lighter, because the glass is lighter than the old cards */
   --glass-paint: var(--glass-float);
@@ -49,7 +49,7 @@
   --rim-lo: rgba(176, 200, 250, .1);
   --rim-end: rgba(200, 216, 252, .26);
   --glass-top: rgba(255, 255, 255, .07);
-  --glass-shade: 0 18px 40px -18px rgba(2, 5, 14, .75);
+  --glass-shade: 0 8px 24px rgba(2, 5, 14, .36);
   --glint: rgba(222, 233, 255, .17);
   --muted: #b4c0d7;                            /* a step lighter, because the glass is lighter than the old cards */
   --glass-paint: var(--glass-float);
@@ -112,8 +112,22 @@ body::before { background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGA
 /* ---------- fields and quiet buttons sit in the glass, not on it ---------- */
 .btn:not(.primary), .actions a, .near select, .search input, .field input, textarea, .kw-add input, .tog span { background: var(--glass-well); border-color: var(--glass-line); }
 .tog input:checked + span { background: var(--chip-on); border-color: var(--chip-on); }
+/* Buttons: light from above, an edge that reads at 3 to 1, and a rim that lights on hover. A press sinks to 95% in 120ms and springs back in 680ms. */
+.btn:not(.primary), .actions a { border-color: color-mix(in srgb, var(--ink) 56%, transparent); }
 .btn:not(.primary), .tog span { box-shadow: inset 0 1px 0 var(--glass-top); }
-.btn.primary { border-color: transparent; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16); }
+.btn:not(.ic):not(.primary) { box-shadow: inset 0 1px 0 var(--glass-top), 0 2px 5px -1px rgba(3, 7, 18, .14); }
+.btn.primary { border-color: transparent; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .34), 0 1px 2px rgba(3, 7, 18, .2), 0 6px 12px -6px rgba(3, 7, 18, .4); }
+@media (hover: hover) { .btn:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .42), inset 0 1px 0 rgba(255, 255, 255, .5), 0 8px 16px -6px rgba(3, 7, 18, .34); } }
+:root[data-motion="on"] :is(.btn, .actions a, .icon-btn, .toast-btn) { transition: background-color .2s, box-shadow .2s, transform .68s cubic-bezier(.34, 1.56, .64, 1); }
+:root[data-motion="on"] :is(.btn, .actions a, .icon-btn, .toast-btn):active { transform: translateY(1px) scale(.95); transition-duration: .2s, .2s, .12s; }
+
+/* Job cards: three text sizes, 28, 20 and 14. The match is the one loud thing. A card rises 4px under the pointer. */
+.fit, .fit.hi, .fit.lo { display: block; width: auto; height: auto; padding: 0; border: 0; border-radius: 0; background: none; color: var(--ink); font: 650 28px/1 var(--display); letter-spacing: -.03em; text-align: right; font-variant-numeric: tabular-nums; }
+.fit:not(.hi) { color: var(--muted); }
+.fit.lo { color: var(--bad); }
+.fit::after { content: "out of 5"; display: block; margin-top: 4px; color: var(--muted); font: 500 14px/1 var(--text); letter-spacing: 0; white-space: nowrap; }
+.pick.on { color: var(--key); }
+@media (hover: hover) { :root[data-motion="on"] .job { transition: transform .2s ease-out, box-shadow .2s ease-out; } :root[data-motion="on"] .job:hover { transform: translateY(-4px); } }
 .peek-play { box-shadow: none; }
 .fit:not(.hi):not(.lo) { background: transparent; }
 .grid li, .ap-n:not(.done) { background-color: color-mix(in srgb, var(--ink) 7%, transparent); }

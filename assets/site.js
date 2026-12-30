@@ -13,7 +13,16 @@ const scene = (el, go, at) => {
   if (!el || !moves || !('IntersectionObserver' in window)) return;
   new IntersectionObserver((es, io) => es.forEach((e) => { if (e.isIntersecting) { io.disconnect(); go(el); } }), { threshold: at }).observe(el);
 };
-window.site = { hold, moves };
+// Figures arrive digit by digit, once. Screen readers get the whole figure.
+const roll = (el) => {
+  if (!moves || el.querySelector('.roll')) return;
+  const text = el.textContent, say = document.createElement('span'), see = document.createElement('span'); let i = 0;
+  say.className = 'sr sr-only'; say.textContent = text; see.className = 'roll'; see.setAttribute('aria-hidden', 'true');
+  see.append(...[...text].map((c) => { if (!/\d/.test(c)) return c === ' ' ? '\u00a0' : c; const box = document.createElement('i'), d = document.createElement('i'); d.textContent = c; d.style.setProperty('--i', i++); box.append(d); return box; }));
+  el.replaceChildren(say, see);
+};
+window.site = { hold, moves, roll };
+document.querySelectorAll('.found strong, .ask strong').forEach((el) => scene(el, roll, .6));
 
 // Theme: follows the device until the visitor chooses.
 const mode = $('theme-toggle');

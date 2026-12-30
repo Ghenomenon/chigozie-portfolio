@@ -38,7 +38,7 @@ Each role has an Apply button. It opens a full-screen page with three rows. Each
    - **Rewrite with Claude** works the chosen keywords into the CV and letter properly, keeping every fact from your CV. Keywords you switched on yourself are passed as ones you confirm are true. Without an API key, this button copies the rewrite prompt for Claude, and Paste reply brings the result back with your choices kept.
    - "Check before you send" lists what your CV does not cover and anything Claude was unsure about.
    - The documents are saved on the phone with the role. They are there when you open Apply again.
-3. **Apply.** Open the advert and send the application on the employer's site. The app never sends anything. Then tap I have applied. The date goes into the tracker.
+3. **Apply.** Open the advert and send the application on the employer's site. The app never sends anything. Then tap Mark as applied. The date goes into the tracker.
 
 Sponsor Radar does not call Claude itself. A public app calling Claude on one key would let anyone spend that key's money. Writing in the app belongs with accounts in the paid tier. Job Radar, the personal app, can write in the app with your own API key.
 

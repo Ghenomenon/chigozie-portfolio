@@ -52,7 +52,7 @@ draw();
 $('copy').addEventListener('click', async () => {
   let ok = true; try { await navigator.clipboard.writeText('nkwoparachigozie@gmail.com'); } catch (e) { ok = false; }
   $('copy').classList.toggle('ok', ok); $('copyt').textContent = ok ? 'Copied' : 'Press and hold the address to copy';
-  setTimeout(() => { $('copy').classList.remove('ok'); $('copyt').textContent = 'Copy'; }, 2600);
+  setTimeout(() => { $('copy').classList.remove('ok'); $('copyt').textContent = 'Copy address'; }, 2600);
 });
 
 // One highlight slides between the tool buttons instead of each one switching on alone.
@@ -77,13 +77,15 @@ const morph = (a, b, change) => {
   document.startViewTransition(() => { a.style.viewTransitionName = ''; change(); b.style.viewTransitionName = 'case'; }).finished.finally(() => { b.style.viewTransitionName = ''; });
 };
 if (peek.showModal) document.querySelectorAll('.quick').forEach((q) => {
-  const panel = q.closest('.panel'), row = $(panel.getAttribute('aria-labelledby')).querySelector('span');
+  const panel = q.closest('.panel'), parts = () => ['.say', '.bars', '.src>.note'].map((c) => panel.querySelector(c)?.cloneNode(true)), first = parts(), row = $(panel.getAttribute('aria-labelledby')).querySelector('span');
   q.hidden = false; q.setAttribute('aria-label', `Read the summary: ${row.firstChild.textContent}`);
   q.addEventListener('click', () => {
     from = panel; opener = q;
     $('peekt').textContent = row.firstChild.textContent; $('peekk').textContent = row.querySelector('small').textContent;
-    const brief = panel.querySelector('.brief').cloneNode(true); brief.hidden = false; $('peekb').replaceChildren(brief);
-    $('peekpic').replaceChildren(...['.say', '.bars', '.src>.note'].map((c) => panel.querySelector(c).cloneNode(true)));
+    const brief = panel.querySelector('.brief').cloneNode(true), best = document.createElement('p'), after = document.createElement('p'); brief.hidden = false;   // the result leads
+    best.className = 'best'; best.textContent = $(panel.getAttribute('aria-labelledby')).querySelector('b').firstChild.textContent;
+    after.className = 'after'; after.textContent = brief.lastElementChild.querySelector('dd').textContent; brief.lastElementChild.remove(); $('peekb').replaceChildren(best, after, brief);
+    const now = parts(); $('peekpic').replaceChildren(...(now[1] ? now : first.map((n) => n.cloneNode(true))));   // charts that became interactive show their plain bars here
     $('peekgo').replaceChildren(panel.querySelector('.go').cloneNode(true));
     morph(panel, peek, () => { peek.showModal(); peek.scrollTop = 0; $('peekt').focus({ preventScroll: true }); });
   });
@@ -102,12 +104,8 @@ peek.addEventListener('click', (e) => { if (e.target === peek) back(); });
 const $ = (id) => document.getElementById(id), { moves } = window.site, pc = (a, b) => (100 * a / b).toFixed(1) + '%', N = (n) => n.toLocaleString('en-GB');
 const ease = (ms, step) => { if (!moves) return step(1); const t0 = performance.now(), f = (t) => { const q = Math.max(0, Math.min(1, (t - t0) / ms)); step(1 - (1 - q) ** 3); if (q < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
 
-// Count up, once. Screen readers get the final figure.
-if (moves) document.querySelectorAll('.uh .figs b').forEach((b) => {
-  const [, n, rest] = b.textContent.match(/^(\d+)(.*)$/), see = document.createElement('span'), say = document.createElement('span');
-  say.className = 'sr'; say.textContent = b.textContent; see.setAttribute('aria-hidden', 'true'); b.replaceChildren(say, see);
-  ease(1400, (q) => { see.textContent = Math.round(n * q) + rest; });
-});
+// Hero figures roll in digit by digit.
+document.querySelectorAll('.uh .figs b').forEach(window.site.roll);
 
 // The menu marks the section being read.
 const nav = $('site-nav'), links = [...nav.querySelectorAll('a')], glide = document.createElement('i');

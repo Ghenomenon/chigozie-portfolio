@@ -22,8 +22,11 @@ const svg = (body, size = 20) => {
 export const chevron = () => { const s = svg('<path d="M6 9l6 6 6-6"/>', 18); s.classList.add('chev'); return s; };
 export const tick = (size = 20) => { const s = svg('<path class="tick-path" pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/>', size); s.classList.add('tick'); return s; };
 
+// Success: the circle draws first, then the tick, 470ms in all.
+export const done = (size = 20) => { const s = svg('<circle class="tick-ring" pathLength="1" cx="12" cy="12" r="10" transform="rotate(-90 12 12)"/><path class="tick-path" pathLength="1" d="M7.500 12.500l3 3 6-6.500"/>', size); s.classList.add('done'); return s; };
+
 const ICONS = {
-  mark: '<path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/>',
+  mark: '<path d="M12 20.5C5.500 16 3 12.700 3 9.200A4.700 4.700 0 0 1 12 7a4.700 4.700 0 0 1 9 2.200c0 3.500-2.500 6.800-9 11.300z"/>',
   out: '<path d="M14 5h5v5M19 5l-8 8M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4"/>',
   map: '<path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.500 15.400 12 21 12 21z"/><circle cx="12" cy="10.500" r="2.200"/>',
   list: '<path d="M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01"/>',
@@ -42,20 +45,14 @@ export function announce(text) {
   setTimeout(() => { live.textContent = text; }, 60);
 }
 
-// ---------- counting figure ----------
+// ---------- a figure that changes ----------
+// Each digit rolls to its new value, 100ms after the one before. Screen readers get the whole number.
 export function countTo(node, to) {
   const from = Number(node.dataset.n ?? to);
   node.dataset.n = to;
-  cancelAnimationFrame(node.countFrame);
-  const write = (n) => { node.textContent = Math.round(n).toLocaleString('en-GB'); };
-  if (from === to || !moving()) { write(to); return; }
-  const t0 = performance.now();
-  const step = (t) => {
-    const p = Math.min(1, Math.max(0, t - t0) / 650);
-    write(from + (to - from) * (1 - (1 - p) ** 3));
-    if (p < 1) node.countFrame = requestAnimationFrame(step);
-  };
-  node.countFrame = requestAnimationFrame(step);
+  const see = el('span', { class: 'roll', 'aria-hidden': 'true' });
+  node.replaceChildren(el('span', { class: 'sr', text: to.toLocaleString('en-GB') }), see);
+  rollTo(see, to, from);
 }
 
 // ---------- sorting you can follow ----------
@@ -90,7 +87,7 @@ export function toast(text, { undo = null, undone = 'Put back', countdown = fals
   let left = seconds * 1000;
   let held = false;
   const num = el('span', { text: String(seconds) });
-  const mark = el('span', { class: `toast-mark${countdown ? ' ring' : ''}`, 'aria-hidden': 'true' }, countdown ? num : error ? document.createTextNode('!') : tick(16));
+  const mark = el('span', { class: `toast-mark${countdown ? ' ring' : ''}`, 'aria-hidden': 'true' }, countdown ? num : error ? document.createTextNode('!') : done(22));
   mark.style.setProperty('--left', 1);
   const node = el('div', { class: `toast${error ? ' error' : ''}` }, mark, el('span', { class: 'toast-text', text }));
   if (undo) {
@@ -232,7 +229,7 @@ export function rollTo(node, to, from = to) {
     if (moving() && from !== to && was !== c) {
       const d = to < from ? 1 : -1, ghost = el('span', { class: 'was', text: was.trim() });
       cell.append(ghost);
-      const time = { duration: 250, delay: 60 * (next.length - i), easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'both' };
+      const time = { duration: 400, delay: 100 * i, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'both' };
       cell.firstChild.animate([{ transform: `translateY(${-90 * d}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], time);
       ghost.animate([{ transform: 'none', opacity: 1 }, { transform: `translateY(${90 * d}%)`, opacity: 0 }], time).finished.then(() => ghost.remove(), () => {});
     }
@@ -301,7 +298,7 @@ export function copied(btn) {
   clearTimeout(btn.copyTimer);
   btn.dataset.label ||= btn.textContent;
   btn.style.minWidth = `${btn.offsetWidth}px`;
-  btn.replaceChildren(el('span', { class: 'copied' }, tick(18), document.createTextNode('Copied')));
+  btn.replaceChildren(el('span', { class: 'copied' }, done(20), document.createTextNode('Copied')));
   announce('Copied');
   btn.copyTimer = setTimeout(() => { btn.textContent = btn.dataset.label; btn.style.minWidth = ''; delete btn.dataset.label; }, 1600);
 }
@@ -345,7 +342,7 @@ export function pullToRefresh(main, refresh) {
   const ring = el('div', { class: 'pull', 'aria-hidden': 'true' });
   ring.innerHTML = '<svg viewBox="0 0 36 36" width="32" height="32"><circle cx="18" cy="18" r="14" pathLength="100"/></svg>';
   main.before(ring);
-  const LOCK = 64;
+  const LOCK = 56;   // reached after 160px of finger travel
   let startY = null, startX = 0, pull = 0, running = false;
   const set = (y, settle = false) => {
     main.style.transition = ring.style.transition = settle && moving() ? `transform .35s ${EASE}, opacity .35s` : 'none';
@@ -366,7 +363,7 @@ export function pullToRefresh(main, refresh) {
     const dy = e.touches[0].clientY - startY;
     if (!pull && (dy < 6 || Math.abs(e.touches[0].clientX - startX) > dy)) { if (dy < -4 || Math.abs(e.touches[0].clientX - startX) > 10) startY = null; return; }
     if (e.cancelable) e.preventDefault();
-    pull = Math.max(1, Math.min(110, dy * .5));
+    pull = Math.max(1, Math.min(90, dy * .35));
     set(pull);
   }, { passive: false });
   const end = async () => {

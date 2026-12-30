@@ -11,7 +11,7 @@
   /* lists: two across, with cards in a row the same height */
   #today-list, #list-all, .track-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
   :is(#today-list, #list-all, .track-list) > :is(.stack, .empty, .quiet-day, .shapes) { grid-column: 1 / -1; }
-  :is(#today-list, #list-all, .track-list) > .card { display: flex; flex-direction: column; margin: 0; padding: 20px; }
+  :is(#today-list, #list-all, .track-list) > .card { display: flex; flex-direction: column; margin: 0; padding: 24px; }
   .job > .job-foot { margin-top: auto; }
 
   /* the picks fill the width, so more of the scene and of the next cards shows */
@@ -25,7 +25,7 @@
   .scene .lights { inset: 0; width: 100%; -webkit-mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 44px), transparent); }
   #picks-head { font-size: 28px; }
 
-  .refine { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 32px; padding: 20px; }
+  .refine { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 32px; padding: 24px; }
   .refine > :is(.togs, #all-slot, .range) { grid-column: 1; }
   .refine > :is(.refine-head, .pay-range, #pay-note) { grid-column: 2; }
   .refine > .refine-head { grid-row: 1; }

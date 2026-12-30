@@ -63,7 +63,7 @@ export function rolePage(dialog, { view, onApply, onStatus, close }) {
       ...(v.notes || []).map((t) => el('p', { class: 'hint', text: t })),
     ].filter(Boolean));
     foot.replaceChildren(
-      el('button', { type: 'button', class: 'btn primary', text: 'Apply', onclick: () => onApply(job) }), mark,
+      el('button', { type: 'button', class: 'btn primary', text: 'Apply for role', onclick: () => onApply(job) }), mark,
       el('a', { class: 'btn ic', href: /^https:\/\//i.test(job.url) ? job.url : '#', target: '_blank', rel: 'noopener noreferrer', 'aria-label': `Open the advert on ${job.source}`, title: 'Open the advert' }, icon('out')));
   }
 

@@ -169,7 +169,7 @@
   <nav class="tabs" aria-label="Sections">
     <button data-tab="today" class="on"><span class="tab-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg><span class="tab-name">Today</span><span id="n-today" class="pill" hidden></span></span></button>
     <button data-tab="all"><span class="tab-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg><span class="tab-name">All</span></span></button>
-    <button data-tab="tracker"><span class="tab-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.5L5 21V4.5a1 1 0 0 1 1-1z"/></svg><span class="tab-name">Tracker</span><span id="n-tracker" class="pill" hidden></span></span></button>
+    <button data-tab="tracker"><span class="tab-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5C5.500 16 3 12.700 3 9.200A4.700 4.700 0 0 1 12 7a4.700 4.700 0 0 1 9 2.200c0 3.500-2.500 6.800-9 11.300z"/></svg><span class="tab-name">Tracker</span><span id="n-tracker" class="pill" hidden></span></span></button>
     <button data-tab="settings"><span class="tab-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span class="tab-name">Settings</span></span></button>
   </nav>
 
@@ -258,7 +258,7 @@
           </div>
           <textarea id="doc" class="ap-text" aria-label="Document text"></textarea>
           <div class="ap-pair">
-            <button type="button" id="doc-copy" class="btn">Copy</button>
+            <button type="button" id="doc-copy" class="btn">Copy text</button>
             <button type="button" id="doc-pdf" class="btn">Save as PDF</button>
           </div>
           <p id="doc-note" class="muted" role="status"></p>
@@ -310,7 +310,7 @@
           <div id="kw-list" class="chips"></div>
           <div class="kw-add">
             <input id="kw-new" type="text" placeholder="Add your own keyword" aria-label="Add your own keyword" autocomplete="off">
-            <button type="button" id="kw-new-btn" class="btn">Add</button>
+            <button type="button" id="kw-new-btn" class="btn">Add word</button>
           </div>
           <p id="kw-note" class="small muted"></p>
         </div>
@@ -333,10 +333,10 @@
         <h2 class="ap-h">Send your application</h2>
         <p class="muted">Open the advert and apply on the employer's site, with your CV and cover letter. The app never sends anything for you.</p>
         <a id="open-advert" class="btn wide" href="#" target="_blank" rel="noopener noreferrer">Open the advert</a>
-        <button type="button" id="mark-applied" class="btn wide primary">I have applied</button>
+        <button type="button" id="mark-applied" class="btn wide primary">Mark as applied</button>
         <p id="applied-note" class="muted" role="status"></p>
         <div id="sent" class="sent" hidden>
-          <svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true"><circle class="sent-disc" cx="32" cy="32" r="30"/><path class="sent-tick" pathLength="1" d="M20 33l8.5 8.5L45 25"/></svg>
+          <svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true"><circle class="sent-disc" pathLength="1" cx="32" cy="32" r="30"/><path class="sent-tick" pathLength="1" d="M20 33l8.5 8.5L45 25"/></svg>
           <p id="sent-text"></p>
           <button type="button" id="sent-next" class="btn wide"></button>
         </div>

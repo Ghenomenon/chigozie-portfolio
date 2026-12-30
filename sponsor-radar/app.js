@@ -496,7 +496,7 @@ import { lanesFor, searchKey, closing, isNarrow } from './scripts/picks.mjs';
       groups = tab === 'all' && places ? drawMap($('map'), { jobs: list, places, where: near.on ? where : null, picked: pickedPlace, onPick: pickPlace }) : [];
       const at = groups.find((g) => g.name === pickedPlace);
       $('place-head').hidden = !at;
-      if (at) $('place-head').replaceChildren(el('span', { text: `${at.name} area, ${at.jobs.length} role${at.jobs.length === 1 ? '' : 's'}` }), el('button', { type: 'button', class: 'btn', text: 'All places', onclick: () => pickPlace(null) }));
+      if (at) $('place-head').replaceChildren(el('span', { text: `${at.name} area, ${at.jobs.length} role${at.jobs.length === 1 ? '' : 's'}` }), el('button', { type: 'button', class: 'btn', text: 'Show all places', onclick: () => pickPlace(null) }));
       const here = at && new Set(at.jobs);
       fill($('list-all'), here ? list.filter((j) => here.has(j)) : list, 'No roles match these filters.', { key: 'all' });
       markReading();
@@ -807,7 +807,7 @@ import { lanesFor, searchKey, closing, isNarrow } from './scripts/picks.mjs';
     box.classList.remove('play'); void box.offsetWidth; box.classList.add('play');
     $('sent-text').textContent = `Sent to ${j.company}. Follow up in a week if you hear nothing.`;
     $('sent-next').hidden = !next;
-    if (next) { $('sent-next').textContent = `Next: ${next.title}`; $('sent-next').onclick = () => { sheet.addEventListener('close', () => openRole(next), { once: true }); sheet.close(); }; }
+    if (next) { $('sent-next').textContent = `Open next: ${next.title}`; $('sent-next').onclick = () => { sheet.addEventListener('close', () => openRole(next), { once: true }); sheet.close(); }; }
   }
   function openApply(j, from = null) {
     if (!openSheet) {
