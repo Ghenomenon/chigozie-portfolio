@@ -1,5 +1,5 @@
 // The details of one role: the facts, why it scored as it did, and the advert to read. Apply sits here, once there is something to go on.
-import { el, icon, busy } from './ui.mjs';
+import { el, icon, busy, desk } from './ui.mjs';
 
 const SIGNS = { amp: '&', pound: '£', nbsp: ' ', quot: '"', apos: "'", lt: '<', gt: '>', ndash: '–', mdash: '–', rsquo: '’', lsquo: '‘', bull: '•' };
 const plain = (s) => String(s || '').replace(/&(?:#(\d+)|([a-z]+));/gi, (m, n, w) => (n ? String.fromCodePoint(Math.min(Number(n), 0x10ffff)) : SIGNS[w.toLowerCase()] ?? m));
@@ -69,6 +69,9 @@ export function rolePage(dialog, { view, onApply, onStatus, close }) {
 
   dialog.querySelector('.ap-back').addEventListener('click', close);
   dialog.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+  dialog.addEventListener('close', () => document.documentElement.classList.remove('docked'));
+  // A pane is not modal, so Escape has to be read by hand. An open menu or page above it goes first.
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && dialog.open && dialog.classList.contains('pane') && !e.defaultPrevented && !document.querySelector('.menu, dialog[open]:not(.pane)')) close(); });
   return {
     get job() { return dialog.open ? job : null; },
     refresh() { if (dialog.open && job) facts(); },
@@ -84,7 +87,11 @@ export function rolePage(dialog, { view, onApply, onStatus, close }) {
       const have = full.has(j.id);
       note.textContent = have ? '' : 'Reading the rest of the advert…';
       busy(note, !have);
-      if (!dialog.open) dialog.showModal();
+      if (!dialog.open) {
+        dialog.classList.toggle('pane', desk.matches);
+        document.documentElement.classList.toggle('docked', desk.matches);
+        if (desk.matches) dialog.show(); else dialog.showModal();     // beside the list, or over it
+      }
       dialog.scrollTop = 0;
       head.focus({ preventScroll: true });
       if (have) return;

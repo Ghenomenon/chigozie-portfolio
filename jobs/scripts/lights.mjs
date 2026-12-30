@@ -72,7 +72,7 @@ export function lights(root) {
     g.globalCompositeOperation = 'source-over';
   }
   // The whole country sits in the middle. A town sits in the open corner beside the greeting, where no card covers it.
-  const aim = (v) => (v.town ? { ...v, fx: w - edge(), fy: 34 } : { ...v, fx: w / 2, fy: h / 2 });
+  const aim = (v) => (v.town ? { ...v, zoom: w > 600 ? NEAR * 1.35 : NEAR, fx: w - edge(), fy: 34 } : { ...v, zoom: Math.max(WHOLE.zoom, h / 8), fx: w / 2, fy: h / 2 });
   new ResizeObserver(() => {
     const s = Math.min(2, devicePixelRatio || 1);
     w = canvas.clientWidth; h = canvas.clientHeight;

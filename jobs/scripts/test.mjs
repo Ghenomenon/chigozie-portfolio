@@ -308,3 +308,10 @@ test('lights: the view flies to the town of the pick, and shows the whole countr
   const end = flight(all, york, 1);
   assert.ok(Math.abs(end.lat - york.lat) < 1e-9 && Math.abs(end.zoom - york.zoom) < 1e-6);
 });
+
+test('map: adverts with only a postcode are named after their nearest town, one name each', async () => {
+  const { groupByPlace } = await import('./map.mjs');
+  const places = { d: { CB4: [52.22, 0.13], EX1: [50.73, -3.5] }, t: { cambridge: [52.2, 0.12], exeter: [50.72, -3.53] } };
+  const { groups } = groupByPlace([{ location: 'Near CB4' }, { location: 'Near EX1' }], places);
+  assert.deepEqual(groups.map((g) => g.name).sort(), ['Cambridge', 'Exeter']);
+});

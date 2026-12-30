@@ -31,6 +31,9 @@ const ICONS = {
 export const icon = (name) => svg(ICONS[name], 22);
 
 // Anything that floats goes inside the open dialog, if there is one, because a dialog covers the rest of the page.
+// A tablet on its side: room for a list and a second pane beside it (wide.css uses the same width).
+export const desk = typeof matchMedia === 'function' ? matchMedia('(min-width: 1000px)') : { matches: false, addEventListener() {} };
+
 const host = () => [...document.querySelectorAll('dialog[open]')].pop() || document.body;
 
 export function announce(text) {
@@ -311,7 +314,7 @@ export function shrinkingHeader(top) {
   let shrink = 1, titleY = 0, rowY = 0, small = .4, frame = 0;
   const paint = () => {
     frame = 0;
-    let p = Math.min(1, Math.max(0, scrollY / shrink));
+    let p = desk.matches ? 0 : Math.min(1, Math.max(0, scrollY / shrink));   // the header is already small there
     top.style.setProperty('--head', Math.min(1, Math.max(0, scrollY) / shrink).toFixed(3));
     top.style.backgroundPositionY = `${Math.min(shrink, Math.max(0, scrollY))}px`;   // keeps the night sky in line with the page behind
     if (!moving()) p = p > .6 ? 1 : 0;
@@ -324,7 +327,7 @@ export function shrinkingHeader(top) {
     const safe = parseFloat(getComputedStyle(top).paddingTop) - 14;
     const h = top.offsetHeight;
     shrink = Math.max(1, h - BAR - safe);
-    top.style.top = `${-shrink}px`;
+    top.style.top = desk.matches ? '0px' : `${-shrink}px`;
     const centre = h - BAR / 2;
     titleY = centre - (title.offsetTop + title.offsetHeight / 2);
     rowY = centre - (row.offsetTop + row.offsetHeight / 2);

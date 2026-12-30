@@ -88,6 +88,7 @@ Both apps share one design system. Sponsor Radar loads its shared parts from Job
 - **Night.** Deep green under a bright moon at the top right, with first light low on the left.
 - **Light and dark.** Settings can follow the phone or fix one. The dark colours live in two blocks in `styles.css`. They must stay identical, and `scripts/design.test.mjs` checks it.
 - **Motion.** Every movement needs `data-motion="on"`, so it stops when the phone asks for reduced motion. Settings can keep it on.
+- **Tablets.** `../jobs/wide.css` serves both apps. Upright, cards sit two across. On its side, the menu joins the header and a second pane sits beside the list: the map, or the role being read.
 - **Type.** Hanken Grotesk, self-hosted in `fonts/` under the SIL Open Font Licence.
 
 ## Employer job boards

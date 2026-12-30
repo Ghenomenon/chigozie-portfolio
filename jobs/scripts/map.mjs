@@ -20,6 +20,12 @@ export function townOf(location, places) {
 
 const titled = (s) => s.replace(/(^|[\s-])([a-z])/g, (m, a, b) => a + b.toUpperCase()).replace(/ (Upon|On|And|The|Of|Under|In|Le)(?=[ -])/g, (m) => m.toLowerCase());
 
+function nearestTown(at, places) {
+  let best = null, far = Infinity;
+  for (const [name, c] of Object.entries(places.t)) { if (REGION.test(name)) continue; const d = (c[0] - at[0]) ** 2 + ((c[1] - at[1]) * SQUASH) ** 2; if (d < far) { far = d; best = name; } }
+  return best;
+}
+
 export function groupByPlace(jobs, places) {
   const towns = new Map();
   let unplaced = 0;
@@ -35,10 +41,12 @@ export function groupByPlace(jobs, places) {
       if (!g.jobs.includes(j)) g.jobs.push(j);
     }
   }
+  // An advert that gives only a postcode is named after the nearest town.
+  for (const t of towns.values()) t.name ||= nearestTown(t.at, places);
   const groups = [];
-  for (const t of [...towns.values()].sort((a, b) => Boolean(b.name) - Boolean(a.name) || b.jobs.length - a.jobs.length)) {
+  for (const t of [...towns.values()].sort((a, b) => b.jobs.length - a.jobs.length)) {
     const near = groups.map((g) => [milesBetween(g.at, t.at), g]).filter(([d]) => d < JOIN_MILES).sort((a, b) => a[0] - b[0])[0];
-    if (near) { near[1].jobs.push(...t.jobs.filter((j) => !near[1].jobs.includes(j))); near[1].towns += 1; } else groups.push({ at: t.at, name: titled(t.name || 'Other area'), jobs: [...t.jobs], towns: 1 });
+    if (near) { near[1].jobs.push(...t.jobs.filter((j) => !near[1].jobs.includes(j))); near[1].towns += 1; } else groups.push({ at: t.at, name: titled(t.name || 'Other'), jobs: [...t.jobs], towns: 1 });
   }
   groups.sort((a, b) => b.jobs.length - a.jobs.length);
   return { groups, unplaced };
