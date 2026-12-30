@@ -123,6 +123,7 @@ box-shadow:inset 0 0 0 1px var(--rim),inset 0 1.5px 0 var(--lit),inset 0 -5px 7p
 :is(.btn,.panel .src .go,.peek .go):hover{filter:brightness(1.07) saturate(1.05);box-shadow:inset 0 0 0 1px var(--rim),inset 0 1.5px 0 var(--lit),inset 0 0 0 2px rgb(255 255 255/.28),inset 0 -5px 7px -3px var(--low),0 7px 8px -4px var(--cast),0 18px 24px -10px var(--cast)}
 :is(.btn,.panel .src .go,.peek .go):active{transform:translateY(1px);filter:brightness(.95);box-shadow:inset 0 0 0 1px var(--rim),inset 0 4px 8px -1px var(--low),0 1px 2px var(--cast)}
 .mast .btn{min-height:44px;padding-inline:20px;border-radius:22px}@media(max-width:640px){.mast .btn{padding-inline:16px;font-size:1rem}}@media(max-width:430px){.mark small{display:none}}
+header.mast .wrap>.btn{box-shadow:inset 0 0 0 1px var(--rim),inset 0 1.5px 0 var(--lit),inset 0 -5px 7px -3px var(--low),0 3px 5px -3px var(--cast)}.mast .mark{min-height:44px}
 .btn .ic,.panel .src .go .ic{width:18px;height:18px}
 .move :is(.btn,.mode,.panel .src .go,.peek .go){transition:filter .2s,box-shadow .2s,transform .68s cubic-bezier(.34,1.56,.64,1)}
 .move :is(.btn,.mode,.panel .src .go,.peek .go):active{transform:translateY(1px) scale(.95);transition-duration:.2s,.2s,.12s}
@@ -150,10 +151,10 @@ box-shadow:inset 0 0 0 1px var(--rim),inset 0 1.5px 0 var(--lit),inset 0 -5px 7p
 --band:light-dark(#15263d,#1b3049);--band-2:#36516c}
 .bar.hot,.lab .bar.hot{background:var(--hot)}
 .night body{background:linear-gradient(#101d30,#1a304a 45%,#274360)}
-.night .idx{background:#15263d}.night footer{background:transparent}
-.end,footer{color-scheme:dark;color:var(--text)}
+.night .idx{background:#15263d}.night body>footer{background:transparent}
+.end,body>footer{color-scheme:dark;color:var(--text)}
 html:not(.night) .end{margin-top:var(--gap);background:linear-gradient(#15263d,#274360)}html:not(.night) .end .pitch{border-top:0;padding-top:0}
-html:not(.night) footer{background:#274360;box-shadow:0 60vh 0 #274360}
+html:not(.night) body>footer{background:#274360;box-shadow:0 60vh 0 #274360}
 
 /* Case study menu: every case is one press away from any page. */
 @view-transition{navigation:auto}

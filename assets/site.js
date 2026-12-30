@@ -89,3 +89,8 @@ if (moves && matchMedia('(hover: hover) and (pointer: fine)').matches) {
   }));
 }
 }
+
+// Wide tables and maps: fade the right edge while there is more to scroll to.
+addEventListener('DOMContentLoaded',()=>{const boxes=document.querySelectorAll('.table-wrap,.scroll,.pm-wrap,.body>div:has(>table)');
+const mark=(b)=>b.classList.toggle('fade-r',b.scrollWidth-b.clientWidth-b.scrollLeft>6),size='ResizeObserver' in window?new ResizeObserver((l)=>l.forEach((e)=>mark(e.target))):null;
+boxes.forEach((b)=>{mark(b);b.addEventListener('scroll',()=>mark(b),{passive:true});size?.observe(b)})});

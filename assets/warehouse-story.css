@@ -22,7 +22,6 @@
 #warehouse-story .flag b{display:inline-block;background:var(--fill);color:var(--on-fill);padding:.4em .7em;border-radius:7px;font:500 .9375rem/1.1 var(--head)}
 #warehouse-story[data-revised] .flag{transform:translateX(0)}
 #warehouse-story[data-revised] .flag b{background:oklch(84% .1 155);color:oklch(26% .05 155)}
-#warehouse-story button{min-height:48px;padding:0 20px;border:0;border-radius:9px;background:var(--on-band);color:#1b1a18;font:500 1rem/1 var(--head);cursor:pointer}
 #warehouse-story button:focus-visible{outline-color:var(--on-band)}
 #warehouse-story button[hidden]{display:none}
 #warehouse-story .caption{margin-top:.7em;font-size:1rem}

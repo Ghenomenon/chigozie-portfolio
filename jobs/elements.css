@@ -118,7 +118,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; height: 100l
 /* ---------- name pill tab bar ---------- */
 .tabs { display: flex; gap: 2px; padding: 5px; border-radius: 31px; max-width: 420px; -webkit-user-select: none; user-select: none; }
 .tabs button { position: relative; z-index: 1; display: flex; flex: 1 1 0; align-items: center; justify-content: center; min-width: 44px; min-height: 52px; padding: 0; border-radius: 26px; }
-.tabs button.on { flex: none; padding: 0 18px 0 16px; background: transparent; color: #f0a23a; }   /* the amber in the logo */
+.tabs button.on { flex: none; padding: 0 18px 0 16px; background: transparent; color: #ffb958; }   /* the amber in the logo */
 .tab-in { position: relative; display: inline-flex; align-items: center; }
 /* A resting name keeps its place beside the icon, unseen, so screen readers still say it. */
 .tab-name { position: absolute; left: 32px; opacity: 0; font: 700 15px/1 var(--text); white-space: nowrap; pointer-events: none; }
@@ -301,7 +301,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; height: 100l
 .set-row .chev { color: var(--muted); }
 .set-row > .chev:nth-child(2) { margin-left: auto; }
 .set-body { padding: 4px 16px 18px; }
-.set-row.plain { cursor: default; padding-right: 8px; }
+.set-row.plain { cursor: default; }
 .set-row.plain:active { background: none; }
 .set-row.plain:focus-within { outline: none; }
 .set-row.plain > span { margin-right: auto; }

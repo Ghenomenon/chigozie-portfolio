@@ -38,13 +38,13 @@ section{padding-top:var(--gap)}
 .seg label{gap:9px;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--on-band-2);color:var(--on-band);font:500 1rem/1 var(--head);cursor:pointer}.seg label+input+label{border-left:0}
 .seg input:checked+label{background:var(--on-band);color:var(--band)}.seg input:focus-visible+label{outline:2px solid var(--on-band);outline-offset:3px}
 :root .seg input:checked+label{color:oklch(20% .035 255)}
-.dial{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:4px 16px;color:var(--on-band);font-size:1.1875rem}.dial output{font:500 1.75rem/1 var(--fig)}
+.dial{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:4px 16px;color:var(--on-band);font-size:1.1875rem}.dial output{font:600 1.75rem/1 var(--head);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 input[type=range]{grid-column:1/-1;appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer}
 input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--on-band-2)}input[type=range]::-moz-range-track{height:4px;background:var(--on-band-2)}
 input[type=range]::-webkit-slider-thumb{appearance:none;width:28px;height:28px;margin-top:-12px;border:0;border-radius:3px;background:var(--on-band)}input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:3px;background:var(--on-band)}
 .keep{display:grid;gap:28px;margin-top:20px}.keep>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px 16px}
 .keep .k{font-size:1.125rem;color:var(--on-band)}.keep .k small{display:block;font-size:.9375rem;color:var(--on-band-2)}
-.keep .v{font:500 clamp(2.125rem,4vw,3.5rem)/1 var(--fig);letter-spacing:-.05em;color:var(--on-band)}
+.keep .v{font:600 clamp(2.125rem,4vw,3.5rem)/1 var(--head);letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--on-band)}
 .keep .track{height:36px;background:var(--band-2)}.keep .bar{width:100%;background:var(--on-band-2);transition:transform .25s var(--ease)}.keep .bar.hot{background:var(--band-hot)}
 
 .twice{display:grid;align-content:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0}

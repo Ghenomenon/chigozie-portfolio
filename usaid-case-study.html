@@ -147,8 +147,8 @@
         }
       }
      }</style>
-<link rel="preload" href="/assets/fonts/hanken-grotesk-wght.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/newsreader-opsz-wght.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/theme.css?v=14"><link rel="stylesheet" href="/assets/inner-theme.css?v=13">
-<script src="/assets/site.js?v=11" defer></script><script src="/assets/cases.js?v=2" defer></script>
+<link rel="preload" href="/assets/fonts/hanken-grotesk-wght.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/newsreader-opsz-wght.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/theme.css?v=15"><link rel="stylesheet" href="/assets/inner-theme.css?v=14">
+<script src="/assets/site.js?v=12" defer></script><script src="/assets/cases.js?v=2" defer></script>
 <script src="/assets/tables.js?v=1" defer></script>
 </head>
 <body>
@@ -342,6 +342,7 @@
           (g[r[key]] ??= { n: 0, l: 0 }).n++;
           if (d > 0) g[r[key]].l++;
         });
+        const top = Math.max(...Object.values(g).map((v) => v.l / v.n), 0.001) * 100;
         document.querySelector(id).innerHTML =
           Object.entries(g)
             .sort((a, b) => b[1].l / b[1].n - a[1].l / a[1].n)
@@ -351,7 +352,7 @@
                 '<div class="bar"><span>' +
                 esc(k) +
                 '</span><span class="track"><span class="fill" style="display:block;width:' +
-                p +
+                (p / top) * 100 +
                 '%"></span></span><strong>' +
                 p.toFixed(1) +
                 "%</strong></div>"
