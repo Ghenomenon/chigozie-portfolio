@@ -1,7 +1,7 @@
 import { desk, el, moving, chevron, icon, announce, countTo, flip, toast, openMenu, dismissMenu, glide, setFold, holdButton, namePill, rollTo, fault, busy, copied, shrinkingHeader, pullToRefresh, canGrow, grow } from '../jobs/scripts/ui.mjs';
 import { payControl, payFits, payLabel, isOpen } from '../jobs/scripts/pay.mjs';
 import { drawMap, townOf } from '../jobs/scripts/map.mjs';
-import { picksFor, because, partOfDay, greeting } from '../jobs/scripts/today.mjs';
+import { picksFor, because, partOfDay, greeting, SHARED_LANES } from '../jobs/scripts/today.mjs';
 import { rolePage, advertOf, opening } from '../jobs/scripts/role.mjs';
 import { peek } from '../jobs/scripts/peek.mjs';
 import { trackerSummary, dayKey } from '../jobs/scripts/progress.mjs';
@@ -284,7 +284,7 @@ import { lanesFor, searchKey, closing, isNarrow } from './scripts/picks.mjs';
     if (!feed.length) return;
     const saved = store.get('sr.picks', null);
     const p = profileOf();
-    const now = picksFor(`${dayKey()} ${searchKey(p)}`, saved, jobs, { skip: (j) => Boolean(tracker[j.id]) || isNarrow(j), isRecruiter, lanes: lanesFor(p, thresholds), good: p.roles.length ? 3 : 2.5 });
+    const now = picksFor(`${dayKey()} ${searchKey(p)}`, saved, jobs, { skip: (j) => Boolean(tracker[j.id]) || isNarrow(j), isRecruiter, lanes: [...lanesFor(p, thresholds), ...SHARED_LANES], good: p.roles.length ? 3 : 2.5 });
     if (now !== saved) store.set('sr.picks', now);
     picks = now.picks.map((p) => ({ ...p, job: jobs.find((j) => j.id === p.id) })).filter((p) => p.job);
     const left = picksLeft();

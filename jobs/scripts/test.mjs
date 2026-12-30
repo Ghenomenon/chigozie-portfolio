@@ -236,22 +236,31 @@ test('the calendar runs in whole weeks and holds what was sent and what is due',
 });
 
 const { choosePicks, picksFor, because } = await import('./today.mjs');
-test('picks give three reasons, one per employer, and leave out recruiters and weak matches', () => {
+test('picks lead with their own reasons, one per employer, and leave out recruiters and weak matches', () => {
   const j = (id, company, score, posted, salaryMin, reasons = ['Pay in your range']) => ({ id, company, score, posted, salaryMin, reasons });
   const jobs = [j('a', 'A', 5, '2026-12-01', 30000), j('a2', 'A', 5, '2026-12-28', 60000), j('b', 'B', 4, '2026-12-02', 45000), j('c', 'C', 3.9, '2026-12-27', 90000, ['Pay above range, likely more senior']), j('d', 'D', 2, '2026-12-29', 99000), j('r', 'R', 5, '2026-12-29', 99000)];
   const picks = choosePicks(jobs, { isRecruiter: (x) => x.id === 'r' });
   assert.deepEqual(picks.map((p) => [p.id, p.why]), [['a2', 'Strongest match'], ['b', 'Best starting pay'], ['c', 'Fresh in']]);
 });
 test('picks stay the same all day and do not come round again', () => {
-  const jobs = Array.from({ length: 8 }, (_, i) => ({ id: `j${i}`, company: `C${i}`, score: 4, posted: '2026-12-20', salaryMin: 30000, reasons: ['Pay in your range'] }));
+  const jobs = Array.from({ length: 13 }, (_, i) => ({ id: `j${i}`, company: `C${i}`, score: 4, posted: '2026-12-20', salaryMin: 30000, reasons: ['Pay in your range'] }));
   const one = picksFor('2026-12-29', null, jobs);
   assert.equal(picksFor('2026-12-29', one, jobs.slice().reverse()), one);
   const two = picksFor('2026-12-30', one, jobs);
-  assert.equal(two.picks.length, 3);
+  assert.equal(one.picks.length, 8);
+  assert.equal(two.picks.length, 5);
+  assert.equal(new Set(one.picks.map((p) => p.id)).size, 8);
+  assert.equal(picksFor('2026-12-29', { ...one, most: 3, picks: one.picks.slice(0, 3) }, jobs).picks.length, 8, 'a short row saved by an older version is made again');
   assert.ok(two.picks.every((p) => !one.picks.some((q) => q.id === p.id)));
 });
 
 const { offset, shortest, copies, curve, depth } = await import('./peek.mjs');
+test('a quiet day makes the row up to five with weaker roles, and says so', () => {
+  const jobs = Array.from({ length: 9 }, (_, i) => ({ id: `q${i}`, company: `Q${i}`, score: i < 2 ? 4 : i < 7 ? 3.2 : 2, posted: '2026-12-20' }));
+  const picks = choosePicks(jobs);
+  assert.equal(picks.length, 5);
+  assert.deepEqual(picks.map((p) => p.why).slice(-3), ['Worth a look', 'Worth a look', 'Worth a look']);
+});
 test('the row of picks wraps with no ends and takes the short way round', () => {
   assert.deepEqual([0, 1, 2, 3, 4, 5].map((i) => offset(i, 0, 6)), [0, 1, 2, -3, -2, -1]);
   assert.equal(offset(0, 5.5, 6), .5);
@@ -284,7 +293,7 @@ test('shared parts serve Sponsor Radar too: many places, other lanes, a search i
   const jobs = [{ id: 'a', company: 'A', score: 3.1, posted: '2026-12-01' }, { id: 'b', company: 'B', score: 3, posted: '2026-12-02' }];
   const lanes = [{ why: 'Any', ok: () => true, by: (a, b) => b.score - a.score }];
   const one = picksFor('2026-12-29 data', null, jobs, { lanes, good: 3 });
-  assert.deepEqual(one.picks, [{ id: 'a', why: 'Any' }]);
+  assert.deepEqual(one.picks, [{ id: 'a', why: 'Any' }, { id: 'b', why: 'Worth a look' }]);
   assert.deepEqual(picksFor('2026-12-29 care', one, jobs, { lanes, good: 3 }).picks, one.picks, 'a new search does not use up the old picks');
   assert.deepEqual(blocks('Pay &#163;13.10 &amp; more'), [{ text: 'Pay £13.10 & more' }]);
 });

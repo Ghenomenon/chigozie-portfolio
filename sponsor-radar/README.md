@@ -82,8 +82,8 @@ Test it with `node --test netlify/lib/advert.test.mjs`.
 Both apps share one design system. Sponsor Radar loads its shared parts from Job Radar: `../jobs/elements.css`, `../jobs/glass.css` and the modules in `../jobs/scripts/`. A fix there reaches both apps.
 
 - **What is its own.** `styles.css` holds the colours, `theme.css` the daylight glass, the logo and the search form. `scripts/certificate.mjs` runs the logo and `scripts/picks.mjs` decides why a role is picked.
-- **Logo.** A certificate with a seal. An amber line travels along its edge through the hour and reaches the seal at the end. The three dots on it are the day's picks. Tap it to check for new roles.
-- **Picks.** Three a day, chosen from the person's own search: the strongest match, then a likely sponsor (or the best starting pay if they do not need sponsorship), then the newest. A changed search brings new picks.
+- **Logo.** A certificate with a seal. An amber line travels along its edge through the hour and reaches the seal at the end. The three dots on it are the pick in the middle of the row and its neighbours. Tap it to check for new roles.
+- **Picks.** Up to eight a day, chosen from the person's own search: the strongest match, a likely sponsor (or the best starting pay if they do not need sponsorship), the newest, one close to home, one with some home working, an entry-level role, then the next strongest. A changed search brings new picks.
 - **Colour.** 60% pale blue-grey, 30% navy, 10% magenta, which marks the main button only. Amber marks things at night. Text pairs meet WCAG AA contrast.
 - **Night.** Deep green under a bright moon at the top right, with first light low on the left.
 - **Light and dark.** Settings can follow the phone or fix one. The dark colours live in two blocks in `styles.css`. They must stay identical, and `scripts/design.test.mjs` checks it.

@@ -2,34 +2,46 @@
 import { moving } from './ui.mjs';
 
 // ---------- picks ----------
-// Three roles a day, each chosen for a different reason. They stay put all day, and a role is not picked again on a later day.
+// Up to eight roles a day. The first few each have their own reason, and the next strongest fill the rest. They stay put all day, and a role is not picked again on a later day.
 const GOOD = 3.8;
+const MOST = 8, FEWEST = 5;
 const floor = (j) => j.salaryMin || j.salaryMax || 0;
 const has = (j, r) => (j.reasons || []).includes(r);
 const newer = (a, b) => (b.posted > a.posted ? 1 : b.posted < a.posted ? -1 : 0);
+// Reasons both apps share, after the main three.
+export const SHARED_LANES = [
+  { why: 'Close to home', ok: (j) => has(j, 'North East') || has(j, 'In your region'), by: (a, b) => b.score - a.score || newer(a, b) },
+  { why: 'Some home working', ok: (j) => j.workMode === 'remote' || j.workMode === 'hybrid', by: (a, b) => b.score - a.score || newer(a, b) },
+  { why: 'Good way in', ok: (j) => has(j, 'Entry-level title'), by: (a, b) => b.score - a.score || newer(a, b) },
+];
 export const LANES = [
   { why: 'Strongest match', ok: () => true, by: (a, b) => b.score - a.score || newer(a, b) },
   { why: 'Best starting pay', ok: (j) => has(j, 'Pay in your range'), by: (a, b) => floor(b) - floor(a) || b.score - a.score },
   { why: 'Fresh in', ok: () => true, by: (a, b) => newer(a, b) || b.score - a.score },
+  ...SHARED_LANES,
 ];
 export function choosePicks(jobs, { skip = () => false, isRecruiter = () => false, lanes = LANES, good = GOOD } = {}) {
   const picks = [], firms = new Set();
-  const pool = jobs.filter((j) => j.score >= good && !isRecruiter(j) && !skip(j));
+  const open = jobs.filter((j) => j.score >= good - .8 && !isRecruiter(j) && !skip(j)), pool = open.filter((j) => j.score >= good);
+  const add = (j, why) => { picks.push({ id: j.id, why }); firms.add(j.company); };
   for (const lane of lanes) {
     const best = pool.filter((j) => lane.ok(j) && !firms.has(j.company)).sort(lane.by)[0];
-    if (best) { picks.push({ id: best.id, why: lane.why }); firms.add(best.company); }
+    if (best) add(best, lane.why);
   }
+  const fill = (list, upTo) => { for (const j of list.sort(LANES[0].by)) if (picks.length < upTo && !firms.has(j.company)) add(j, j.score >= GOOD ? 'Strong match' : 'Worth a look'); };
+  fill(pool, MOST);
+  fill(open, FEWEST);   // a quiet day: slightly weaker roles make up the row
   return picks;
 }
 // Keeps today's picks, or makes new ones when the date has changed. `past` stops a role coming round again.
 // `day` may carry more after the date, such as a search. A new search the same day makes new picks without using the old ones up.
 export function picksFor(day, saved, jobs, opts = {}) {
-  if (saved?.day === day && saved.picks?.length) return saved;
+  if (saved?.day === day && saved.picks?.length && saved.most === MOST) return saved;
   const sameDate = saved?.day?.slice(0, 10) === day.slice(0, 10);
-  const past = [...(saved?.past || []), ...(sameDate ? [] : saved?.picks || []).map((p) => p.id)].slice(-120);
+  const past = [...(saved?.past || []), ...(sameDate ? [] : saved?.picks || []).map((p) => p.id)].slice(-320);
   const old = new Set(past);
   const picks = choosePicks(jobs, { ...opts, skip: (j) => old.has(j.id) || opts.skip?.(j) });
-  return { day, picks, past };
+  return { day, picks, past, most: MOST };
 }
 
 const SAY = { 'Matches your roles': 'matches your search', 'In your region': 'in your area', 'Pay above your range': 'pays above your range', 'Core analyst title': 'core analyst role', 'Adjacent analyst title': 'close to analyst work', 'Entry-level title': 'entry level', 'Pay in your range': 'pay in your range', 'Pay above range, likely more senior': 'pays more, so likely more senior', 'North East': 'in the North East' };
@@ -75,7 +87,7 @@ export function clock(when, draw, onHour) {
 }
 
 // Job Radar's logo. The radar's hand is the minute hand. Each pick is a dot: nearer the middle is a stronger match, and it goes hollow once dealt with.
-const SPOTS = [205, 310, 75];
+const SPOTS = [205, 310, 75, 160, 25, 250, 120, 345];
 export function radar(root, when, onHour) {
   const hand = root.querySelector('.hand'), blips = root.querySelector('.blips');
   const start = new Date();

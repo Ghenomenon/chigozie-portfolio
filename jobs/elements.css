@@ -37,7 +37,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; height: 100l
 
 /* ---------- slow landscape peek card: all its settings are in this first block ---------- */
 .peek {
-  --peek-rest: 3500;         /* rest on each card, in milliseconds */
+  --peek-rest: 3000;         /* rest on each card, in milliseconds */
   --peek-move: 1300;         /* one move, in milliseconds */
   --peek-after: 2400;        /* extra rest after someone moves it by hand */
   --peek-in: .6;             /* curve: how slowly a move starts, as in cubic-bezier(.6, 0, .8, 1) */
