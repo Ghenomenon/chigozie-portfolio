@@ -18,79 +18,77 @@
 <meta name="twitter:description" content="Data analysis of 10,324 USAID shipments across 43 countries in R, SQL, Power BI and Python: delivery KPIs, data quality checks, an interactive dashboard and a predictive model.">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <script>(function(d){d.classList.add("js");try{var t=localStorage.getItem("theme");d.dataset.theme=t||"light"}catch(e){}if("IntersectionObserver" in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("move")})(document.documentElement)</script>
-<style>@scope (.case-body) { 
-      .dashboard {
+<style> 
+      :where(.case-body) .dashboard{
         background: var(--paper);
         border: 1px solid var(--line);
         padding: 24px;
         margin: 32px 0;
       }
-      .dash-head {
+      :where(.case-body) .dash-head{
         display: flex;
         justify-content: space-between;
         gap: 20px;
         align-items: end;
         flex-wrap: wrap;
       }
-      .dash-head h2 {
+      :where(.case-body) .dash-head h2{
         border: 0;
         padding: 0;
         margin: 0;
       }
-      .filters {
+      :where(.case-body) .filters{
         display: flex;
         gap: 10px;
         flex-wrap: wrap;
         margin: 20px 0;
       }
-      .filters label {
+      :where(.case-body) .filters label{
         font-size: 12px;
         color: var(--muted);
         display: grid;
         gap: 4px;
       }
-      .filters select {
+      :where(.case-body) .filters select{
         font: inherit;
         padding: 8px;
         border: 1px solid #aebbb5;
         background: #fff;
       }
-      .cards {
+      :where(.case-body) .cards{
         display: grid;
         grid-template-columns: repeat(4, 1fr);
         gap: 12px;
       }
-      .card,
-      .panel {
+      :where(.case-body) .card,:where(.case-body) .panel{
         border: 1px solid var(--line);
         padding: 16px;
         background: #fbfcfb;
       }
-      .card small {
+      :where(.case-body) .card small{
         color: var(--muted);
         display: block;
       }
-      .value {
+      :where(.case-body) .value{
         font-size: 28px;
         font-weight: bold;
         margin-top: 5px;
       }
-      .delta,
-      .note {
+      :where(.case-body) .delta,:where(.case-body) .note{
         font-size: 13px;
         color: var(--muted);
       }
-      .charts {
+      :where(.case-body) .charts{
         display: grid;
         grid-template-columns: 1.15fr 0.85fr;
         gap: 12px;
         margin-top: 12px;
       }
-      .panel h3 {
+      :where(.case-body) .panel h3{
         font-size: 15px;
         margin: 0 0 12px;
       }
-      .bar {
+      :where(.case-body) .bar{
         display: grid;
         grid-template-columns: 150px 1fr 60px;
         align-items: center;
@@ -98,55 +96,54 @@
         margin: 10px 0;
         font-size: 13px;
       }
-      .track {
+      :where(.case-body) .track{
         height: 16px;
         background: #e8eeeb;
       }
-      .fill {
+      :where(.case-body) .fill{
         height: 100%;
         background: var(--red);
       }
-      .table-wrap {
+      :where(.case-body) .table-wrap{
         overflow: auto;
       }
-      .detail {
+      :where(.case-body) .detail{
         width: 100%;
         border-collapse: collapse;
         font-size: 14px;
       }
-      .detail th,
-      .detail td {
+      :where(.case-body) .detail th,:where(.case-body) .detail td{
         border-bottom: 1px solid var(--line);
         padding: 9px;
         text-align: left;
         white-space: nowrap;
       }
-      .detail th {
+      :where(.case-body) .detail th{
         color: var(--muted);
         font-weight: normal;
       }
-      .pill {
+      :where(.case-body) .pill{
         color: var(--red);
         font-weight: bold;
       }
       @media (max-width: 760px) {
-        .cards {
+        :where(.case-body) .cards{
           grid-template-columns: repeat(2, 1fr);
         }
-        .charts {
+        :where(.case-body) .charts{
           grid-template-columns: 1fr;
         }
-        .bar {
+        :where(.case-body) .bar{
           grid-template-columns: 110px 1fr 54px;
         }
       }
       @media (max-width: 480px) {
         
-        .dashboard {
+        :where(.case-body) .dashboard{
           padding: 14px;
         }
       }
-     }</style>
+</style>
 <link rel="preload" href="/assets/fonts/hanken-grotesk-wght.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/newsreader-opsz-wght.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/theme.css?v=15"><link rel="stylesheet" href="/assets/inner-theme.css?v=14">
 <script src="/assets/site.js?v=12" defer></script><script src="/assets/cases.js?v=2" defer></script>
 <script src="/assets/tables.js?v=1" defer></script>
@@ -370,7 +367,7 @@
           d = r.map((x) => ({ ...x, n: day(x) })).filter((x) => x.n !== null),
           l = d.filter((x) => x.n > 0);
         document.querySelector("#shipments").textContent =
-          r.length.toLocaleString();
+          r.length.toLocaleString("en-GB");
         document.querySelector("#late-rate").textContent =
           (d.length ? (l.length / d.length) * 100 : 0).toFixed(1) + "%";
         document.querySelector("#countries").textContent = new Set(
@@ -399,7 +396,7 @@
               "<tr><td>" +
               esc(k) +
               "</td><td>" +
-              v.n.toLocaleString() +
+              v.n.toLocaleString("en-GB") +
               '</td><td class="pill">' +
               ((v.l / v.n) * 100).toFixed(1) +
               "%</td><td>" +

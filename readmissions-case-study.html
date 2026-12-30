@@ -18,29 +18,29 @@
 <meta name="twitter:description" content="Healthcare data analysis of 69,987 patients: risk model, capacity planning, process mapping, gap analysis, MoSCoW requirements and a seven-page Power BI report.">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <script>(function(d){d.classList.add("js");try{var t=localStorage.getItem("theme");d.dataset.theme=t||"light"}catch(e){}if("IntersectionObserver" in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("move")})(document.documentElement)</script>
-<style>@scope (.case-body) {
-.rd{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px;margin:25px 0}
-.rd-filters{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:end}
-.rd-filters label{font-size:12px;font-weight:600;display:grid;gap:6px}
-.rd-filters select{width:100%;padding:9px;background:var(--paper);border:1px solid var(--line);border-radius:4px;color:var(--ink);font:inherit;font-weight:400}
-.rd-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
-.rd-card,.rd-panel{border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:var(--paper)}
-.rd-card span{display:block;font-size:12px;color:var(--muted)}
-.rd-card strong{display:block;font:28px var(--serif);margin-top:4px}
-.rd-charts{display:grid;grid-template-columns:1.2fr .8fr;gap:12px;margin-top:12px}
-.rd-panel h3{font-size:15px!important;margin:0 0 10px!important}
-.rd-bar{display:grid;grid-template-columns:150px 1fr 52px;align-items:center;gap:8px;margin:7px 0;font-size:12px}
-.rd-bar span:first-child{color:var(--muted)}
-.rd-track{height:14px;background:var(--soft);border-radius:2px;overflow:hidden}
-.rd-fill{display:block;height:100%;background:var(--brand);border-radius:0 4px 4px 0}
-.rd-bar strong{font-size:12px;text-align:right}
-.rd-bar.low strong{color:var(--muted);font-weight:400}
-.rd-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px;font-size:12px;color:var(--muted)}
-.rd-foot button{font:inherit;font-size:12px;padding:8px 12px;border:1px solid var(--line);border-radius:4px;background:var(--paper);color:var(--ink);cursor:pointer}
-.rd table td,.rd table th{padding:8px 10px;text-align:left;font-size:12px}
-.rd table th{font-weight:600}
-@media (max-width:760px){.rd{padding:16px}.rd-filters,.rd-cards{grid-template-columns:repeat(2,1fr)}.rd-charts{grid-template-columns:1fr}.rd-bar{grid-template-columns:110px 1fr 46px}.rd-card strong{font-size:24px}}
-}</style>
+<style>
+:where(.case-body) .rd{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px;margin:25px 0}
+:where(.case-body) .rd-filters{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:end}
+:where(.case-body) .rd-filters label{font-size:12px;font-weight:600;display:grid;gap:6px}
+:where(.case-body) .rd-filters select{width:100%;padding:9px;background:var(--paper);border:1px solid var(--line);border-radius:4px;color:var(--ink);font:inherit;font-weight:400}
+:where(.case-body) .rd-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+:where(.case-body) .rd-card,:where(.case-body) .rd-panel{border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:var(--paper)}
+:where(.case-body) .rd-card span{display:block;font-size:12px;color:var(--muted)}
+:where(.case-body) .rd-card strong{display:block;font:28px var(--serif);margin-top:4px}
+:where(.case-body) .rd-charts{display:grid;grid-template-columns:1.2fr .8fr;gap:12px;margin-top:12px}
+:where(.case-body) .rd-panel h3{font-size:15px!important;margin:0 0 10px!important}
+:where(.case-body) .rd-bar{display:grid;grid-template-columns:150px 1fr 52px;align-items:center;gap:8px;margin:7px 0;font-size:12px}
+:where(.case-body) .rd-bar span:first-child{color:var(--muted)}
+:where(.case-body) .rd-track{height:14px;background:var(--soft);border-radius:2px;overflow:hidden}
+:where(.case-body) .rd-fill{display:block;height:100%;background:var(--brand);border-radius:0 4px 4px 0}
+:where(.case-body) .rd-bar strong{font-size:12px;text-align:right}
+:where(.case-body) .rd-bar.low strong{color:var(--muted);font-weight:400}
+:where(.case-body) .rd-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px;font-size:12px;color:var(--muted)}
+:where(.case-body) .rd-foot button{font:inherit;font-size:12px;padding:8px 12px;border:1px solid var(--line);border-radius:4px;background:var(--paper);color:var(--ink);cursor:pointer}
+:where(.case-body) .rd table td,:where(.case-body) .rd table th{padding:8px 10px;text-align:left;font-size:12px}
+:where(.case-body) .rd table th{font-weight:600}
+@media (max-width:760px){:where(.case-body) .rd{padding:16px}:where(.case-body) .rd-filters,:where(.case-body) .rd-cards{grid-template-columns:repeat(2,1fr)}:where(.case-body) .rd-charts{grid-template-columns:1fr}:where(.case-body) .rd-bar{grid-template-columns:110px 1fr 46px}:where(.case-body) .rd-card strong{font-size:24px}}
+</style>
 <style>
 .pm-wrap{position:relative;left:50%;transform:translateX(-50%);width:min(1260px,calc(100vw - 32px));overflow-x:auto;margin:16px 0 28px;border-radius:8px}
 .pm-svg{display:block;max-width:none;margin:0 auto}
