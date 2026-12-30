@@ -110,19 +110,19 @@ footer{background:var(--paper);border-top:1px solid var(--rule)}footer .wrap{dis
 .night .mode .track::before,.night .mode .track::after{opacity:0}
 .night .mode .st{opacity:1}.night .mode .s2{transition-delay:.18s}.night .mode .s3{transition-delay:.24s}.night .mode .s1{transition-delay:.12s}
 .mode:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
-/* Buttons: a raised face in a recessed track, lit from above. The face runs from light to dark, its top edge catches the light, and its shadow falls down in its own colour.
-   Hover lights the face. A press drops it into the track in 120ms, then it springs back in 680ms. */
+/* Buttons: a raised face with no outline, lit from above. The face runs from light to dark, its top edge catches the light, and its shadow falls down in its own colour.
+   Hover lights the face. A press sinks it in 120ms, then it springs back in 680ms. */
 :root{--lift:0 8px 24px light-dark(rgb(21 38 61/.09),rgb(4 10 20/.34));
---f1:light-dark(#fff,#3b5877);--f2:light-dark(#dfe6ed,#263f5a);--rim:light-dark(#7a8b9c,#8199b1);--lit:light-dark(#fff,rgb(255 255 255/.34));--low:light-dark(rgb(21 38 61/.13),rgb(4 10 20/.4));--cast:light-dark(rgb(21 38 61/.34),rgb(2 7 15/.7));
---t1:light-dark(rgb(21 38 61/.14),rgb(2 7 15/.62));--t2:light-dark(rgb(21 38 61/.04),rgb(2 7 15/.24));--lip:light-dark(#fff,rgb(255 255 255/.13))}
-:is(.btn.main,.page .btn:not(.secondary),.panel .src .go,.peek .go){--f1:light-dark(oklch(53% .205 355),oklch(58% .205 355));--f2:light-dark(oklch(41% .172 355),oklch(46% .185 355));--rim:oklch(36% .15 355);--lit:rgb(255 255 255/.36);--low:rgb(50 0 28/.34);--cast:light-dark(oklch(30% .11 355/.46),rgb(2 7 15/.75));color:#fff}
-:is(.uh .btn.main,.mast.over .btn){--f1:#fff;--f2:#d3dee8;--rim:#b9c8d6;--lit:#fff;--low:rgb(21 38 61/.16);--cast:rgb(4 12 24/.6);--t1:rgb(4 12 24/.5);--t2:rgb(4 12 24/.18);--lip:rgb(255 255 255/.24);color:#1b2f48}
-:is(.btn,.panel .src .go,.peek .go){gap:10px;min-height:54px;padding:0 24px;border:3px solid transparent!important;border-radius:27px;font:600 1.0625rem/1.2 var(--head);
-background:linear-gradient(var(--f1),var(--f2)) padding-box,linear-gradient(var(--t1),var(--t2)) border-box!important;
-box-shadow:inset 0 0 0 1px var(--rim),inset 0 1.5px 0 var(--lit),inset 0 -5px 7px -3px var(--low),0 1px 0 var(--lip),0 5px 6px -4px var(--cast),0 14px 20px -10px var(--cast)}
-:is(.btn,.panel .src .go,.peek .go):hover{filter:brightness(1.07) saturate(1.05);box-shadow:inset 0 0 0 1px var(--rim),inset 0 1.5px 0 var(--lit),inset 0 0 0 2px rgb(255 255 255/.28),inset 0 -5px 7px -3px var(--low),0 1px 0 var(--lip),0 7px 8px -4px var(--cast),0 18px 24px -10px var(--cast)}
-:is(.btn,.panel .src .go,.peek .go):active{transform:translateY(1px);filter:brightness(.95);box-shadow:inset 0 0 0 1px var(--rim),inset 0 4px 8px -1px var(--low),0 1px 0 var(--lip),0 1px 2px var(--cast)}
-.mast .btn{min-height:48px;padding-inline:18px;border-radius:24px}@media(max-width:640px){.mast .btn{padding-inline:13px;font-size:1rem}}@media(max-width:430px){.mark small{display:none}}
+--f1:light-dark(#fff,#3b5877);--f2:light-dark(#dfe6ed,#263f5a);--rim:light-dark(rgb(21 38 61/.2),rgb(255 255 255/.12));--lit:light-dark(#fff,rgb(255 255 255/.34));--low:light-dark(rgb(21 38 61/.13),rgb(4 10 20/.4));--cast:light-dark(rgb(21 38 61/.34),rgb(2 7 15/.7));
+}
+:is(.btn.main,.page .btn:not(.secondary),.panel .src .go,.peek .go){--f1:light-dark(oklch(53% .205 355),oklch(58% .205 355));--f2:light-dark(oklch(41% .172 355),oklch(46% .185 355));--rim:transparent;--lit:rgb(255 255 255/.36);--low:rgb(50 0 28/.34);--cast:light-dark(oklch(30% .11 355/.46),rgb(2 7 15/.75));color:#fff}
+:is(.uh .btn.main,.mast.over .btn){--f1:#fff;--f2:#d3dee8;--rim:transparent;--lit:#fff;--low:rgb(21 38 61/.16);--cast:rgb(4 12 24/.6);color:#1b2f48}
+:is(.btn,.panel .src .go,.peek .go){gap:10px;min-height:48px;padding:0 24px;border:0!important;border-radius:24px;font:600 1.0625rem/1.2 var(--head);
+background:linear-gradient(var(--f1),var(--f2))!important;
+box-shadow:inset 0 0 0 1px var(--rim),inset 0 1.5px 0 var(--lit),inset 0 -5px 7px -3px var(--low),0 5px 6px -4px var(--cast),0 14px 20px -10px var(--cast)}
+:is(.btn,.panel .src .go,.peek .go):hover{filter:brightness(1.07) saturate(1.05);box-shadow:inset 0 0 0 1px var(--rim),inset 0 1.5px 0 var(--lit),inset 0 0 0 2px rgb(255 255 255/.28),inset 0 -5px 7px -3px var(--low),0 7px 8px -4px var(--cast),0 18px 24px -10px var(--cast)}
+:is(.btn,.panel .src .go,.peek .go):active{transform:translateY(1px);filter:brightness(.95);box-shadow:inset 0 0 0 1px var(--rim),inset 0 4px 8px -1px var(--low),0 1px 2px var(--cast)}
+.mast .btn{min-height:44px;padding-inline:20px;border-radius:22px}@media(max-width:640px){.mast .btn{padding-inline:16px;font-size:1rem}}@media(max-width:430px){.mark small{display:none}}
 .btn .ic,.panel .src .go .ic{width:18px;height:18px}
 .move :is(.btn,.mode,.panel .src .go,.peek .go){transition:filter .2s,box-shadow .2s,transform .68s cubic-bezier(.34,1.56,.64,1)}
 .move :is(.btn,.mode,.panel .src .go,.peek .go):active{transform:translateY(1px) scale(.95);transition-duration:.2s,.2s,.12s}

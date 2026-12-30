@@ -111,21 +111,21 @@ body::before { background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGA
 
 /* ---------- fields and quiet buttons sit in the glass, not on it ---------- */
 .near select, .search input, .field input, textarea, .kw-add input { background: var(--glass-well); border-color: var(--glass-line); }
-/* Buttons: a raised face in a recessed track, lit from above. The face runs from light to dark, its top edge catches the light, and its shadow falls down in its own colour.
-   Hover lights the face. A press drops it into the track in 120ms, then it springs back in 680ms. */
-:root { --f1: #ffffff; --f2: color-mix(in srgb, var(--bg), #000 9%); --rim: color-mix(in srgb, var(--bg), #000 46%); --lit: #ffffff; --low: rgba(27, 26, 24, .13); --cast: rgba(27, 26, 24, .34); --t1: rgba(27, 26, 24, .14); --t2: rgba(27, 26, 24, .04); --lip: #ffffff; }
-:root[data-theme="dark"] { --f1: color-mix(in srgb, var(--card), #fff 26%); --f2: color-mix(in srgb, var(--card), #fff 9%); --rim: color-mix(in srgb, var(--card), #fff 50%); --lit: rgba(255, 255, 255, .34); --low: rgba(2, 5, 14, .4); --cast: rgba(2, 5, 14, .75); --t1: rgba(2, 5, 14, .6); --t2: rgba(2, 5, 14, .22); --lip: rgba(255, 255, 255, .13); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --f1: color-mix(in srgb, var(--card), #fff 26%); --f2: color-mix(in srgb, var(--card), #fff 9%); --rim: color-mix(in srgb, var(--card), #fff 50%); --lit: rgba(255, 255, 255, .34); --low: rgba(2, 5, 14, .4); --cast: rgba(2, 5, 14, .75); --t1: rgba(2, 5, 14, .6); --t2: rgba(2, 5, 14, .22); --lip: rgba(255, 255, 255, .13); } }
-.btn:not(.hold), .actions a, .btn.hold { gap: 10px; min-height: 54px; border: 3px solid transparent; border-radius: 27px; background: linear-gradient(var(--f1), var(--f2)) padding-box, linear-gradient(var(--t1), var(--t2)) border-box; box-shadow: inset 0 0 0 1px var(--rim), inset 0 1.5px 0 var(--lit), inset 0 -5px 7px -3px var(--low), 0 1px 0 var(--lip), 0 5px 6px -4px var(--cast), 0 14px 20px -10px var(--cast); }
-.btn.primary { --f1: color-mix(in oklab, var(--brand), #ff4fa6 17%); --f2: color-mix(in oklab, var(--brand), #000 17%); --rim: color-mix(in oklab, var(--brand), #000 42%); --lit: rgba(255, 255, 255, .34); --low: rgba(45, 0, 25, .36); --cast: color-mix(in srgb, var(--brand) 40%, rgba(2, 5, 14, .45)); }
-.btn.ic { width: 54px; }
-.search .btn.ic { width: 54px; min-height: 54px; border-radius: 27px; }
-.near .btn, .set-row.plain .btn, .kw-add .btn { min-height: 48px; border-radius: 24px; }
+/* Buttons: a raised face with no outline, lit from above. The face runs from light to dark, its top edge catches the light, and its shadow falls down in its own colour.
+   Hover lights the face. A press sinks it in 120ms, then it springs back in 680ms. */
+:root { --f1: #ffffff; --f2: color-mix(in srgb, var(--bg), #000 9%); --rim: rgba(27, 26, 24, .2); --lit: #ffffff; --low: rgba(27, 26, 24, .13); --cast: rgba(27, 26, 24, .34); }
+:root[data-theme="dark"] { --f1: color-mix(in srgb, var(--card), #fff 26%); --f2: color-mix(in srgb, var(--card), #fff 9%); --rim: rgba(255, 255, 255, .12); --lit: rgba(255, 255, 255, .34); --low: rgba(2, 5, 14, .4); --cast: rgba(2, 5, 14, .75); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --f1: color-mix(in srgb, var(--card), #fff 26%); --f2: color-mix(in srgb, var(--card), #fff 9%); --rim: rgba(255, 255, 255, .12); --lit: rgba(255, 255, 255, .34); --low: rgba(2, 5, 14, .4); --cast: rgba(2, 5, 14, .75); } }
+.btn:not(.hold), .actions a, .btn.hold { gap: 10px; min-height: 48px; border: 0; border-radius: 24px; background: linear-gradient(var(--f1), var(--f2)); box-shadow: inset 0 0 0 1px var(--rim), inset 0 1.5px 0 var(--lit), inset 0 -5px 7px -3px var(--low), 0 5px 6px -4px var(--cast), 0 14px 20px -10px var(--cast); }
+.btn.primary { --f1: color-mix(in oklab, var(--brand), #ff4fa6 17%); --f2: color-mix(in oklab, var(--brand), #000 17%); --rim: transparent; --lit: rgba(255, 255, 255, .34); --low: rgba(45, 0, 25, .36); --cast: color-mix(in srgb, var(--brand) 40%, rgba(2, 5, 14, .45)); }
+.btn.ic { width: 48px; }
+.search .btn.ic { width: 52px; min-height: 52px; border-radius: 26px; }
+.set-row.plain .btn { min-height: 44px; border-radius: 22px; }
 @media (hover: hover) { :is(.btn, .actions a):hover { filter: brightness(1.07) saturate(1.05); } }
-:is(.btn, .actions a):active { filter: brightness(.95); box-shadow: inset 0 0 0 1px var(--rim), inset 0 4px 8px -1px var(--low), 0 1px 0 var(--lip), 0 1px 2px var(--cast); }
+:is(.btn, .actions a):active { filter: brightness(.95); box-shadow: inset 0 0 0 1px var(--rim), inset 0 4px 8px -1px var(--low), 0 1px 2px var(--cast); }
 .btn.primary[disabled] { filter: none; }
-.tog span, .fchip, .kind { border-color: var(--rim); color: var(--ink); background: linear-gradient(var(--f1), var(--f2)); box-shadow: inset 0 1px 0 var(--lit), 0 1px 0 var(--lip), 0 4px 6px -4px var(--cast); }
-.tog input:checked + span, .fchip.on, .kind[aria-pressed="true"] { border-color: var(--chip-on); color: var(--on-chip-on); background: var(--chip-on); box-shadow: inset 0 3px 6px rgba(2, 5, 14, .4), 0 1px 0 var(--lip); }
+.tog span, .fchip, .kind { border-color: var(--rim); color: var(--ink); background: linear-gradient(var(--f1), var(--f2)); box-shadow: inset 0 1px 0 var(--lit), 0 4px 6px -4px var(--cast); }
+.tog input:checked + span, .fchip.on, .kind[aria-pressed="true"] { border-color: var(--chip-on); color: var(--on-chip-on); background: var(--chip-on); box-shadow: inset 0 3px 6px rgba(2, 5, 14, .4); }
 .top .icon-btn { background: linear-gradient(rgba(255, 255, 255, .28), rgba(255, 255, 255, .09)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), inset 0 1.5px 0 rgba(255, 255, 255, .42), 0 6px 10px -5px rgba(2, 5, 14, .6); }
 :root[data-motion="on"] :is(.btn, .actions a, .icon-btn, .toast-btn) { transition: filter .2s, box-shadow .2s, transform .68s cubic-bezier(.34, 1.56, .64, 1); }
 :root[data-motion="on"] :is(.btn, .actions a, .icon-btn, .toast-btn):active { transform: translateY(1px) scale(.95); transition-duration: .2s, .2s, .12s; }
