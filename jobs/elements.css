@@ -111,7 +111,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; height: 100l
 .stack-n { display: inline-flex; font: 650 32px/1.1 var(--display); font-variant-numeric: tabular-nums; }
 .stack-count .chev { width: 20px; height: 20px; margin-top: 5px; color: var(--muted); }
 .roll { display: inline-flex; }
-.digit { position: relative; display: inline-block; overflow: clip; overflow-clip-margin: 1px; }
+.digit { position: relative; display: inline-block; clip-path: inset(-.06em -.1em); }
 .digit > span { display: block; }
 .digit .was { position: absolute; inset: 0; }
 
