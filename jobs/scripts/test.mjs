@@ -296,3 +296,15 @@ test('greeting: uses the first name, and stays friendly without one', async () =
   assert.equal(nameFromCv('# CV: Chigozie R. Nkwopara\nAnalyst'), 'Chigozie');
   assert.equal(nameFromCv(''), '');
 });
+
+test('lights: the view flies to the town of the pick, and shows the whole country for a remote role', async () => {
+  const { viewOf, flight } = await import('./lights.mjs');
+  const places = { d: {}, t: { york: [53.96, -1.08], leeds: [53.8, -1.55] } };
+  const york = viewOf({ location: 'Allerthorpe, York' }, places), all = viewOf({ location: 'York', workMode: 'remote' }, places);
+  assert.deepEqual([york.lat, york.lon, york.town], [53.96, -1.08, true]);
+  assert.equal(all.town, false);
+  assert.ok(all.zoom < york.zoom);
+  assert.equal(viewOf({ location: 'Nowhere' }, places).town, false);
+  const end = flight(all, york, 1);
+  assert.ok(Math.abs(end.lat - york.lat) < 1e-9 && Math.abs(end.zoom - york.zoom) < 1e-6);
+});

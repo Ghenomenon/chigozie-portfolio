@@ -4,6 +4,7 @@ import { drawMap, townOf } from './scripts/map.mjs';
 import { picksFor, because, partOfDay, greeting, nameFromCv, radar } from './scripts/today.mjs';
 import { rolePage, advertOf, opening } from './scripts/role.mjs';
 import { peek } from './scripts/peek.mjs';
+import { lights } from './scripts/lights.mjs';
 import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
 
 (() => {
@@ -212,6 +213,14 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   let scope = null;
   let picks = [];
   let row = null;
+  const scene = lights($('scene'));     // Britain from above, behind the picks
+  let front = null, lit = null;
+  async function light() {
+    if (lit === jobs || !await loadPlaces()) return;
+    lit = jobs;
+    scene.load(places, jobs);
+    scene.go(picksLeft().length ? front : null);
+  }
   // Everything needed to decide whether to read on. Apply waits on the details page.
   function pickCard(j, why) {
     // Employer and place on the left, pay on the right, so the card stays wider than it is tall.
@@ -248,6 +257,8 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     row?.show(left.map((p) => ({ id: p.id, name: `${p.why}, fit ${p.job.score.toFixed(1)}. ${p.job.title}, ${p.job.company}, ${p.job.location || 'UK'}. ${salaryParts(p.job).main}`, node: pickCard(p.job, p.why) })));
     $('picks-done').hidden = Boolean(left.length || !picks.length);
     $('picks-done').textContent = words.done;
+    if (!left.length) scene.go(null);
+    light();
   }
 
   function renderToday() {
@@ -825,7 +836,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   row = peek($('picks'), {
     label: 'Picks for the day',
     onOpen: (i, item) => { const p = picksLeft()[i]; if (p) openRole(p.job, item.firstElementChild); },
-    onChange: (i) => { const p = picksLeft()[i]; if (p) scope?.point(picks.indexOf(p)); },
+    onChange: (i) => { const p = picksLeft()[i]; if (p) { scope?.point(picks.indexOf(p)); scene.go(p.job); front = p.job; } },
   });
   scope = radar($('radar'), $('when'), () => renderPicks());
   shrinkingHeader($('top'));
