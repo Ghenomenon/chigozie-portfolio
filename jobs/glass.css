@@ -102,7 +102,7 @@ body::before { background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGA
 .stack-top { background: linear-gradient(var(--glass), var(--glass)), var(--bg); }
 
 /* ---------- the picks: no coloured edge, the main card stands out by light and depth ---------- */
-.peek { border-color: var(--glass-line); --bed-line: color-mix(in srgb, var(--glass-line) 34%, transparent); background: linear-gradient(var(--bed-line) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, var(--bed-line) 1px, transparent 1px) 0 0 / 24px 24px, var(--glass-bed); box-shadow: inset 0 10px 24px -18px rgba(3, 7, 18, .5); }
+.peek { border-color: var(--glass-line); background: var(--pulse), var(--glass-bed); box-shadow: inset 0 10px 24px -18px rgba(3, 7, 18, .5); }
 .peek-card { border: 1px solid transparent; padding: calc(clamp(11px, 3.600cqw, 30px) + 1px) calc(clamp(13px, 4.200cqw, 34px) + 1px); overflow: hidden; background: var(--glass-read);
   box-shadow: 0 22px 46px -18px rgba(3, 7, 18, calc(.12 + var(--near, 1) * .5)), inset 0 1px 0 var(--glass-top); }
 .peek-card::after { inset: 0; opacity: calc(.45 + var(--near, 1) * .55); }
@@ -126,3 +126,8 @@ dialog:not(.ap-dialog) { background: color-mix(in srgb, var(--card) 86%, transpa
 /* ---------- solid again where blur is missing, or the phone asks for less transparency ---------- */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { :root { --glass-float: var(--card) !important; --glass-paint: var(--paint) !important; } .ap-bar { background: var(--bg); } }
 @media (prefers-reduced-transparency: reduce) { :root { --glass: var(--card) !important; --glass-read: var(--card) !important; --glass-float: var(--card) !important; --glass-paint: var(--paint) !important; --glass-well: var(--card) !important; } .ap-bar { background: var(--bg); } }
+
+/* ---------- behind the picks: soft pools of light, like a radar's pulse, with one signal in the distance ---------- */
+:root { --pulse: radial-gradient(circle at 93% 26px, #8b2a5f 0 3px, rgba(139, 42, 95, .16) 4.5px, rgba(139, 42, 95, .06) 14px, transparent 28px), radial-gradient(circle 420px at 50% 50%, rgba(255, 253, 248, 0.85) 0%, rgba(255, 253, 248, 0.85) 24%, rgba(255, 253, 248, 0.578) 31%, rgba(255, 253, 248, 0.578) 47%, rgba(255, 253, 248, 0.34) 54%, rgba(255, 253, 248, 0.34) 70%, rgba(255, 253, 248, 0.153) 77%, rgba(255, 253, 248, 0.153) 92%, rgba(255, 253, 248, 0.0) 100%); }
+:root[data-theme="dark"] { --pulse: radial-gradient(circle at 93% 26px, #f6bd6c 0 3px, rgba(240, 162, 58, .3) 4.5px, rgba(240, 162, 58, .1) 14px, transparent 28px), radial-gradient(circle 420px at 50% 50%, rgba(150, 182, 250, 0.3) 0%, rgba(150, 182, 250, 0.3) 24%, rgba(150, 182, 250, 0.204) 31%, rgba(150, 182, 250, 0.204) 47%, rgba(150, 182, 250, 0.12) 54%, rgba(150, 182, 250, 0.12) 70%, rgba(150, 182, 250, 0.054) 77%, rgba(150, 182, 250, 0.054) 92%, rgba(150, 182, 250, 0.0) 100%); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --pulse: radial-gradient(circle at 93% 26px, #f6bd6c 0 3px, rgba(240, 162, 58, .3) 4.5px, rgba(240, 162, 58, .1) 14px, transparent 28px), radial-gradient(circle 420px at 50% 50%, rgba(150, 182, 250, 0.3) 0%, rgba(150, 182, 250, 0.3) 24%, rgba(150, 182, 250, 0.204) 31%, rgba(150, 182, 250, 0.204) 47%, rgba(150, 182, 250, 0.12) 54%, rgba(150, 182, 250, 0.12) 70%, rgba(150, 182, 250, 0.054) 77%, rgba(150, 182, 250, 0.054) 92%, rgba(150, 182, 250, 0.0) 100%); } }

@@ -51,7 +51,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; height: 100l
   --peek-accent: var(--key); /* main card's edge and the key words */
 }
 .peek { margin: 0 0 28px; padding: 18px 0; border: 1px solid var(--peek-edge); border-radius: var(--r); overflow: clip;
-  background: linear-gradient(color-mix(in srgb, var(--peek-edge) 28%, transparent) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, color-mix(in srgb, var(--peek-edge) 28%, transparent) 1px, transparent 1px) 0 0 / 24px 24px, var(--peek-panel); }
+  background: transparent; }
 @media (max-width: 751px) { .peek { margin-inline: -16px; border-inline: 0; border-radius: 0; } }   /* edge to edge on a phone, so the card gets the width */
 .peek-stage { position: relative; container-type: inline-size; -webkit-touch-callout: none; touch-action: pan-y; cursor: pointer; -webkit-user-select: none; user-select: none; }
 .peek-stage.dragging { cursor: grabbing; }
