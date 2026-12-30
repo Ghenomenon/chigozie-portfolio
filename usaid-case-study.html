@@ -166,6 +166,11 @@
 <p class="lead">Analysis of 10,324 shipment records across 43 countries to identify where late deliveries are concentrated and which routes to investigate first.</p>
 <ul class="meta"><li>Data analysis</li><li><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-database"></use></svg>Public-data project</li><li><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-code-xml"></use></svg>R</li><li><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-database"></use></svg>SQL</li><li><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-chart-column"></use></svg>Power BI</li><li><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-code-xml"></use></svg>Python</li></ul>
 </div>
+<div class="stack">
+<section class="step"><div><h2>Problem</h2><p class="big">Late health&#8209;commodity shipments can disrupt supply planning.</p></div><div><p>Which delivery patterns warrant closer investigation, and how can analysis support more reliable fulfilment?</p><p>The records cover 10,324 shipments across 43 countries.</p></div></section>
+<section class="step"><div><h2>Analysis</h2><p class="big">I compared delivery performance across fulfilment routes.</p></div><div><p>The project combines data preparation, SQL analysis, statistical testing, dashboard reporting and predictive modelling. The comparison helps focus an operational review.</p><p>I rebuilt every headline number in at least two tools. That exposed two data faults, which I fixed.</p></div></section>
+<section class="step"><div><h2>Result</h2><p class="big">The clearest difference is by fulfilment route.</p></div><div><ul class="late" aria-label="Share of shipments delivered late, by fulfilment route"><li><span>Regional distribution centre</span><strong>17.2%</strong><i><i class="hot" style="width:86%"></i></i><small>927 of 5,404 shipments, no defined Incoterm</small></li><li><span>Direct from the vendor</span><strong>5.3%</strong><i><i style="width:26.5%"></i></i><small>259 of 4,920 shipments</small></li></ul><p class="fine">The bars start at zero and end at 20%. Order size, product, destination, customs and other factors may contribute, so this does not establish causation.</p></div></section>
+</div>
 <div class="secs">
 <section aria-labelledby="dashboard-title" class="dashboard glass">
 <div class="dash-head">
@@ -252,19 +257,6 @@
 </div>
 <p class="note" style="margin-bottom:0"><strong>Use with care:</strong> this model supports prioritisation and proactive review, not operational deployment. The result comes from one held-out split. Balanced class weights push the model towards catching late shipments, so most flags are false alarms. Validate on later shipments and check calibration before using predictions in production decisions. Feature importance shows what the model uses to predict, not what causes delays.</p>
 </section>
-<details class="fold sec glass"><summary><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-search"></use></svg><h2>Business problem</h2><span class="chev"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-chevron-down"></use></svg></span></summary>
-<div class="body"><p>
-        Late health-commodity shipments can disrupt supply planning. Which
-        delivery patterns warrant closer investigation, and how can analysis
-        support more reliable fulfilment?
-      </p></div></details>
-<details class="fold sec glass"><summary><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-database"></use></svg><h2>Data analysis</h2><span class="chev"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-chevron-down"></use></svg></span></summary>
-<div class="body"><p>
-        The project combines data preparation, SQL analysis, statistical
-        testing, dashboard reporting and predictive modelling. Delivery
-        performance is compared across fulfilment routes to help focus an
-        operational review.
-      </p></div></details>
 <details class="fold sec glass" open=""><summary><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-list-checks"></use></svg><h2>Data quality: two issues identified and resolved</h2><span class="chev"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-chevron-down"></use></svg></span></summary>
 <div class="body"><p>
         I rebuilt every headline number in at least two tools, and the cross-checks
@@ -278,17 +270,6 @@
         CSV export made Power Query load each shipment twice. That inflated total
         shipments and diluted the late rate until I fixed the import.</li>
 </ul></div></details>
-<details class="fold sec glass" open=""><summary><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-chart-column"></use></svg><h2>Key insight</h2><span class="chev"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-chevron-down"></use></svg></span></summary>
-<div class="body"><p>
-<strong>The clearest difference is by fulfilment route.</strong> Shipments
-        routed through a regional distribution centre with no defined Incoterm were
-        late 17.2% of the time, against 5.3% for shipments sent directly from the
-        vendor.
-      </p><figure class="lt" aria-label="Late-delivery rate by fulfilment route"><div class="bar hot"><span>Regional distribution centre</span><span class="track"><span class="fill" style="width:86%"></span></span><strong>17.2%</strong><small>927 of 5,404 shipments late</small></div><div class="bar"><span>Direct drop from the vendor</span><span class="track"><span class="fill" style="width:26.5%"></span></span><strong>5.3%</strong><small>259 of 4,920 shipments late</small></div><figcaption>Share of shipments delivered late. The bars start at zero and the scale ends at 20%.</figcaption></figure><p>
-        These are observed group differences. Order size, product, destination, customs
-        and other factors may contribute; the comparison alone cannot establish
-        causation.
-      </p></div></details>
 <details class="fold sec glass" open=""><summary><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-lightbulb"></use></svg><h2>Recommendation</h2><span class="chev"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-chevron-down"></use></svg></span></summary>
 <div class="body"><p>
         Prioritise a review of the highest-risk route and countries. Examine

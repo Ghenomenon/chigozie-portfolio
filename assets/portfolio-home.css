@@ -168,3 +168,15 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:28px;height:28px;m
 .move .mast.over~main .down::after{animation:ring 2.4s cubic-bezier(.2,.6,.3,1) 2s infinite}@keyframes ring{0%{opacity:.7;transform:scale(1)}70%,100%{opacity:0;transform:scale(1.55)}}
 .uh .wrap{padding-bottom:20px}
 @media(max-width:640px){.uh .scene{bottom:112px}.uh .figs{padding-top:176px}.uh .down{margin-top:14px}}
+/* Case summary: the open chart panel grows into a dialog with the problem, the work and the result. */
+.two{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;margin-top:12px}.two .btn{min-height:44px;padding-inline:18px}
+.peek{width:min(1040px,calc(100% - 32px));max-height:min(720px,calc(100dvh - 32px));margin:auto;padding:0;border:1px solid var(--rule);border-radius:var(--r);background:var(--sheet);color:var(--text);overflow:auto;overscroll-behavior:contain}
+.peek[open]{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.peek::backdrop{background:rgb(20 20 18/.55)}
+.peek .pic{display:flex;flex-direction:column;justify-content:center;gap:24px;padding:clamp(20px,3vw,40px);background:var(--well)}.peek .txt{padding:clamp(24px,3vw,40px)}
+.peek h2{max-width:20ch;margin-top:6px;padding-right:44px;font-size:clamp(1.5rem,1.4vw + 1rem,2.125rem);line-height:1.08}.peek h2:focus{outline:0}
+.peek dl{display:grid;gap:18px;margin-top:24px}.peek dt{margin-bottom:4px;font:600 1.0625rem/1.2 var(--head);color:var(--ink)}.peek dd{max-width:54ch;line-height:1.45}.peek #peekgo{margin-top:20px;padding-top:8px;border-top:1px solid var(--rule)}
+.shut{position:absolute;top:12px;right:12px;z-index:1;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:8px;background:var(--sheet);color:var(--ink);cursor:pointer}.shut:hover{background:var(--well)}
+::view-transition-group(case){animation-duration:.5s;animation-timing-function:var(--ease)}::view-transition-old(root),::view-transition-new(root){animation-duration:.3s}
+::view-transition-old(case),::view-transition-new(case){height:100%;object-fit:cover;object-position:top left;overflow:clip}
+@media(max-width:899px){html:has(.peek[open]){overflow:hidden}.peek[open]{grid-template-columns:minmax(0,1fr)}.peek .pic{display:none}.shut{position:sticky;justify-self:end;grid-row:1;grid-column:1;margin:0 12px -44px 0;right:auto}.peek .txt{grid-row:1;grid-column:1}.two .go{padding-block:10px}}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}

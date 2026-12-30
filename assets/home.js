@@ -68,6 +68,30 @@ if (moves && document.querySelector('.kit')) {
   };
   kit.forEach((b) => b.addEventListener('click', place)); addEventListener('resize', place);
 }
+
+// Case summary: a dialog that grows out of the open chart panel and shrinks back into it.
+const peek = $('peek'); let from, opener;
+const morph = (a, b, change) => {
+  if (!moves || !document.startViewTransition) return change();
+  a.style.viewTransitionName = 'case';
+  document.startViewTransition(() => { a.style.viewTransitionName = ''; change(); b.style.viewTransitionName = 'case'; }).finished.finally(() => { b.style.viewTransitionName = ''; });
+};
+if (peek.showModal) document.querySelectorAll('.quick').forEach((q) => {
+  const panel = q.closest('.panel'), row = $(panel.getAttribute('aria-labelledby')).querySelector('span');
+  q.hidden = false; q.setAttribute('aria-label', `Read the summary: ${row.firstChild.textContent}`);
+  q.addEventListener('click', () => {
+    from = panel; opener = q;
+    $('peekt').textContent = row.firstChild.textContent; $('peekk').textContent = row.querySelector('small').textContent;
+    const brief = panel.querySelector('.brief').cloneNode(true); brief.hidden = false; $('peekb').replaceChildren(brief);
+    $('peekpic').replaceChildren(...['.say', '.bars', '.src>.note'].map((c) => panel.querySelector(c).cloneNode(true)));
+    $('peekgo').replaceChildren(panel.querySelector('.go').cloneNode(true));
+    morph(panel, peek, () => { peek.showModal(); peek.scrollTop = 0; $('peekt').focus({ preventScroll: true }); });
+  });
+});
+const back = () => { if (peek.open) morph(peek, from, () => { peek.close(); opener.focus({ preventScroll: true }); }); };
+peek.querySelector('.shut').addEventListener('click', back);
+peek.addEventListener('cancel', (e) => { e.preventDefault(); back(); });
+peek.addEventListener('click', (e) => { if (e.target === peek) back(); });
 }
 
 // Glass menu over the hero, solid bar once the hero text reaches it.
