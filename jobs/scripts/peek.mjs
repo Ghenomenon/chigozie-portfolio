@@ -181,12 +181,13 @@ export function peek(root, { label, onChange = () => {}, onOpen = () => {} }) {
 
   return {
     // cards: [{ id, name, node }]. The same list again changes nothing, so the row does not jump while the app redraws.
-    show(cards) {
+    // `first` starts from the front, for when new cards have joined there.
+    show(cards, { first = false } = {}) {
       const next = cards.map((c) => c.id).join('|');
       if (next === key) return;
       key = next;
       cancelAnimationFrame(frame);
-      const keep = now() || 0;
+      const keep = first ? 0 : now() || 0;
       m = cards.length;
       const real = cards.map((c, i) => el('div', { class: 'peek-item', tabindex: '0', role: 'button', 'aria-label': `Card ${i + 1} of ${m}. ${c.name}` }, c.node));
       items = [...real];

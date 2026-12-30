@@ -131,6 +131,19 @@ test('a run that hits the cap leaves a backlog that later runs work through with
   assert.equal(idle.reads.length, 0, 'nothing left to read');
 });
 
+test('Adzuna stays inside its free allowance, and a refusal ends it for the run', () => {
+  const keys = { ADZUNA_APP_ID: 'a', ADZUNA_APP_KEY: 'b' };
+  const adzuna = (x) => x.urls.filter((u) => u.includes('api.adzuna.com'));
+  const calls = adzuna(session().run(keys));
+  const queries = JSON.parse(readFileSync(join(here, '..', 'config.json'), 'utf8')).queries.length;
+  assert.equal(calls.length, 60);
+  assert.equal(calls.filter((u) => u.includes('/search/1?')).length, queries, 'every search gets its first page');
+  const refused = session().run({ ...keys, MOCK_ADZUNA_FULL: '1' });
+  assert.equal(adzuna(refused).length, 2);
+  assert.equal(refused.r.status, 0);
+  assert.match(refused.r.stderr, /Adzuna refused two searches/);
+});
+
 test('new adverts are read before the backlog', () => {
   const s = session();
   const first = s.run({ MAX_DETAIL_FETCHES: '30' });

@@ -21,8 +21,8 @@ const today = process.env.FEED_TODAY || new Date().toISOString().slice(0, 10);
 // FETCH_DELAY_MS lets tests run without waiting. Real runs keep the polite gaps.
 const sleep = (ms) => new Promise((r) => setTimeout(r, process.env.FETCH_DELAY_MS !== undefined ? Number(process.env.FETCH_DELAY_MS) : ms));
 
-async function getJson(url, headers = {}) {
-  for (let attempt = 0; attempt < 3; attempt++) {
+async function getJson(url, headers = {}, tries = 3) {
+  for (let attempt = 0; attempt < tries; attempt++) {
     const res = await fetch(url, { headers: { 'User-Agent': 'sponsor-radar/1.0', ...headers }, signal: AbortSignal.timeout(20000) });
     if (res.status === 429 || res.status >= 500) { await sleep(2000 * (attempt + 1)); continue; }
     if (!res.ok) throw new Error(`${res.status} ${url.split('?')[0]}`);
@@ -85,16 +85,24 @@ async function fromReed(query) {
   return out;
 }
 
+// Adzuna's free plan allows 25 calls a minute, 1,000 a week and 2,500 a month, shared with Job Radar. Every search gets its first page,
+// then spare calls go to second pages, up to the cap. After two refusals in a row the rest of the run leaves Adzuna alone.
+const adzuna = { calls: 0, refused: 0, left: cfg.queries.length };
 async function fromAdzuna(query) {
   const id = process.env.ADZUNA_APP_ID, key = process.env.ADZUNA_APP_KEY;
-  if (!id || !key) return [];
+  adzuna.left -= 1;
+  if (!id || !key || adzuna.refused >= 2) return [];
   const out = [];
-  const pages = cfg.pagesPerQuery * 2;               // Adzuna pages hold 50, Reed pages hold 100
+  const pages = 2, cap = cfg.adzunaCallsPerRun ?? 60;
   for (let page = 1; page <= pages; page++) {
+    if (page > 1 && cap - adzuna.calls <= adzuna.left) break;
+    adzuna.calls += 1;
     const url = `https://api.adzuna.com/v1/api/jobs/gb/search/${page}?app_id=${id}&app_key=${key}&results_per_page=50`
       + `&what=${encodeURIComponent(query)}&sort_by=date&max_days_old=${cfg.maxAgeDays}`;
     let data;
-    try { data = await getJson(url); } catch (e) {
+    try { data = await getJson(url, {}, 1); adzuna.refused = 0; } catch (e) {
+      adzuna.refused += 1;
+      if (adzuna.refused === 2) errors.push('Adzuna refused two searches in a row, so the rest of this run skips it');
       if (page === 1) throw e;
       errors.push(`fromAdzuna "${query}" page ${page}: ${e.message}`);
       break;
@@ -114,8 +122,8 @@ async function fromAdzuna(query) {
         description: r.description || '',
       });
     }
+    await sleep(2400);
     if (results.length < 50) break;
-    await sleep(250);
   }
   return out;
 }

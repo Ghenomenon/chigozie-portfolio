@@ -67,12 +67,15 @@ async function fromReed(query) {
   return out;
 }
 
+// The free plan is shared with Sponsor Radar. After two refusals the rest of the run leaves Adzuna alone.
+let adzunaRefused = 0;
 async function fromAdzuna(query) {
   const id = process.env.ADZUNA_APP_ID, key = process.env.ADZUNA_APP_KEY;
-  if (!id || !key) return [];
+  if (!id || !key || adzunaRefused >= 2) return [];
   const url = `https://api.adzuna.com/v1/api/jobs/gb/search/1?app_id=${id}&app_key=${key}&results_per_page=50`
     + `&what=${encodeURIComponent(query)}&salary_min=${cfg.salary.min}&sort_by=date&max_days_old=${cfg.maxAgeDays}`;
-  const data = await getJson(url);
+  const data = await getJson(url).catch((e) => { adzunaRefused += 1; throw e; });
+  await sleep(2400);                                // at most 25 calls a minute
   return (data.results || []).map((r) => ({
     id: `adzuna-${r.id}`,
     title: r.title.replace(/<[^>]+>/g, ''),

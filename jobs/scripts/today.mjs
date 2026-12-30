@@ -33,15 +33,46 @@ export function choosePicks(jobs, { skip = () => false, isRecruiter = () => fals
   fill(open, FEWEST);   // a quiet day: slightly weaker roles make up the row
   return picks;
 }
+// A fresh feed arrived during the day. Roles first found today join at the front: they take free places, then the place of any card not looked at yet
+// with a lower score, then at most three weaker cards already seen. Everything else keeps its place.
+export function joinPicks(saved, jobs, { skip = () => false, isRecruiter = () => false, lanes = LANES, good = GOOD, most = MOST } = {}) {
+  const date = saved.day.slice(0, 10), by = LANES[0].by, job = new Map(jobs.map((j) => [j.id, j]));
+  const seen = new Set(saved.seen || []);
+  let row = saved.picks.filter((p) => job.has(p.id) && !skip(job.get(p.id)));
+  const firms = () => new Set(row.map((p) => job.get(p.id).company)), gone = [], joined = [];
+  const fresh = jobs.filter((j) => j.firstSeen === date && j.score >= good && !isRecruiter(j) && !skip(j) && !row.some((p) => p.id === j.id)).sort(by);
+  let swaps = 3;
+  for (const j of fresh) {
+    if (firms().has(j.company) || joined.some((x) => x.company === j.company)) continue;
+    if (row.length + joined.length >= most) {
+      const weaker = row.filter((p) => job.get(p.id).score < j.score && (!seen.has(p.id) || swaps > 0)).sort((a, b) => seen.has(a.id) - seen.has(b.id) || job.get(a.id).score - job.get(b.id).score)[0];
+      if (!weaker) continue;
+      if (seen.has(weaker.id)) { swaps -= 1; gone.push(weaker.id); }
+      row = row.filter((p) => p !== weaker);
+    }
+    joined.push(j);
+  }
+  row = [...joined.map((j) => ({ id: j.id, why: 'New today' })), ...row];
+  if (row.length < most) {                             // roles dealt with left room: the usual choice fills it
+    const have = new Set(row.map((p) => p.id)), names = firms();
+    row.push(...choosePicks(jobs, { lanes, good, isRecruiter, skip: (j) => have.has(j.id) || names.has(j.company) || gone.includes(j.id) || skip(j) }).slice(0, most - row.length));
+  }
+  return { picks: row, joined: joined.length, gone };
+}
 // Keeps today's picks, or makes new ones when the date has changed. `past` stops a role coming round again.
 // `day` may carry more after the date, such as a search. A new search the same day makes new picks without using the old ones up.
 export function picksFor(day, saved, jobs, opts = {}) {
-  if (saved?.day === day && saved.picks?.length && saved.most === MOST) return saved;
+  const { stamp = '' } = opts;                         // when the feed was made, so a fresh one is noticed
+  if (saved?.day === day && saved.picks?.length && saved.most === MOST) {
+    if ((saved.stamp || '') === stamp) return saved;
+    const old = new Set(saved.past), next = joinPicks(saved, jobs, { ...opts, skip: (j) => old.has(j.id) || opts.skip?.(j) });
+    return { ...saved, stamp, picks: next.picks, joined: next.joined, past: [...saved.past, ...next.gone].slice(-320) };
+  }
   const sameDate = saved?.day?.slice(0, 10) === day.slice(0, 10);
   const past = [...(saved?.past || []), ...(sameDate ? [] : saved?.picks || []).map((p) => p.id)].slice(-320);
   const old = new Set(past);
   const picks = choosePicks(jobs, { ...opts, skip: (j) => old.has(j.id) || opts.skip?.(j) });
-  return { day, picks, past, most: MOST };
+  return { day, picks, past, most: MOST, stamp, seen: [] };
 }
 
 const SAY = { 'Matches your roles': 'matches your search', 'In your region': 'in your area', 'Pay above your range': 'pays above your range', 'Core analyst title': 'core analyst role', 'Adjacent analyst title': 'close to analyst work', 'Entry-level title': 'entry level', 'Pay in your range': 'pay in your range', 'Pay above range, likely more senior': 'pays more, so likely more senior', 'North East': 'in the North East' };

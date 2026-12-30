@@ -279,12 +279,19 @@ import { lanesFor, searchKey, closing, isNarrow } from './scripts/picks.mjs';
       el('p', { class: 'because', text: because(j) }));
   }
   const picksLeft = () => picks.filter((p) => !tracker[p.id]);
+  // Remembers which cards have been in the middle, so a fresh feed swaps the others first.
+  function looked(id) {
+    const now = store.get('sr.picks', null);
+    if (document.hidden || tab !== 'today' || !now || now.seen?.includes(id)) return;
+    store.set('sr.picks', { ...now, seen: [...(now.seen || []), id] });
+  }
 
   function renderPicks() {
     if (!feed.length) return;
     const saved = store.get('sr.picks', null);
     const p = profileOf();
-    const now = picksFor(`${dayKey()} ${searchKey(p)}`, saved, jobs, { skip: (j) => Boolean(tracker[j.id]) || isNarrow(j), isRecruiter, lanes: [...lanesFor(p, thresholds), ...SHARED_LANES], good: p.roles.length ? 3 : 2.5 });
+    const now = picksFor(`${dayKey()} ${searchKey(p)}`, saved, jobs, { skip: (j) => Boolean(tracker[j.id]) || isNarrow(j), isRecruiter, lanes: [...lanesFor(p, thresholds), ...SHARED_LANES], good: p.roles.length ? 3 : 2.5, stamp: meta.updated });
+    const arrived = now !== saved && now.day === saved?.day && now.joined > 0;
     if (now !== saved) store.set('sr.picks', now);
     picks = now.picks.map((p) => ({ ...p, job: jobs.find((j) => j.id === p.id) })).filter((p) => p.job);
     const left = picksLeft();
@@ -292,7 +299,7 @@ import { lanesFor, searchKey, closing, isNarrow } from './scripts/picks.mjs';
     scope?.show(picks.map((p) => ({ score: p.job.score, done: Boolean(tracker[p.id]) })));
     $('picks-head').hidden = false;
     $('picks-head').textContent = greeting(store.get('sr.name', ''));
-    row?.show(left.map((p) => ({ id: p.id, name: `${p.why}, fit ${p.job.score.toFixed(1)}. ${p.job.title}, ${p.job.company}, ${p.job.location || 'UK'}. ${salaryParts(p.job).main}`, node: pickCard(p.job, p.why) })));
+    row?.show(left.map((p) => ({ id: p.id, name: `${p.why}, fit ${p.job.score.toFixed(1)}. ${p.job.title}, ${p.job.company}, ${p.job.location || 'UK'}. ${salaryParts(p.job).main}`, node: pickCard(p.job, p.why) })), { first: arrived });
     $('picks-done').hidden = Boolean(left.length || !picks.length);
     $('picks-done').textContent = words.done;
   }
@@ -939,7 +946,7 @@ import { lanesFor, searchKey, closing, isNarrow } from './scripts/picks.mjs';
   row = peek($('picks'), {
     label: 'Picks for the day',
     onOpen: (i, item) => { const p = picksLeft()[i]; if (p) openRole(p.job, item.firstElementChild); },
-    onChange: (i) => { const p = picksLeft()[i]; if (p) scope?.point(picks.indexOf(p)); },
+    onChange: (i) => { const p = picksLeft()[i]; if (p) { scope?.point(picks.indexOf(p)); looked(p.id); } },
   });
   scope = certificate($('radar'), $('when'), () => renderPicks());
   shrinkingHeader($('top'));

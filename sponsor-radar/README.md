@@ -4,7 +4,7 @@ A phone app that lists new UK analyst roles every morning, with a Home Office sp
 
 ## How it works
 
-- A GitHub Actions workflow (`.github/workflows/daily-sponsor-radar.yml`) runs at 07:15 UTC each day.
+- A GitHub Actions workflow (`.github/workflows/daily-sponsor-radar.yml`) runs once each morning. GitHub often starts scheduled runs hours late, so it is booked several times a day and only the first one after 04:00 UTC does the work. Adzuna's free plan allows 2,500 calls a month, so `adzunaCallsPerRun` in `config.json` caps each run.
 - It searches Reed and Adzuna, checks each employer against the Home Office register of licensed sponsors, flags adverts that mention or refuse sponsorship, and saves a shared feed to `sponsor-radar/data/jobs.json`.
 - The daily job reads three pages (300 adverts) of each search, so the feed is a deeper sample of Reed than one page. It is still a sample, not every advert. Change `pagesPerQuery` in `sponsor-radar/config.json`.
 - A search for support worker also finds care assistant, care worker and healthcare assistant. People can turn this off in their search settings. The groups are in `SIMILAR_TITLES` in `sponsor-radar/scripts/lib.mjs`. The default "senior" filter applies to analyst roles only, because senior carer is an ordinary care grade.

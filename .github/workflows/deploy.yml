@@ -35,9 +35,15 @@ jobs:
     steps:
       - name: Check for the Netlify token
         id: token
+        env:
+          FETCHED_FROM: ${{ github.event.workflow_run.head_sha }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
         run: |
           if [ -z "$NETLIFY_AUTH_TOKEN" ]; then
             echo "::notice::NETLIFY_AUTH_TOKEN is not set. Skipping the deploy."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          elif [ -n "$FETCHED_FROM" ] && [ "$(git ls-remote "$REPO_URL" refs/heads/main | cut -f1)" = "$FETCHED_FROM" ]; then
+            echo "The feed run changed nothing. Skipping the deploy."
             echo "ready=false" >> "$GITHUB_OUTPUT"
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"

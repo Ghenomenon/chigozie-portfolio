@@ -261,6 +261,47 @@ test('a quiet day makes the row up to five with weaker roles, and says so', () =
   assert.equal(picks.length, 5);
   assert.deepEqual(picks.map((p) => p.why).slice(-3), ['Worth a look', 'Worth a look', 'Worth a look']);
 });
+const { joinPicks } = await import('./today.mjs');
+test('a fresh feed puts strong new roles at the front and keeps the rest in place', () => {
+  const day = '2026-12-29';
+  const old = Array.from({ length: 8 }, (_, i) => ({ id: `o${i}`, company: `O${i}`, score: 4 + i / 10, posted: '2026-12-20', firstSeen: '2026-12-20' }));
+  const add = [{ id: 'n1', company: 'N1', score: 4.9, posted: day, firstSeen: day }, { id: 'n2', company: 'N2', score: 3.9, posted: day, firstSeen: day }, { id: 'n3', company: 'O7', score: 5, posted: day, firstSeen: day }, { id: 'n4', company: 'N4', score: 5, posted: '2026-12-28', firstSeen: '2026-12-28' }];
+  const one = picksFor(day, null, old, { stamp: 'a' });
+  assert.equal(picksFor(day, one, [...old, ...add], { stamp: 'a' }), one, 'the same feed changes nothing');
+  const two = picksFor(day, one, [...old, ...add], { stamp: 'b' });
+  assert.deepEqual(two.picks[0], { id: 'n1', why: 'New today' });
+  assert.equal(two.picks.length, 8);
+  assert.equal(two.joined, 1, 'a weaker new role, a second role at one employer and an older role stay out');
+  assert.ok(!two.picks.some((p) => p.id === 'o0'), 'the weakest card made way');
+  assert.deepEqual(two.picks.slice(1), one.picks.filter((p) => p.id !== 'o0'));
+});
+test('cards not looked at make way first, and at most three seen cards do', () => {
+  const day = '2026-12-29', mk = (id, score, firstSeen) => ({ id, company: id, score, posted: '2026-12-20', firstSeen });
+  const old = Array.from({ length: 8 }, (_, i) => mk(`o${i}`, 4 + i / 10, '2026-12-20')), row = old.map((j) => ({ id: j.id, why: 'Strong match' }));
+  const fresh = Array.from({ length: 6 }, (_, i) => mk(`n${i}`, 5, day));
+  const one = joinPicks({ day, picks: row, seen: ['o0', 'o1', 'o2', 'o3', 'o4', 'o5', 'o6'] }, [...old, fresh[0]]);
+  assert.ok(!one.picks.some((p) => p.id === 'o7') && one.picks.some((p) => p.id === 'o0'), 'the only unseen card goes first');
+  const all = joinPicks({ day, picks: row, seen: old.map((j) => j.id) }, [...old, ...fresh]);
+  assert.equal(all.joined, 3);
+  assert.deepEqual(all.gone, ['o0', 'o1', 'o2']);
+});
+test('a fresh feed refills the places of roles already dealt with', () => {
+  const day = '2026-12-29', jobs = Array.from({ length: 14 }, (_, i) => ({ id: `r${i}`, company: `R${i}`, score: 4, posted: '2026-12-20', firstSeen: '2026-12-20' }));
+  const one = picksFor(day, null, jobs, { stamp: 'a' }), done = new Set(one.picks.slice(0, 3).map((p) => p.id));
+  const two = picksFor(day, one, jobs, { stamp: 'b', skip: (j) => done.has(j.id) });
+  assert.equal(two.picks.length, 8);
+  assert.equal(new Set(two.picks.map((p) => p.id)).size, 8);
+  assert.ok(!two.picks.some((p) => done.has(p.id)));
+});
+test('the feed is fetched once a day, by the first run to start after 04:00 UTC', async () => {
+  const { isDue } = await import('./due.mjs');
+  const at = (t) => new Date(`2026-12-31T${t}:00Z`);
+  assert.equal(isDue('2026-12-30T14:36:50Z', at('02:17')), false, 'too early for the day\'s adverts');
+  assert.equal(isDue('2026-12-30T14:36:50Z', at('04:17')), true);
+  assert.equal(isDue('2026-12-31T04:20:00Z', at('08:17')), false);
+  assert.equal(isDue('2026-12-30T14:36:50Z', at('15:40')), true, 'a late run still counts');
+  assert.equal(isDue('', at('05:00')), true);
+});
 test('the row of picks wraps with no ends and takes the short way round', () => {
   assert.deepEqual([0, 1, 2, 3, 4, 5].map((i) => offset(i, 0, 6)), [0, 1, 2, -3, -2, -1]);
   assert.equal(offset(0, 5.5, 6), .5);

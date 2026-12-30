@@ -2,7 +2,8 @@ name: Daily job radar
 
 on:
   schedule:
-    - cron: "30 6 * * *"   # 06:30 UTC every day
+    # GitHub starts these late, often by hours. The first one to start after 04:00 UTC fetches the feed and the rest stop at once.
+    - cron: "17 0,2,4,5,6,8,11,15 * * *"
   workflow_dispatch:
 
 permissions:
@@ -23,11 +24,17 @@ jobs:
         with:
           node-version: 22
 
+      - name: Check if a fresh feed is due
+        id: due
+        run: node jobs/scripts/due.mjs jobs/data/jobs.json
+
       - name: Run tests
+        if: steps.due.outputs.due == 'true'
         run: node --test jobs/scripts/test.mjs
 
       - name: Fetch jobs
         id: fetch
+        if: steps.due.outputs.due == 'true'
         env:
           REED_API_KEY: ${{ secrets.REED_API_KEY }}
           ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
@@ -35,6 +42,7 @@ jobs:
         run: node jobs/scripts/fetch-jobs.mjs
 
       - name: Commit results
+        if: steps.due.outputs.due == 'true'
         run: |
           git config user.name "job-radar"
           git config user.email "job-radar@users.noreply.github.com"
@@ -48,7 +56,7 @@ jobs:
           fi
 
       - name: Morning alert
-        if: ${{ steps.fetch.outputs.new_count != '0' && env.NTFY_TOPIC != '' }}
+        if: ${{ steps.due.outputs.due == 'true' && steps.fetch.outputs.new_count != '0' && env.NTFY_TOPIC != '' }}
         env:
           NEW_COUNT: ${{ steps.fetch.outputs.new_count }}
         run: |

@@ -1,6 +1,6 @@
 # The inbox task
 
-A scheduled Claude task fills `jobs/data/inbox.json` each morning. Job Radar's daily job (06:30 UTC) reads that file and treats the adverts like any others: same title filter, sponsor check, pay floor and fit score.
+A scheduled Claude task fills `jobs/data/inbox.json` each morning. Job Radar's daily job (from 04:00 UTC) reads that file and treats the adverts like any others: same title filter, sponsor check, pay floor and fit score.
 
 The task runs at about 05:30 UTC, so its adverts are in the file before the daily job reads them.
 

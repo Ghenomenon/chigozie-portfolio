@@ -57,6 +57,12 @@ globalThis.fetch = async (input) => {
     if (process.env.MOCK_DETAIL_FAIL) return json({ error: 'down' }, 500);
     return json({ jobDescription: '<p>Full advert text. Visa sponsorship available for the right candidate.</p>' });
   }
+  // Adzuna always has a full page. MOCK_ADZUNA_FULL refuses every call, as when the month's allowance is spent.
+  if (url.includes('api.adzuna.com')) {
+    if (process.env.MOCK_ADZUNA_FULL) return json({ error: 'limit' }, 429);
+    const u = new URL(url), what = u.searchParams.get('what'), page = u.pathname.split('/').pop();
+    return json({ results: Array.from({ length: 50 }, (_, i) => ({ id: `${what}-${page}-${i}`, title: titleFor(what), company: { display_name: `Ad ${what} ${i}` }, location: { display_name: 'Leeds' }, redirect_url: 'https://www.adzuna.co.uk/x', created: now.toISOString(), description: 'Short.' })) });
+  }
   // Employer boards. Sponsor N Ltd has a Greenhouse board named sponsorN with one UK advert and one US advert.
   // MOCK_NO_BOARDS turns the boards off, so every guess is a 404.
   const gh = /boards-api\.greenhouse\.io\/v1\/boards\/(sponsor\d+)\/jobs/.exec(url);

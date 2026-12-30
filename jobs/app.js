@@ -253,6 +253,12 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
       el('p', { class: 'because', text: because(j) }));
   }
   const picksLeft = () => picks.filter((p) => !tracker[p.id]);
+  // Remembers which cards have been in the middle, so a fresh feed swaps the others first.
+  function looked(id) {
+    const now = store.get('jr.picks', null);
+    if (document.hidden || tab !== 'today' || !now || now.seen?.includes(id)) return;
+    store.set('jr.picks', { ...now, seen: [...(now.seen || []), id] });
+  }
 
   // The name typed in Settings, or the one on the CV until then.
   const myName = () => store.get('jr.name', '') || nameFromCv(defaultCv);
@@ -265,14 +271,15 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   function renderPicks() {
     if (!jobs.length) return;
     const saved = store.get('jr.picks', null);
-    const now = picksFor(dayKey(), saved, jobs, { skip: (j) => Boolean(tracker[j.id]), isRecruiter });
+    const now = picksFor(dayKey(), saved, jobs, { skip: (j) => Boolean(tracker[j.id]), isRecruiter, stamp: meta.updated });
+    const arrived = now !== saved && now.day === saved?.day && now.joined > 0;
     if (now !== saved) store.set('jr.picks', now);
     picks = now.picks.map((p) => ({ ...p, job: jobs.find((j) => j.id === p.id) })).filter((p) => p.job);
     const left = picksLeft();
     const words = partOfDay(new Date().getHours());
     scope?.show(picks.map((p) => ({ score: p.job.score, done: Boolean(tracker[p.id]) })));
     greet();
-    row?.show(left.map((p) => ({ id: p.id, name: `${p.why}, fit ${p.job.score.toFixed(1)}. ${p.job.title}, ${p.job.company}, ${p.job.location || 'UK'}. ${salaryParts(p.job).main}`, node: pickCard(p.job, p.why) })));
+    row?.show(left.map((p) => ({ id: p.id, name: `${p.why}, fit ${p.job.score.toFixed(1)}. ${p.job.title}, ${p.job.company}, ${p.job.location || 'UK'}. ${salaryParts(p.job).main}`, node: pickCard(p.job, p.why) })), { first: arrived });
     $('picks-done').hidden = Boolean(left.length || !picks.length);
     $('picks-done').textContent = words.done;
     if (!left.length) scene.go(null);
@@ -875,7 +882,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   row = peek($('picks'), {
     label: 'Picks for the day',
     onOpen: (i, item) => { const p = picksLeft()[i]; if (p) openRole(p.job, item.firstElementChild); },
-    onChange: (i) => { const p = picksLeft()[i]; if (p) { scope?.point(picks.indexOf(p)); scene.go(p.job); front = p.job; } },
+    onChange: (i) => { const p = picksLeft()[i]; if (p) { scope?.point(picks.indexOf(p)); scene.go(p.job); front = p.job; looked(p.id); } },
   });
   scope = radar($('radar'), $('when'), () => renderPicks());
   shrinkingHeader($('top'));
