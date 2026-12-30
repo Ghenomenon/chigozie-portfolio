@@ -11,7 +11,7 @@ button,select,input{font:inherit;color:inherit;touch-action:manipulation}
 .intro>*+*{margin-top:20px}.intro h1{margin-top:0}.intro .actions{margin-top:24px}
 .meta{display:flex;flex-wrap:wrap;gap:8px}.meta li,.tag{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border:1px solid var(--edge);border-radius:8px;background:var(--pane);font:500 .9375rem/1.25 var(--head);color:var(--ink)}.meta .ic,.tag .ic{width:18px;height:18px;color:var(--hot)}
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.actions{display:flex;flex-wrap:wrap;gap:12px;max-width:none}.btn:not(.secondary){background:var(--fill);border-color:var(--fill);color:var(--on-fill)}.btn:not(.secondary):hover{background:var(--fill-2)}.mast .btn{background:var(--pane)!important;border-color:var(--ink)!important;color:var(--ink)!important}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;max-width:none}.btn:not(.secondary){background:var(--fill);border-color:var(--fill);color:var(--on-fill)}.btn:not(.secondary):hover{background:var(--fill-2)}.mast .btn{color:var(--ink)!important}
 .btn .ic{width:18px;height:18px}
 .note,.callout{font-size:1rem;line-height:1.5;color:var(--text)}
 .intro .note,.body .note:not(.plain),.callout{max-width:none;padding:16px 20px;border:1px solid var(--edge);border-radius:12px;background:var(--pane)}#race .note{padding:0;background:none}.body .note:not(.plain),.callout{background:var(--soft);border-color:transparent}

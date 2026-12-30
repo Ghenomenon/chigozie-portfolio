@@ -57,7 +57,7 @@
 #kinds-box { margin-top: 18px; }
 #kinds-box .refine-head { margin: 0 0 10px; }
 .kinds { display: flex; flex-wrap: wrap; gap: 8px; }
-.kind { min-height: 44px; padding: 0 18px; border: 1.5px solid var(--glass-line); border-radius: 22px; background: var(--glass-well); color: var(--muted); font: 650 15px/1 var(--text); cursor: pointer; }
+.kind { min-height: 44px; padding: 0 18px; border: 1.5px solid var(--rim); border-radius: 22px; background: linear-gradient(var(--f1), var(--f2)); color: var(--ink); font: 650 15px/1 var(--text); cursor: pointer; }
 .kind b { margin-left: 6px; font-weight: 600; font-variant-numeric: tabular-nums; opacity: .8; }
 .kind[aria-pressed="true"] { border-color: var(--chip-on); background: var(--chip-on); color: var(--on-chip-on); }
 .why-hidden { margin: 18px 0 0; }
