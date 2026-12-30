@@ -277,3 +277,41 @@ test('a move starts slowly, lands faster, and cards stay small as they pass', ()
   assert.ok(Math.abs(f(.65) - .5) < .001, 'halfway at 65% of the time');
   assert.equal(depth(0), 1); assert.equal(depth(.5), 0); assert.equal(depth(1), 0);
 });
+
+test('shared parts serve Sponsor Radar too: many places, other lanes, a search in the day', () => {
+  const j = { location: 'Near NE6 and 1 more', locations: ['Near NE6', 'London'], workMode: 'onsite' };
+  assert.deepEqual(groupByPlace([j], spots).groups.map((g) => g.jobs.length), [1, 1]);
+  const jobs = [{ id: 'a', company: 'A', score: 3.1, posted: '2026-12-01' }, { id: 'b', company: 'B', score: 3, posted: '2026-12-02' }];
+  const lanes = [{ why: 'Any', ok: () => true, by: (a, b) => b.score - a.score }];
+  const one = picksFor('2026-12-29 data', null, jobs, { lanes, good: 3 });
+  assert.deepEqual(one.picks, [{ id: 'a', why: 'Any' }]);
+  assert.deepEqual(picksFor('2026-12-29 care', one, jobs, { lanes, good: 3 }).picks, one.picks, 'a new search does not use up the old picks');
+  assert.deepEqual(blocks('Pay &#163;13.10 &amp; more'), [{ text: 'Pay £13.10 & more' }]);
+});
+
+test('greeting: uses the first name, and stays friendly without one', async () => {
+  const { greeting, nameFromCv } = await import('./today.mjs');
+  assert.equal(greeting('chigozie '), 'Hi Chigozie');
+  assert.equal(greeting(''), 'Hi there');
+  assert.equal(nameFromCv('# CV: Chigozie R. Nkwopara\nAnalyst'), 'Chigozie');
+  assert.equal(nameFromCv(''), '');
+});
+
+test('lights: the view flies to the town of the pick, and shows the whole country for a remote role', async () => {
+  const { viewOf, flight } = await import('./lights.mjs');
+  const places = { d: {}, t: { york: [53.96, -1.08], leeds: [53.8, -1.55] } };
+  const york = viewOf({ location: 'Allerthorpe, York' }, places), all = viewOf({ location: 'York', workMode: 'remote' }, places);
+  assert.deepEqual([york.lat, york.lon, york.town], [53.96, -1.08, true]);
+  assert.equal(all.town, false);
+  assert.ok(all.zoom < york.zoom);
+  assert.equal(viewOf({ location: 'Nowhere' }, places).town, false);
+  const end = flight(all, york, 1);
+  assert.ok(Math.abs(end.lat - york.lat) < 1e-9 && Math.abs(end.zoom - york.zoom) < 1e-6);
+});
+
+test('map: adverts with only a postcode are named after their nearest town, one name each', async () => {
+  const { groupByPlace } = await import('./map.mjs');
+  const places = { d: { CB4: [52.22, 0.13], EX1: [50.73, -3.5] }, t: { cambridge: [52.2, 0.12], exeter: [50.72, -3.53] } };
+  const { groups } = groupByPlace([{ location: 'Near CB4' }, { location: 'Near EX1' }], places);
+  assert.deepEqual(groups.map((g) => g.name).sort(), ['Cambridge', 'Exeter']);
+});

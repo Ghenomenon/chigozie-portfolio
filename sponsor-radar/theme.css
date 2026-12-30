@@ -1,0 +1,97 @@
+/* Sponsor Radar's daylight, on top of the glass it shares with Job Radar (jobs/elements.css and jobs/glass.css). */
+:root {
+  --glass-line: rgba(38, 58, 92, .16);
+  --glass-bed: rgba(38, 58, 92, .07);
+  --glass-paint: rgba(22, 35, 58, .87);
+  --glass-float: rgba(251, 253, 255, .8);
+  --rim-lo: rgba(38, 58, 92, .1);
+  --rim-end: rgba(38, 58, 92, .24);
+  --glass-shade: 0 16px 34px -20px rgba(22, 35, 58, .4);
+  --sky: radial-gradient(120% 60% at 88% -4%, #ffffff 0%, rgba(255, 255, 255, .6) 34%, rgba(255, 255, 255, 0) 72%), linear-gradient(200deg, #f4f7fa 0%, #ebf0f5 46%, #dde5ee 100%);
+}
+
+/* Sponsor Radar's night: deep green under a bright moon. The two blocks hold the same colours. */
+:root[data-theme="dark"] {
+  --glass: rgba(164, 224, 192, .11);
+  --glass-read: rgba(31, 74, 57, .9);
+  --glass-float: rgba(14, 44, 33, .78);
+  --glass-well: rgba(3, 18, 12, .36);
+  --glass-line: rgba(184, 236, 208, .17);
+  --glass-bed: rgba(2, 16, 10, .32);
+  --rim-hi: rgba(232, 255, 242, .72);
+  --rim-lo: rgba(184, 236, 208, .11);
+  --rim-end: rgba(206, 246, 224, .28);
+  --glass-shade: 0 18px 40px -18px rgba(1, 10, 6, .78);
+  --glint: rgba(228, 255, 240, .2);
+  --muted: #cbe0d4;
+  --glass-paint: var(--glass-float);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --glass: rgba(164, 224, 192, .11);
+  --glass-read: rgba(31, 74, 57, .9);
+  --glass-float: rgba(14, 44, 33, .78);
+  --glass-well: rgba(3, 18, 12, .36);
+  --glass-line: rgba(184, 236, 208, .17);
+  --glass-bed: rgba(2, 16, 10, .32);
+  --rim-hi: rgba(232, 255, 242, .72);
+  --rim-lo: rgba(184, 236, 208, .11);
+  --rim-end: rgba(206, 246, 224, .28);
+  --glass-shade: 0 18px 40px -18px rgba(1, 10, 6, .78);
+  --glint: rgba(228, 255, 240, .2);
+  --muted: #cbe0d4;
+  --glass-paint: var(--glass-float);
+} }
+
+/* ---------- the certificate ---------- */
+.radar :is(.track, .run, .words, .seal, .tails, .check) { fill: none; stroke: currentColor; stroke-width: 4.500; stroke-linecap: round; stroke-linejoin: round; }
+.radar .words { stroke-width: 4; opacity: .62; }
+.radar .run { stroke: #f0a23a; }
+.radar .lead { fill: #f0a23a; }
+.radar .tails { stroke-width: 4; }
+.radar .check { stroke-width: 5; stroke-dasharray: 1; }
+.name { font-size: clamp(18px, 11vw - 16px, 34px); }
+:root[data-motion="on"] .radar .run { transition: stroke-dasharray .9s var(--ease); }
+:root[data-motion="on"] .radar .lead { transition: transform .9s var(--ease); }
+
+/* ---------- kind of work, and why roles are hidden ---------- */
+#kinds-box { margin-top: 18px; }
+#kinds-box .refine-head { margin: 0 0 10px; }
+.kinds { display: flex; flex-wrap: wrap; gap: 8px; }
+.kind { min-height: 44px; padding: 0 14px; border: 1.5px solid var(--glass-line); border-radius: 6px; background: var(--glass-well); color: var(--muted); font: 650 15px/1 var(--text); cursor: pointer; }
+.kind b { margin-left: 6px; font-weight: 600; font-variant-numeric: tabular-nums; opacity: .8; }
+.kind[aria-pressed="true"] { border-color: var(--chip-on); background: var(--chip-on); color: var(--on-chip-on); }
+.why-hidden { margin: 18px 0 0; }
+.why-hidden .fold-body ul { margin: 0 0 12px; padding-left: 18px; font-size: 15px; }
+.why-hidden .fold-body li { margin: 4px 0; }
+.foot { margin: 24px 0 0; text-align: center; }
+
+/* ---------- setting up a search ---------- */
+#setup .sheet { display: grid; gap: 28px; }
+#setup .part { display: grid; gap: 14px; }
+#setup .part h3 { margin: 0; font: 650 20px/1.1 var(--display); }
+#setup .field, #setup .check, #setup .hint { margin: 0; }
+#setup { background: var(--card); }
+#setup .sheet { padding-bottom: 0; }
+#setup .two { row-gap: 18px; }
+#setup .sheet p { margin: 0; }
+#setup .sheet-head p { margin-top: 6px; }
+.setup-foot { position: sticky; bottom: 0; z-index: 1; margin: 0 -20px; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--glass-line); background: var(--card); }
+#setup .switch-row { display: flex; align-items: center; gap: 14px; min-height: 48px; cursor: pointer; }
+#setup .switch-row > span { flex: 1; font-weight: 600; }
+#setup .switch-row small { display: block; margin-top: 2px; color: var(--muted); font-size: 14px; font-weight: 400; line-height: 1.4; }
+#setup .switch-row input { flex: none; appearance: none; position: relative; width: 50px; height: 30px; margin: 0; border: 1.5px solid var(--glass-line); border-radius: 15px; background: color-mix(in srgb, var(--ink) 14%, transparent); cursor: pointer; }
+#setup .switch-row input::before { content: ""; position: absolute; top: 2px; left: 2px; width: 23px; height: 23px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
+#setup .switch-row input:checked { border-color: transparent; background: var(--good); }
+#setup .switch-row input:checked::before { transform: translateX(20px); }
+:root[data-theme="dark"] #setup .switch-row input:checked { background: #3f8f68; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #setup .switch-row input:checked { background: #3f8f68; } }
+:root[data-motion="on"] #setup .switch-row input::before { transition: transform .22s var(--ease); }
+
+.quiet-day { display: block; margin: 0 auto; }
+#today-list .empty { padding-bottom: 16px; }
+
+/* ---------- behind the picks: hills under the sky, misty by day and moonlit by night ---------- */
+:root { --hills: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 720 240%22 preserveAspectRatio=%22none%22%3E%3Cdefs%3E%3ClinearGradient id=%22a%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop stop-color=%22%23cbd7e4%22/%3E%3Cstop offset=%221%22 stop-color=%22%23d6e0ea%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22b%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop stop-color=%22%23b6c6d7%22/%3E%3Cstop offset=%221%22 stop-color=%22%23c5d2df%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22c%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop stop-color=%22%239fb3c8%22/%3E%3Cstop offset=%221%22 stop-color=%22%23b1c2d3%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M0 118C60 84 112 78 170 100S286 126 344 92 470 52 540 78 660 118 720 92V240H0Z%22 fill=%22url(%23a)%22/%3E%3Cpath d=%22M0 160C70 128 130 132 196 154S320 176 396 142 520 108 590 134 680 160 720 146V240H0Z%22 fill=%22url(%23b)%22/%3E%3Cpath d=%22M0 204C80 178 150 184 230 200S380 206 460 184 610 168 720 198V240H0Z%22 fill=%22url(%23c)%22/%3E%3C/svg%3E"); --dome: linear-gradient(#eef3f8, #dbe5ee); }
+:root[data-theme="dark"] { --hills: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 720 240%22 preserveAspectRatio=%22none%22%3E%3Cdefs%3E%3ClinearGradient id=%22a%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop stop-color=%22%231d4e3b%22/%3E%3Cstop offset=%221%22 stop-color=%22%23133828%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22b%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop stop-color=%22%23143c2c%22/%3E%3Cstop offset=%221%22 stop-color=%22%230d2a1e%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22c%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop stop-color=%22%230b2519%22/%3E%3Cstop offset=%221%22 stop-color=%22%23061811%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M0 118C60 84 112 78 170 100S286 126 344 92 470 52 540 78 660 118 720 92V240H0Z%22 fill=%22url(%23a)%22/%3E%3Cpath d=%22M0 160C70 128 130 132 196 154S320 176 396 142 520 108 590 134 680 160 720 146V240H0Z%22 fill=%22url(%23b)%22/%3E%3Cpath d=%22M0 204C80 178 150 184 230 200S380 206 460 184 610 168 720 198V240H0Z%22 fill=%22url(%23c)%22/%3E%3C/svg%3E"); --dome: radial-gradient(circle at 93% 27px, #f3fff8 0 8px, rgba(232, 255, 243, .34) 9.5px, rgba(214, 250, 230, .12) 26px, transparent 60px), radial-gradient(70% 90% at 93% 0%, rgba(214, 250, 230, .22), transparent 100%), linear-gradient(#0f3123, #1a4b37); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --hills: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 720 240%22 preserveAspectRatio=%22none%22%3E%3Cdefs%3E%3ClinearGradient id=%22a%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop stop-color=%22%231d4e3b%22/%3E%3Cstop offset=%221%22 stop-color=%22%23133828%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22b%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop stop-color=%22%23143c2c%22/%3E%3Cstop offset=%221%22 stop-color=%22%230d2a1e%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22c%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop stop-color=%22%230b2519%22/%3E%3Cstop offset=%221%22 stop-color=%22%23061811%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M0 118C60 84 112 78 170 100S286 126 344 92 470 52 540 78 660 118 720 92V240H0Z%22 fill=%22url(%23a)%22/%3E%3Cpath d=%22M0 160C70 128 130 132 196 154S320 176 396 142 520 108 590 134 680 160 720 146V240H0Z%22 fill=%22url(%23b)%22/%3E%3Cpath d=%22M0 204C80 178 150 184 230 200S380 206 460 184 610 168 720 198V240H0Z%22 fill=%22url(%23c)%22/%3E%3C/svg%3E"); --dome: radial-gradient(circle at 93% 27px, #f3fff8 0 8px, rgba(232, 255, 243, .34) 9.5px, rgba(214, 250, 230, .12) 26px, transparent 60px), radial-gradient(70% 90% at 93% 0%, rgba(214, 250, 230, .22), transparent 100%), linear-gradient(#0f3123, #1a4b37); } }
+.peek { background: var(--hills) 0 100% / 100% 100% no-repeat, var(--dome); }

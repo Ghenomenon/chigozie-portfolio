@@ -1,9 +1,10 @@
-import { el, moving, chevron, icon, announce, countTo, flip, toast, openMenu, dismissMenu, glide, setFold, holdButton, namePill, rollTo, fault, busy, copied, shrinkingHeader, pullToRefresh, canGrow, grow } from './scripts/ui.mjs';
+import { desk, el, moving, chevron, icon, announce, countTo, flip, toast, openMenu, dismissMenu, glide, setFold, holdButton, namePill, rollTo, fault, busy, copied, shrinkingHeader, pullToRefresh, canGrow, grow } from './scripts/ui.mjs';
 import { payControl, payFits, payLabel, isOpen } from './scripts/pay.mjs';
 import { drawMap, townOf } from './scripts/map.mjs';
-import { picksFor, because, partOfDay, radar } from './scripts/today.mjs';
+import { picksFor, because, partOfDay, greeting, nameFromCv, radar } from './scripts/today.mjs';
 import { rolePage, advertOf, opening } from './scripts/role.mjs';
 import { peek } from './scripts/peek.mjs';
+import { lights } from './scripts/lights.mjs';
 import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
 
 (() => {
@@ -26,7 +27,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   let geo = null;                       // scripts/geo.mjs, loaded when Near me is first used
   let places = null;                    // rough coordinates for postcode districts and towns (data/places.json)
   let near = store.get('jr.near', { on: false, miles: 25 });   // the Near me filter
-  let where = store.get('jr.where', null);                     // [lat, lon] of this phone, rounded to about 1 km. Never leaves the phone.
+  let where = store.get('jr.where', null);                     // [lat, lon] of this device, rounded to about 1 km. Never leaves the phone.
 
   const $ = (id) => document.getElementById(id);
 
@@ -195,7 +196,18 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   function closeRole(quick) {
     const id = role.job?.id;
     if (!id) return;
+    if (roleBox.classList.contains('pane')) {
+      flip(document.querySelector('.view:not([hidden])'), () => { roleBox.close(); markReading(); });
+      if (quick !== true) { const c = cardOf(id); c?.scrollIntoView({ block: 'nearest' }); (c?.querySelector('.job-open') || c?.closest('.peek-item'))?.focus({ preventScroll: true }); }
+      return;
+    }
     if (quick === true) roleBox.close(); else grow(roleBox, () => roleBox.close(), () => cardOf(id));
+  }
+  // The card whose role is open in the pane.
+  function markReading() {
+    const id = roleBox.classList.contains('pane') && role.job?.id;
+    document.querySelectorAll('.card.reading').forEach((c) => c.classList.remove('reading'));
+    if (id) document.querySelectorAll(`.job[data-id="${CSS.escape(id)}"]`).forEach((c) => c.classList.add('reading'));
   }
   const role = rolePage(roleBox, {
     close: () => closeRole(),
@@ -204,6 +216,13 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     onStatus: (btn, j) => statusMenu(btn, j, (v) => { if (v === 'Not interested') closeRole(true); }),
   });
   function openRole(j, from) {
+    if (desk.matches) {
+      const fresh = !roleBox.open;
+      role.open(j, shortDate(j.posted));
+      markReading();
+      if (fresh && tab !== 'all') from?.scrollIntoView({ block: 'nearest' });   // the list has just become narrower
+      return;
+    }
     roleBox.classList.toggle('grows', canGrow());
     grow(from, () => role.open(j, shortDate(j.posted)), () => roleBox);
   }
@@ -212,6 +231,14 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   let scope = null;
   let picks = [];
   let row = null;
+  const scene = lights($('scene'));     // Britain from above, behind the picks
+  let front = null, lit = null;
+  async function light() {
+    if (lit === jobs || !await loadPlaces()) return;
+    lit = jobs;
+    scene.load(places, jobs);
+    scene.go(picksLeft().length ? front : null);
+  }
   // Everything needed to decide whether to read on. Apply waits on the details page.
   function pickCard(j, why) {
     // Employer and place on the left, pay on the right, so the card stays wider than it is tall.
@@ -227,6 +254,14 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   }
   const picksLeft = () => picks.filter((p) => !tracker[p.id]);
 
+  // The name typed in Settings, or the one on the CV until then.
+  const myName = () => store.get('jr.name', '') || nameFromCv(defaultCv);
+  function greet() {
+    $('picks-head').hidden = !jobs.length;
+    $('picks-head').textContent = greeting(myName());
+  }
+  $('my-name').addEventListener('input', (e) => { store.set('jr.name', e.target.value.trim()); greet(); });
+
   function renderPicks() {
     if (!jobs.length) return;
     const saved = store.get('jr.picks', null);
@@ -236,11 +271,12 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     const left = picksLeft();
     const words = partOfDay(new Date().getHours());
     scope?.show(picks.map((p) => ({ score: p.job.score, done: Boolean(tracker[p.id]) })));
-    $('picks-head').hidden = !picks.length;
-    $('picks-head').textContent = words.head;
+    greet();
     row?.show(left.map((p) => ({ id: p.id, name: `${p.why}, fit ${p.job.score.toFixed(1)}. ${p.job.title}, ${p.job.company}, ${p.job.location || 'UK'}. ${salaryParts(p.job).main}`, node: pickCard(p.job, p.why) })));
     $('picks-done').hidden = Boolean(left.length || !picks.length);
     $('picks-done').textContent = words.done;
+    if (!left.length) scene.go(null);
+    light();
   }
 
   function renderToday() {
@@ -291,7 +327,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     if (nearNote) { $('near-note').textContent = nearNote; return; }
     if (!near.on) { $('near-note').textContent = ''; return; }
     if (!where) { $('near-note').textContent = 'Waiting for your location.'; return; }
-    const bits = ['Straight-line distance. Your location stays on this phone.'];
+    const bits = ['Straight-line distance. Your location stays on this device.'];
     if (counts.tooFar) bits.push(`${counts.tooFar} further away.`);
     if (counts.unplaced) bits.push(`${counts.unplaced} with no clear place.`);
     $('near-note').textContent = bits.join(' ');
@@ -308,7 +344,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     return places;
   }
 
-  // Asks the phone where it is. The answer is rounded to about 1 km and kept only on this phone.
+  // Asks the phone where it is. The answer is rounded to about 1 km and kept only on this device.
   function locate({ quiet = false } = {}) {
     return new Promise((resolve) => {
       if (!('geolocation' in navigator)) { nearNote = 'This browser cannot share a location.'; resolve(false); return; }
@@ -390,11 +426,22 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   // The list, or the map with the roles for the pin that was tapped.
   let groups = [];
   function renderPlaces(list) {
-    const onMap = layout === 'map';
-    $('map-box').hidden = !onMap;
+    const split = desk.matches, onMap = !split && layout === 'map';     // on a wide screen the map stays beside the list
+    $('map-box').hidden = !onMap && !split;
     const label = onMap ? (pickedPlace || 'All places') : SORTS[sortNow()].label;
     $('sort').firstElementChild.textContent = label;
     $('sort').setAttribute('aria-label', `${onMap ? 'Place' : 'Sort'}: ${label}`);
+    if (split) {
+      if (tab === 'all' && !places) loadPlaces().then((ok) => { if (ok && desk.matches) renderAll(); });
+      groups = tab === 'all' && places ? drawMap($('map'), { jobs: list, places, where: near.on ? where : null, picked: pickedPlace, onPick: pickPlace }) : [];
+      const at = groups.find((g) => g.name === pickedPlace);
+      $('place-head').hidden = !at;
+      if (at) $('place-head').replaceChildren(el('span', { text: `${at.name} area, ${at.jobs.length} role${at.jobs.length === 1 ? '' : 's'}` }), el('button', { type: 'button', class: 'btn', text: 'All places', onclick: () => pickPlace(null) }));
+      const here = at && new Set(at.jobs);
+      fill($('list-all'), here ? list.filter((j) => here.has(j)) : list, 'No roles match these filters.', { key: 'all' });
+      markReading();
+      return;
+    }
     if (!onMap) { $('place-head').hidden = true; fill($('list-all'), list, 'No roles match these filters.', { key: 'all' }); return; }
     if (tab !== 'all') return;
     if (!places) { $('map').replaceChildren(el('p', { class: 'empty', text: 'Loading the map' })); $('list-all').replaceChildren(); return; }
@@ -436,7 +483,8 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     if (!entries.length) { c.append(el('p', { class: 'empty', text: 'Nothing tracked yet. Choose a status on any role.' })); return; }
     const has = (s) => entries.some((t) => t.status === s);
     if (!has(stage)) stage = ['Applied', 'Interview', 'Offer', 'Saved', 'Rejected'].find(has);
-    c.append(...trackerSummary(tracker, {
+    const list = el('div', { class: 'track-list' });
+    c.append(el('div', { class: 'track-side' }, ...trackerSummary(tracker, {
       stage,
       onStage: (s) => { stage = s; renderTracker(); $('view-tracker').querySelector('.bars [aria-pressed="true"]')?.focus({ preventScroll: true }); },
       onFollowed: (t) => {
@@ -446,9 +494,9 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
         toast('Follow-up noted', { undone: 'Changed back', undo: () => { const { followed, ...rest } = tracker[id]; tracker[id] = rest; saveTracker(); } });
       },
       onOpen: (j, from) => openRole(jobs.find((x) => x.id === j.id) || j, from),
-    }));
+    })), list);
     // Prefer the live job so scores refresh, fall back to the saved snapshot if it has expired.
-    for (const t of entries.filter((x) => x.status === stage)) c.append(card(jobs.find((j) => j.id === t.job.id) || t.job));
+    for (const t of entries.filter((x) => x.status === stage)) list.append(card(jobs.find((j) => j.id === t.job.id) || t.job));
   }
 
   function updateBadges() {
@@ -471,6 +519,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     renderTracker();
     updateBadges();
     role.refresh();
+    markReading();
   }
 
   // ---------- add a role by link ----------
@@ -520,7 +569,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
       if (!url) { $('a-note').textContent = 'The clipboard holds no link. Copy the job link first.'; return; }
       $('a-url').value = url;
       fillFromLink();
-    } catch { $('a-note').textContent = 'The phone did not allow pasting. Press and hold in the link box instead.'; }
+    } catch { $('a-note').textContent = 'Your device did not allow pasting. Press and hold in the link box instead.'; }
   });
 
   $('add-form').addEventListener('submit', async (e) => {
@@ -563,6 +612,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     dismissMenu();
     const forward = TAB_ORDER.indexOf(name) >= TAB_ORDER.indexOf(tab);
     const changed = name !== tab;
+    if (changed && roleBox.classList.contains('pane')) closeRole(true);
     tab = name;
     for (const b of document.querySelectorAll('.tabs button')) {
       b.classList.toggle('on', b.dataset.tab === name);
@@ -687,7 +737,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     grow(sheet.open ? null : from, () => openSheet({ ...j, summary: advertOf(j) }), () => sheet);
   }
 
-  // Claude API key, for writing in the app. Kept on this phone and sent only to Anthropic.
+  // Claude API key, for writing in the app. Kept on this device and sent only to Anthropic.
   function showKey() {
     const k = getKey();
     $('api-key').value = '';
@@ -699,14 +749,14 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     const k = $('api-key').value.trim();
     if (!/^sk-ant-[\w-]{20,}$/.test(k)) { fault($('api-key'), 'That does not look like an Anthropic API key. It starts with sk-ant-.'); return; }
     try { localStorage.setItem('jr.apikey', k); } catch { /* private mode */ }
-    $('key-note').textContent = 'Saved on this phone. Apply now writes your CV and letter in the app.';
+    $('key-note').textContent = 'Saved on this device. Apply now writes your CV and letter in the app.';
     showKey();
   });
   holdButton($('key-remove'), () => {
     try { localStorage.removeItem('jr.apikey'); } catch { /* ignore */ }
     $('key-note').textContent = 'Removed. Apply goes back to copy and paste.';
     showKey();
-  }, 'Remove your API key from this phone?');
+  }, 'Remove your API key from this device?');
   showKey();
 
   // CV editor in Settings
@@ -714,13 +764,15 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     try { const r = await fetch('cv.md', { cache: 'no-cache' }); if (r.ok) defaultCv = await r.text(); } catch { /* offline */ }
     $('cv-text').value = getCv();
     cvValue();
+    $('my-name').value = myName();
+    greet();
   }
   const cvValue = () => { $('val-cv').textContent = store.get('jr.cv', '') ? 'Your version' : 'Default'; };
   $('cv-save').addEventListener('click', () => {
     store.set('jr.cv', $('cv-text').value);
     $('cv-note').textContent = '';
     cvValue();
-    toast('CV saved on this phone');
+    toast('CV saved on this device');
   });
   holdButton($('cv-reset'), () => {
     const mine = store.get('jr.cv', ''), typed = $('cv-text').value;
@@ -786,7 +838,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   ['q', 'f-sponsor', 'f-remote', 'f-score'].forEach((id) => $(id).addEventListener('input', filtersChanged));
   payUi = payControl($('pay-range'), pay, () => { store.set('jr.pay', pay); filtersChanged(); });
   $('sort').addEventListener('click', () => {
-    if (layout === 'map') {
+    if (layout === 'map' && !desk.matches) {
       openMenu($('sort'), [{ value: '', label: 'All places', on: !pickedPlace }, ...groups.map((g) => ({ value: g.name, label: `${g.name} (${g.jobs.length})`, on: g.name === pickedPlace }))], pickPlace, 'Place');
       return;
     }
@@ -808,6 +860,13 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     else toast('Icon badges need iOS 16.4 or later, with the app on your Home Screen.', { error: true });
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+  // Turning the tablet: the open role moves between its own page and the pane.
+  desk.addEventListener('change', () => {
+    const j = role.job;
+    if (j) roleBox.close();
+    render();
+    if (j) openRole(j);
+  });
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
@@ -816,7 +875,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   row = peek($('picks'), {
     label: 'Picks for the day',
     onOpen: (i, item) => { const p = picksLeft()[i]; if (p) openRole(p.job, item.firstElementChild); },
-    onChange: (i) => { const p = picksLeft()[i]; if (p) scope?.point(picks.indexOf(p)); },
+    onChange: (i) => { const p = picksLeft()[i]; if (p) { scope?.point(picks.indexOf(p)); scene.go(p.job); front = p.job; } },
   });
   scope = radar($('radar'), $('when'), () => renderPicks());
   shrinkingHeader($('top'));

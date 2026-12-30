@@ -1,0 +1,107 @@
+/* Tablets, for both apps. A phone never reads past the first line of each block.
+   752px and up: a tablet held upright. Two cards across, and the picks run edge to edge.
+   1000px and up: a tablet on its side. The menu joins the header, and a list keeps a second pane beside it: the map, or the role being read. */
+:root { --gut: 16px; }
+@media (min-width: 752px) {
+  :root { --gut: 28px; --page: 1360px; }
+  main { max-width: var(--page); padding: 24px var(--gut) 8px; }
+  .top { padding-inline: max(var(--gut), calc((100vw - var(--page)) / 2 + var(--gut))); }
+  .top-row { right: max(var(--gut), calc((100vw - var(--page)) / 2 + var(--gut))); }
+
+  /* lists: two across, with cards in a row the same height */
+  #today-list, #list-all, .track-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+  :is(#today-list, #list-all, .track-list) > :is(.stack, .empty, .quiet-day, .shapes) { grid-column: 1 / -1; }
+  :is(#today-list, #list-all, .track-list) > .card { display: flex; flex-direction: column; margin: 0; padding: 20px; }
+  .job > .job-foot { margin-top: auto; }
+
+  /* the picks fill the width, so more of the scene and of the next cards shows */
+  .peek { --peek-width: .52; --peek-show: .74; }
+  .peek-card { min-height: 25cqw; }
+  .peek-card h2 { font-size: clamp(24px, 3.600cqw, 36px); }
+  .peek { margin-inline: calc(var(--gut) * -1); border-inline: 0; border-radius: 0; }
+  .scene { margin-inline: calc(var(--gut) * -1); }
+  .scene > :not(canvas) { margin-inline: var(--gut); }
+  .scene > .peek { margin-inline: 0; -webkit-mask: none; mask: none; }
+  .scene .lights { inset: 0; width: 100%; -webkit-mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 44px), transparent); }
+  #picks-head { font-size: 28px; }
+
+  .refine { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 32px; padding: 20px; }
+  .refine > :is(.togs, #all-slot, .range) { grid-column: 1; }
+  .refine > :is(.refine-head, .pay-range, #pay-note) { grid-column: 2; }
+  .refine > .refine-head { grid-row: 1; }
+  .refine > .pay-range { grid-row: 2 / span 3; }
+  .refine > #kinds-box { grid-column: 1 / -1; margin-top: 0; }
+  .map { width: min(100%, 640px, calc((100dvh - 400px) * .67)); min-width: min(100%, 420px); }
+
+  /* tracker: the month beside where things stand */
+  .track-side { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; align-items: end; margin-bottom: 24px; }
+  .track-side > * { margin: 0; }
+  .track-side .bars .bar { height: 200px; }
+  #view-settings, .foot { max-width: 760px; margin-inline: auto; }
+
+  /* one role: bars from edge to edge, text at a comfortable width */
+  .ap { max-width: none; }
+  .ap-bar, .ap-page, .role-foot { padding-inline: max(28px, calc((100% - 720px) / 2)); }
+  dialog:not(.ap-dialog) { max-width: 640px; }
+}
+@media (min-width: 1361px) {   /* wider than the page, so the sides melt away */
+  .scene .lights, .scene > .peek { -webkit-mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 44px), transparent), linear-gradient(90deg, transparent, #000 110px, #000 calc(100% - 110px), transparent); mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 44px), transparent), linear-gradient(90deg, transparent, #000 110px, #000 calc(100% - 110px), transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
+  .peek { border-radius: var(--r); }
+  html:not(.docked) #today-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1000px) {
+  :root { --pane: clamp(440px, 45vw, 620px); --pane-top: calc(92px + env(safe-area-inset-top)); --pane-right: max(var(--gut), calc((100vw - var(--page)) / 2 + var(--gut))); }
+  main { padding-bottom: 32px; }
+  body { padding-bottom: 0; }
+  .top { padding-top: calc(10px + env(safe-area-inset-top)); padding-bottom: 10px; }
+  .top .radar { width: 58px; height: 58px; }
+  .top .name { font-size: 25px; }
+  .top-row { top: calc(17px + env(safe-area-inset-top)); }
+
+  /* the menu sits in the header, where there is room for it */
+  .tabs { top: calc(8px + env(safe-area-inset-top)); bottom: auto; width: 380px; box-shadow: none; }
+  .toast { bottom: calc(24px + env(safe-area-inset-bottom)); }
+
+  .peek { --peek-width: .44; --peek-show: .9; }
+  .peek-card { min-height: 21cqw; }
+
+  /* the list on the left, the map on the right */
+  #view-all:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) var(--pane); column-gap: 28px; align-items: start; }
+  #view-all > * { grid-column: 1; }
+  #view-all > #map-box { grid-column: 2; grid-row: 1 / span 9; position: sticky; top: var(--pane-top); }
+  #view-all .map { width: min(100%, calc((100dvh - 176px) * .67)); min-width: 0; margin-top: 0; }
+  #view-all #layout { display: none; }
+  #list-all { grid-template-columns: minmax(0, 1fr); }
+  .refine { grid-template-columns: minmax(0, 1fr); }
+  .refine > * { grid-column: 1 !important; grid-row: auto !important; }
+  #place-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  #place-head[hidden] { display: none; }
+  .card, #place-head { scroll-margin: 92px 0 20px; }
+
+  /* the role being read */
+  dialog.role-dialog.pane { position: fixed; inset: var(--pane-top) var(--pane-right) calc(20px + env(safe-area-inset-bottom)) auto; z-index: 4; width: var(--pane); height: auto; max-height: none; border: 1px solid var(--glass-line); border-radius: var(--r); background: var(--glass-read), var(--bg); box-shadow: var(--glass-shade); overscroll-behavior: contain; }
+  .pane .ap { min-height: 100%; }
+  .pane .ap-bar { min-height: 52px; padding: 4px 12px; background: var(--bg); }
+  .pane .ap-page { padding: 20px 24px 28px; }
+  .pane .role-foot { padding: 12px 24px; background: var(--bg); }
+  .docked #view-today, .docked #view-tracker { margin-right: calc(var(--pane) + 28px); }
+  .docked :is(#today-list, .track-list) { grid-template-columns: minmax(0, 1fr); }
+  .docked .peek { --peek-width: .68; --peek-show: .33; }
+  .docked .peek-card { min-height: 42cqw; }
+  .docked .peek-card h2 { font-size: clamp(18px, 5.400cqw, 30px); }
+  .docked :is(.scene, #picks.peek) { margin-right: 0; }
+  .docked .scene > .peek { margin-inline: 0; }
+  .docked .scene > .peek, .docked .scene .lights { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 60px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 60px), transparent); -webkit-mask-composite: source-over; mask-composite: add; }
+  .docked #map-box { visibility: hidden; }
+  .docked .foot { margin-right: calc(var(--pane) + 28px); }
+  .card.reading { box-shadow: 0 0 0 2px var(--key), var(--glass-shade); }
+
+  #view-tracker:not([hidden]):has(.track-side) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 28px; align-items: start; }
+  #view-tracker .track-side { grid-template-columns: minmax(0, 1fr); margin: 0; }
+  #view-tracker .track-side .bars .bar { height: 110px; }
+  html:not(.docked) .track-side { position: sticky; top: var(--pane-top); }
+  .track-list { grid-template-columns: minmax(0, 1fr); }
+  .docked #view-tracker:has(.track-side) { grid-template-columns: minmax(0, 1fr); }
+}
+:root[data-motion="on"] .role-dialog.pane[open] { animation: pane-in .32s cubic-bezier(.2, .7, .2, 1); }
+@keyframes pane-in { from { opacity: 0; transform: translateX(28px); } }

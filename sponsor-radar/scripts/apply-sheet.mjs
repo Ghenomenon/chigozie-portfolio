@@ -348,7 +348,7 @@ export function initApplySheet(hooks) {
     } catch {
       $('reply-box').open = true;
       $('reply').focus();
-      $('paste-note').textContent = 'The phone did not allow pasting. Press and hold in the box below and choose Paste.';
+      $('paste-note').textContent = 'Your device did not allow pasting. Press and hold in the box below and choose Paste.';
     }
   }
 

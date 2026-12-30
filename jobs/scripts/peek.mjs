@@ -99,7 +99,7 @@ export function peek(root, { label, onChange = () => {}, onOpen = () => {} }) {
   const goTo = (i) => { const d = shortest(now(), i, m); if (d) by(d, extra()); };
   function toggle() { stopped = !stopped; announce(stopped ? 'Row stopped' : 'Row moving'); rest(); }
 
-  const held = () => stopped || hover || keys || drag || !seen || document.hidden || !moving() || m < 2 || document.querySelector('.menu, dialog[open]');
+  const held = () => stopped || hover || keys || drag || !seen || document.hidden || !moving() || m < 2 || document.querySelector('.menu, dialog[open]:not(.pane)');
   function rest(wait = 0) {
     clearTimeout(timer);
     if (m < 2) return;

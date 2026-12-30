@@ -102,7 +102,7 @@ body::before { background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGA
 .stack-top { background: linear-gradient(var(--glass), var(--glass)), var(--bg); }
 
 /* ---------- the picks: no coloured edge, the main card stands out by light and depth ---------- */
-.peek { border-color: var(--glass-line); --bed-line: color-mix(in srgb, var(--glass-line) 34%, transparent); background: linear-gradient(var(--bed-line) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, var(--bed-line) 1px, transparent 1px) 0 0 / 24px 24px, var(--glass-bed); box-shadow: inset 0 10px 24px -18px rgba(3, 7, 18, .5); }
+.peek { border-color: var(--glass-line); background: var(--glass-bed); box-shadow: inset 0 10px 24px -18px rgba(3, 7, 18, .5); }
 .peek-card { border: 1px solid transparent; padding: calc(clamp(11px, 3.600cqw, 30px) + 1px) calc(clamp(13px, 4.200cqw, 34px) + 1px); overflow: hidden; background: var(--glass-read);
   box-shadow: 0 22px 46px -18px rgba(3, 7, 18, calc(.12 + var(--near, 1) * .5)), inset 0 1px 0 var(--glass-top); }
 .peek-card::after { inset: 0; opacity: calc(.45 + var(--near, 1) * .55); }
@@ -126,3 +126,19 @@ dialog:not(.ap-dialog) { background: color-mix(in srgb, var(--card) 86%, transpa
 /* ---------- solid again where blur is missing, or the phone asks for less transparency ---------- */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { :root { --glass-float: var(--card) !important; --glass-paint: var(--paint) !important; } .ap-bar { background: var(--bg); } }
 @media (prefers-reduced-transparency: reduce) { :root { --glass: var(--card) !important; --glass-read: var(--card) !important; --glass-float: var(--card) !important; --glass-paint: var(--paint) !important; --glass-well: var(--card) !important; } .ap-bar { background: var(--bg); } }
+
+/* ---------- behind the picks: Britain from above (jobs/scripts/lights.mjs draws it) ---------- */
+:root { --lights: day; --lamp: 222, 172, 92; --lamp-hire: 216, 140, 34; --lamp-here: 139, 42, 95; }
+:root[data-theme="dark"] { --lights: night; --lamp: 176, 200, 255; --lamp-hire: 255, 236, 204; --lamp-here: 255, 176, 72; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --lights: night; --lamp: 176, 200, 255; --lamp-hire: 255, 236, 204; --lamp-here: 255, 176, 72; } }
+.scene { position: relative; isolation: isolate; margin: 0 0 20px; }
+.scene .lights { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; -webkit-mask: linear-gradient(transparent, #000 14px, #000 calc(100% - 44px), transparent); mask: linear-gradient(transparent, #000 14px, #000 calc(100% - 44px), transparent); }
+.scene .peek { margin-bottom: 0; padding: 12px 0 40px; border-color: transparent; background: none; box-shadow: none; }
+/* the pick's own light, on its card */
+.scene .where::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: rgb(var(--lamp-here)); box-shadow: 0 0 8px rgba(var(--lamp-here), .8); vertical-align: 1px; }
+@media (max-width: 751px) { .scene { margin-inline: -16px; } .scene > :not(canvas) { margin-inline: 16px; } .scene > .peek { margin-inline: 0; } }
+@media (min-width: 752px) {   /* on a wide screen both sides melt away too */
+  .scene .lights { inset: 0 -16px; width: calc(100% + 32px); -webkit-mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 44px), transparent), linear-gradient(90deg, transparent, #000 110px, #000 calc(100% - 110px), transparent); mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 44px), transparent), linear-gradient(90deg, transparent, #000 110px, #000 calc(100% - 110px), transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
+  .scene .peek { border-radius: 0; -webkit-mask: linear-gradient(90deg, transparent, #000 90px, #000 calc(100% - 90px), transparent); mask: linear-gradient(90deg, transparent, #000 90px, #000 calc(100% - 90px), transparent); }
+}
+.scene:has(> #picks[hidden]) .lights { display: none; }   /* nothing left to fly to */
