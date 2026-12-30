@@ -115,3 +115,8 @@ test('readAdvert turns failures into reasons the app can show', async () => {
 test('cleanText decodes common entities', () => {
   assert.equal(cleanText('<p>Pay &pound;30k &amp; bonus</p>'), 'Pay £30k & bonus');
 });
+
+test('reserved and wrapped addresses count as private', () => {
+  for (const ip of ['192.0.0.1', '198.18.0.1', '198.19.255.1', '64:ff9b::7f00:1', '2002:7f00:1::', '::ffff:7f00:1']) assert.ok(isPrivateIp(ip), ip);
+  for (const ip of ['192.0.66.1', '198.20.0.1', '2606:4700::1111']) assert.ok(!isPrivateIp(ip), ip);
+});

@@ -32,11 +32,12 @@ const MAX_TEXT = 6000;
 
 export function isPrivateIp(ip) {
   if (net.isIPv4(ip)) {
-    const [a, b] = ip.split('.').map(Number);
+    const [a, b, c] = ip.split('.').map(Number);
     return a === 10 || a === 127 || a === 0
       || (a === 169 && b === 254)
       || (a === 172 && b >= 16 && b <= 31)
-      || (a === 192 && b === 168)
+      || (a === 192 && (b === 168 || (b === 0 && c === 0)))
+      || (a === 198 && (b === 18 || b === 19))
       || (a === 100 && b >= 64 && b <= 127)
       || a >= 224;
   }
@@ -44,6 +45,7 @@ export function isPrivateIp(ip) {
     const v = ip.toLowerCase();
     if (v === '::1' || v === '::') return true;
     if (v.startsWith('::ffff:')) return isPrivateIp(v.slice(7));
+    if (v.startsWith('64:ff9b:') || v.startsWith('2002:')) return true;   // can wrap a private IPv4 address
     return v.startsWith('fc') || v.startsWith('fd') || v.startsWith('fe8') || v.startsWith('fe9')
       || v.startsWith('fea') || v.startsWith('feb') || v.startsWith('ff');
   }
