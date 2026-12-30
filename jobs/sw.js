@@ -1,5 +1,5 @@
 // Cache the app shell. Always try the network first for the job list so the data is fresh.
-const CACHE = 'job-radar-v28';
+const CACHE = 'job-radar-v29';
 const SHELL = ['./', 'index.html', 'styles.css', 'elements.css', 'glass.css', 'wide.css', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'fonts/hanken-grotesk-wght.woff2', 'cv.md', 'scripts/geo.mjs', 'scripts/ui.mjs', 'scripts/pay.mjs', 'scripts/map.mjs', 'scripts/progress.mjs', 'scripts/today.mjs', 'scripts/peek.mjs', 'scripts/lights.mjs', 'scripts/role.mjs', 'data/places.json'];
 
 self.addEventListener('install', (e) => {

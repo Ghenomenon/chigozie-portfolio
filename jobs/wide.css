@@ -6,6 +6,7 @@
   :root { --gut: 28px; --page: 1360px; }
   main { max-width: var(--page); padding: 24px var(--gut) 8px; }
   .top { padding-inline: max(var(--gut), calc((100vw - var(--page)) / 2 + var(--gut))); }
+  .top { --logo-x: calc(max(var(--gut), calc((100vw - var(--page)) / 2 + var(--gut))) + 38px); }
   .top-row { right: max(var(--gut), calc((100vw - var(--page)) / 2 + var(--gut))); }
 
   /* lists: two across, with cards in a row the same height */

@@ -11,16 +11,16 @@
 
 :root {
   /* BRAND-START */
-  /* 60% paper, 30% charcoal, 10% magenta. Magenta is only for the main button on a screen. */
+  /* 60% paper, 30% night blue, 10% magenta. Magenta is only for the main button on a screen. */
   --brand: #9e075d;
   --on-brand: #ffffff;
   --tint: #eeece7;           /* quiet fills */
-  --paint: #262522;          /* header, tab bar, selected filters, high scores */
-  --paint-2: #45423c;        /* the chosen tab */
-  --on-paint: #f3f1ec;
-  --on-paint-2: #c2beb5;
-  --icon-bg: #3b3833;
-  --chip-on: #262522;
+  --paint: #18233f;          /* header, tab bar, selected filters, high scores */
+  --paint-2: #3a4869;        /* the chosen tab */
+  --on-paint: #eef2fa;
+  --on-paint-2: #b9c4da;
+  --icon-bg: #33415f;
+  --chip-on: #18233f;
   --on-chip-on: #f7f6f3;
   /* BRAND-END */
 
@@ -36,7 +36,7 @@
   --bad-bg: #FFDAD3;
   --bad: #8F2412;
   --shadow: 0 10px 30px -12px rgba(27, 26, 24, .28);
-  --top: var(--paint);       /* header: charcoal by day, part of the sky by night */
+  --top: var(--paint);       /* header: the night sky, by day and by night */
   --sky: none;
   --night: none;
   --lift: var(--card);
@@ -127,7 +127,7 @@ body {
 .muted { color: var(--muted); }
 .small { font-size: 13px; }
 
-/* ---------- header: charcoal band, big title ---------- */
+/* ---------- header: night band, big title ---------- */
 .top {
   position: relative;
   overflow: hidden;

@@ -2,7 +2,10 @@
 :root {
   --glass-line: rgba(38, 58, 92, .16);
   --glass-bed: rgba(38, 58, 92, .07);
-  --glass-paint: rgba(22, 35, 58, .87);
+  --glass-paint: rgba(16, 50, 38, .94);
+  --banner: radial-gradient(90% 150% at 88% -30%, rgba(214, 250, 230, .42) 0%, rgba(172, 226, 198, .2) 38%, rgba(130, 196, 162, .06) 68%, transparent 100%), linear-gradient(#17402f, #0d291e);
+  --bar: linear-gradient(#1f4f3c, #12382a);
+  --foot: #dde5ee;
   --glass-float: rgba(251, 253, 255, .8);
   --rim-lo: rgba(38, 58, 92, .1);
   --rim-end: rgba(38, 58, 92, .24);
@@ -12,6 +15,7 @@
 
 /* Sponsor Radar's night: deep green under a bright moon. The two blocks hold the same colours. */
 :root[data-theme="dark"] {
+  --foot: var(--bg);
   --glass: rgba(164, 224, 192, .11);
   --glass-read: rgba(31, 74, 57, .9);
   --glass-float: rgba(14, 44, 33, .78);
@@ -27,6 +31,7 @@
   --glass-paint: var(--glass-float);
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --foot: var(--bg);
   --glass: rgba(164, 224, 192, .11);
   --glass-read: rgba(31, 74, 57, .9);
   --glass-float: rgba(14, 44, 33, .78);

@@ -15,12 +15,12 @@
   --brand: #9e075d;
   --on-brand: #ffffff;
   --tint: #e1e8f0;           /* quiet fills */
-  --paint: #16233a;          /* header, tab bar, selected filters, high scores */
-  --paint-2: #33435f;        /* the chosen tab */
-  --on-paint: #eef2f8;
-  --on-paint-2: #b6c1d3;
-  --icon-bg: #2b3a55;
-  --chip-on: #16233a;
+  --paint: #14382b;          /* header, tab bar, selected filters, high scores */
+  --paint-2: #315a48;        /* the chosen tab */
+  --on-paint: #eff8f2;
+  --on-paint-2: #cbe0d4;
+  --icon-bg: #2b5342;
+  --chip-on: #14382b;
   --on-chip-on: #f6f9fc;
   /* BRAND-END */
 
@@ -36,7 +36,7 @@
   --bad-bg: #FFDAD3;
   --bad: #8F2412;
   --shadow: 0 10px 30px -12px rgba(22, 35, 58, .28);
-  --top: var(--paint);       /* header: navy by day, part of the sky by night */
+  --top: var(--paint);       /* header: the night sky, by day and by night */
   --sky: none;
   --night: none;
   --lift: var(--card);
