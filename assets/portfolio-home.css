@@ -145,7 +145,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:28px;height:28px;m
 .glide{display:none}
 @media(min-width:900px){.mast nav{position:relative}.mast nav a{position:relative;z-index:1}.mast nav.gl a[aria-current]{text-decoration:none}
 .glide{display:block;position:absolute;inset:4px 0;border-radius:22px;background:var(--well);opacity:0;pointer-events:none;clip-path:inset(0 var(--e) 0 var(--l) round 22px);transition:opacity .25s var(--ease)}
-.move .glide.fwd{transition:opacity .25s,--e .25s var(--ease),--l .45s var(--ease)}.move .glide.back{transition:opacity .25s,--l .25s var(--ease),--e .45s var(--ease)}}
+.move .glide.fwd{transition:opacity .25s,--e .2s var(--ease),--l .3s var(--ease)}.move .glide.back{transition:opacity .25s,--l .2s var(--ease),--e .3s var(--ease)}}
 /* Results in Background grow when they come into view. */
 .move .ledger .bar{transform:scaleX(0)}.move .ledger .seen .bar{transform:none;animation:grow .75s var(--ease)}
 /* Charts inside the case studies */

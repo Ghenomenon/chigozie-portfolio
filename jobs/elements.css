@@ -356,7 +356,7 @@ input[aria-invalid="true"] { border-color: var(--bad) !important; }
 @keyframes band { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 @keyframes appear { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pin-drop { 0% { opacity: 0; transform: translateY(-40px); } 70% { opacity: 1; transform: none; } 85% { transform: scaleY(.88); } 100% { transform: none; } }
-:root[data-motion="on"] .view.fade-in { animation: slide-view .35s var(--ease) both; }
+:root[data-motion="on"] .view.fade-in { animation: slide-view .3s var(--ease) both; }
 :root[data-motion="on"] .ap-page.slide.back { animation-name: page-back; }
 :root[data-motion="on"] .toast { animation: toast-in .25s var(--ease) both; }
 :root[data-motion="on"] .menu { animation: menu-in .18s var(--ease) both; }
@@ -372,7 +372,7 @@ input[aria-invalid="true"] { border-color: var(--bad) !important; }
 :root[data-motion="on"] .shapes i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--card) 70%, transparent), transparent); animation: band 1.4s linear infinite; }
 :root[data-motion="on"] .pull.spin circle { animation: spin .8s linear infinite; }
 :root[data-motion="on"] .busy::after { animation: stripes .7s linear infinite; }
-:root[data-motion="on"] .pin.drop { animation: pin-drop .4s var(--ease) both; animation-delay: calc(var(--i) * 40ms); }
+:root[data-motion="on"] .pin.drop { animation: pin-drop .3s var(--ease) both; animation-delay: calc(var(--i) * 40ms); }
 :root[data-motion="on"] .pin { transition: transform .2s var(--ease); }
 :root[data-motion="on"] .pay-bars span { transition: background-color .12s; }
 :root[data-motion="on"] .joined li::after { transition: background-color .35s; }

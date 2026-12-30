@@ -491,11 +491,11 @@ button.chip.kw { font: inherit; font-size: 14px; font-weight: 600; min-height: 3
   from { opacity: 0; transform: translateX(18px); filter: blur(4px); }
   to   { opacity: 1; transform: none; filter: blur(0); }
 }
-:root[data-motion="on"] .enter > * { animation: settle .55s var(--ease) both; animation-delay: calc(var(--i, 0) * 50ms); }
+:root[data-motion="on"] .enter > * { animation: settle .3s var(--ease) both; animation-delay: calc(var(--i, 0) * 40ms); }
 :root[data-motion="on"] .view.fade-in { animation: settle-view .3s var(--ease) both; }
-:root[data-motion="on"] dialog[open] { animation: sheet-in .42s var(--ease) both; }
+:root[data-motion="on"] dialog[open] { animation: sheet-in .3s var(--ease) both; }
 :root[data-motion="on"] .ap-page.slide { animation: page-in .28s var(--ease) both; }
-:root[data-motion="on"] dialog[open]::backdrop { animation: settle-view .3s ease both; }
+:root[data-motion="on"] dialog[open]::backdrop { animation: settle-view .3s var(--ease) both; }
 
 /* Placeholders use the muted text colour in both themes, so they stay readable. */
 ::placeholder { color: var(--muted); opacity: 1; }

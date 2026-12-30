@@ -206,7 +206,7 @@ import { lanesFor, searchKey, closing, isNarrow } from './scripts/picks.mjs';
       fill(container, list, emptyText, { ...opts, from: left });
       const added = [...container.querySelectorAll('.job')].slice(at);
       // The new cards come up out of the stack, one behind another.
-      added.forEach((c, n) => { if (moving() && n < 6) c.animate([{ opacity: 0, transform: `translateY(${-60 - n * 26}px) scale(.94)` }, { opacity: 1, transform: 'none' }], { duration: 420, delay: n * 45, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }); });
+      added.forEach((c, n) => { if (moving() && n < 6) c.animate([{ opacity: 0, transform: `translateY(${-60 - n * 26}px) scale(.94)` }, { opacity: 1, transform: 'none' }], { duration: 300, delay: n * 40, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }); });
       added[0]?.querySelector('.job-open').focus({ preventScroll: true });
       announce(`${added.length} more roles`);
     }));
