@@ -15,12 +15,14 @@
 
 /* The car under the engine shows where the power goes. */
 .stage figcaption{padding-bottom:12px}.view{padding:0 24px!important}.stage .pick{background:rgb(255 255 255/.1)}.stage .pick label{color:#dfe7f0;text-align:center}.stage .pick label:has(:checked){color:#16273d;background:linear-gradient(#fff,#d3dee8);box-shadow:inset 0 1.5px 0 #fff,0 4px 6px -4px rgb(4 12 24/.6)}
-.car{padding:16px 24px 20px}.car svg{display:block;width:100%;max-width:440px;margin-inline:auto}.car p{min-height:2.7em;margin:8px auto 0;max-width:44ch;font:500 .9375rem/1.35 var(--head);text-align:center}
-.car .body{fill:rgb(255 255 255/.09);stroke:#9db0c6;stroke-width:1.5}.car .glass-in{fill:rgb(255 255 255/.12)}.car .wheel circle{fill:#0b1727;stroke:#c9d5e2;stroke-width:4}.car .wheel path{stroke:#c9d5e2;stroke-width:2;fill:none}
-.car .block{fill:#dbe4ed}.car .tri{fill:#ff4fa3}.car .cell{fill:#0f2a2b;stroke:#7fd6c2;stroke-width:2}.car .charge{fill:#7fd6c2}.car .motor{fill:#7fd6c2;stroke:#0d1c30;stroke-width:3}
-.car .wire{fill:none;stroke-width:4;stroke-linecap:round;stroke-dasharray:1 9}.car .drive-only{stroke:#ff4fa3}.car .gen-only.wire{stroke:#7fd6c2}
+.car{padding:20px 24px 20px}.car svg{display:block;width:100%;max-width:560px;margin-inline:auto}.car p{min-height:2.7em;margin:12px auto 0;max-width:44ch;font:500 .9375rem/1.35 var(--head);text-align:center}
+.car .top{fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;opacity:.9}.car .edge{fill:none;stroke:#9db4cc;stroke-width:1.5;opacity:.55}.car .lip{fill:none;stroke:#bfd0e2;stroke-width:2.5;opacity:.6}.car .shoulder{fill:none;stroke:#dce9f6;stroke-width:2;opacity:.5}.car .skirt{stroke:#9db4cc;stroke-width:2;opacity:.45}.car .pillar{stroke:#9fb4ca;stroke-width:7}.car .cut{fill:none;stroke:#06101e;stroke-width:2;opacity:.6}.car .grip{stroke:#dce9f6;stroke-width:4;stroke-linecap:round}
+.car .lamp{fill:none;stroke:#f6fbff;stroke-width:5;stroke-linecap:round}.car .wall{fill:none;stroke:#3a4a60;stroke-width:1.5}.car .disc{fill:#46566b;stroke:#7b8ca1;stroke-width:2}.car .calip{fill:#ff4fa3}.car .rim{fill:none;stroke:#dfe8f1;stroke-width:4}
+.car .block{fill:url(#steel)}.car .well{fill:#0c1a2d}.car .tri{fill:#ff4fa3}.car .cell{fill:#0a2325;stroke:#8fe3cf;stroke-width:2.5}.car .lit{fill:#7fe0c9}.car .dim{fill:#24504e}.car .coil{fill:none;stroke:#0f3b38;stroke-width:5;stroke-dasharray:5 4}
+.car .axle{fill:none;stroke:#c4d1de;stroke-width:9;stroke-linecap:round}.car .wire{fill:none;stroke-width:6;stroke-linecap:round;stroke-dasharray:1 13}.car .drive-only .wire,.car .drive-only.wire{stroke:#ff4fa3}.car .gen-only .wire{stroke:#a6f5e2}
+.car text{fill:#dfe8f1;font:600 32px var(--head);text-anchor:middle}
 .sim[data-view=drive] .gen-only,.sim[data-view=gen] .drive-only{display:none}
-.move .car .wire{animation:flow .5s linear infinite}@keyframes flow{to{stroke-dashoffset:-10}}.move .car .wheel{transform-box:fill-box;transform-origin:center;animation:roll-on 1.6s linear infinite}@keyframes roll-on{to{transform:rotate(360deg)}}.held .car :is(.wire,.wheel){animation-play-state:paused!important}
+.move .car .wire{animation:flow .6s linear infinite}@keyframes flow{to{stroke-dashoffset:-14}}.move .car :is(.wheel,.spin){transform-box:fill-box;transform-origin:center;animation:roll-on 1.5s linear infinite}.move .car .spin{animation-duration:2.4s}@keyframes roll-on{to{transform:rotate(360deg)}}.held .car :is(.wire,.wheel,.spin){animation-play-state:paused!important}
 .sim[data-view=drive] .drive strong{color:var(--hot)}.sim[data-view=drive] .drive dd>i i{background:var(--fill)}.sim[data-view=drive] .gen strong{color:var(--ink)}.sim[data-view=drive] .gen dd>i i{background:var(--quiet)}
 
 /* The three figures stay in view while the sliders move. */
@@ -67,7 +69,7 @@
 .proof{margin-top:var(--gap)}.sim .proof .section-title h2{font-size:clamp(1.75rem,2vw + 1rem,2.5rem);letter-spacing:-.035em}
 .fine{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px clamp(24px,4vw,56px);margin-top:36px}.fine h3{margin-bottom:8px;font-size:1.125rem}.fine li a{display:inline-flex;align-items:center;min-height:44px}
 @media(max-width:899px){.top,.bench{grid-template-columns:minmax(0,1fr)}.top{grid-template-areas:"say" "set" "stage"}.fuel{top:62px}}
-@media(max-width:640px){.sim .top{gap:20px}.stage{border-radius:20px}.stage figcaption{padding:0 16px 12px}.view{padding:0 12px!important}.view .pick label{font-size:.9375rem}.car{padding:14px 16px 16px}.keys{display:grid;grid-template-columns:repeat(2,auto);gap:8px 20px}.hold{min-width:76px;padding:0 12px}
+@media(max-width:640px){.sim .top{gap:20px}.stage{border-radius:20px}.stage figcaption{padding:0 16px 12px}.view{padding:0 12px!important}.view .pick label{font-size:.9375rem}.car{padding:16px 12px 16px}.car text{font-size:36px}.keys{display:grid;grid-template-columns:repeat(2,auto);gap:8px 20px}.hold{min-width:76px;padding:0 12px}
 .setups{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}.setups .btn{grid-column:span 3;padding-inline:12px}.setups .btn:nth-child(3){grid-column:1/-1}.setups .note{grid-column:1/-1;margin:0}
 .fuel{margin-inline:-8px;padding:12px 14px 14px;border-radius:18px}.fuel h2{margin-bottom:8px;font-size:.875rem}.fuel dt{font-size:.8125rem;line-height:1.2}.fuel dl{gap:10px}.fuel dl>div{gap:6px}.fuel dd{gap:6px}.fuel strong{font-size:1.625rem}.fuel dd span:not(.roll,.sr){font-size:.8125rem;text-align:right}
 .plot canvas{height:270px}#cyc{height:200px}.cmp{font-size:.9375rem}.cmp :is(th,td){padding-left:8px}.cmp thead th{font-size:.8125rem}.fine{grid-template-columns:minmax(0,1fr)}}

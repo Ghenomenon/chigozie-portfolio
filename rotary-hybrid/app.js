@@ -133,10 +133,13 @@ document.addEventListener('visibilitychange', go);
 // ---------- the car: where the power goes ----------
 function car() {
   $('added').hidden = !(S.DI || S.EGR);
-  const gen = S.view === 'gen', wide = 34 + S.battery * 2.6, left = 196 - wide;
+  // The battery pack grows with its size, one lit cell for each part of its charge.
+  const gen = S.view === 'gen', wide = 54 + S.battery * 4.4, left = 478 - wide, count = Math.round(wide / 15), each = (wide - 14) / count;
   document.querySelector('.sim').dataset.view = S.view;
-  $('cell').setAttribute('x', left); $('cell').setAttribute('width', wide); $('charge').setAttribute('x', left + 3); $('charge').setAttribute('width', (wide - 6) * .6);
-  $('feed').setAttribute('d', `M${left} 60H78`); $('mini2').style.display = S.rotors === 2 ? '' : 'none';
+  $('cell').setAttribute('x', left); $('cell').setAttribute('width', wide); $('cell-name').setAttribute('x', left + wide / 2);
+  $('cells').innerHTML = Array.from({ length: count }, (_, i) => `<rect x="${left + 7 + i * each + 1.5}" y="203" width="${each - 3}" height="28" rx="3" class="${i >= count * .4 ? 'lit' : 'dim'}"/>`).join('');
+  $('feed').setAttribute('d', `M${left} 217C${left - 14} 217 326 192 316 190`);
+  $('mini1').style.display = S.rotors === 1 ? '' : 'none'; $('mini2').style.display = $('mini3').style.display = S.rotors === 2 ? '' : 'none';
   const text = gen ? `The engine charges the ${S.battery} kWh battery. An electric motor turns the wheels.` : 'The engine turns the wheels through a gearbox. There is no battery to help.';
   if ($('car-say').textContent !== text) $('car-say').textContent = text;
   $('car').setAttribute('aria-label', gen ? 'A car with an engine, a battery and an electric motor' : 'A car with an engine joined to its wheels');
