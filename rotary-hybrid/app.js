@@ -70,11 +70,35 @@ for (const [id, draw] of [['map', map], ['cyc', trip]]) {
 }
 
 // ---------- the engine ----------
-const rotor = (a) => drawEngine(ready($('rotor')), S, live, a);
+// A lit 3D engine once it has loaded. Until then, or on a phone that cannot run it, the flat drawing.
+let solid = null, built = 0, sway = 0, sharp = 2, slow = 0;
+function rotor(a) {
+  if (!solid) { drawEngine(ready($('rotor')), S, live, a); return; }
+  const box = $('rotor3d').getBoundingClientRect(), now = performance.now();
+  if (now - built > 80) { solid.set({ ...S }, live); built = now; }
+  if (running) solid.look(sway + Math.sin(now / 2600) * .07, Math.sin(now / 3400) * .025);
+  solid.draw(a, box.width, box.height, Math.min(sharp, devicePixelRatio || 1));
+}
+// A phone that cannot keep up gets a softer picture first, then the flat drawing.
+function pace(ms) {
+  slow = solid && ms > 55 ? slow + 1 : Math.max(0, slow - 1); if (slow < 45) return;
+  slow = 0; if (sharp > 1) sharp = 1; else { solid = null; document.querySelector('.stage').classList.remove('deep'); }
+}
+async function deepen() {
+  try {
+    const kit = await import('./engine3d.js?v=1'), c = $('rotor3d'); solid = kit.mount(c); solid.set({ ...S }, live); rotor(turn);
+    document.querySelector('.stage').classList.add('deep');
+    c.addEventListener('webglcontextlost', () => { solid = null; document.querySelector('.stage').classList.remove('deep'); rotor(turn); });
+    let from = null; c.addEventListener('pointerdown', (e) => { from = [e.clientX, sway]; c.setPointerCapture(e.pointerId); });
+    c.addEventListener('pointermove', (e) => { if (!from) return; sway = Math.max(-.7, Math.min(1.05, from[1] + (e.clientX - from[0]) / 160)); solid.look(sway, 0); if (!running) rotor(turn); });
+    for (const end of ['pointerup', 'pointercancel']) c.addEventListener(end, () => { from = null; });
+  } catch { solid = null; }
+}
 let turn = 2.3, last = 0, running = !still.matches, seen = true, frame = 0;
 function spin(t) {
   frame = 0;
   if (!running || !seen || document.hidden) { last = 0; return; }
+  if (last) pace(t - last);
   if (last) turn = (turn + Math.min(50, t - last) / 1000 * (1.6 + S.speed / 1500)) % (6 * Math.PI);
   last = t; rotor(turn); frame = requestAnimationFrame(spin);
 }
@@ -87,13 +111,12 @@ document.addEventListener('visibilitychange', go);
 // ---------- the car: where the power goes ----------
 function car() {
   $('added').hidden = !(S.DI || S.EGR);
-  // The battery pack grows with its size, one lit cell for each part of its charge.
-  const gen = S.view === 'gen', wide = 54 + S.battery * 4.4, left = 478 - wide, count = Math.round(wide / 15), each = (wide - 14) / count;
+  // The pack gains modules as the battery grows.
+  const gen = S.view === 'gen', count = 3 + Math.round(S.battery * .35), each = 34, left = 884 - count * each;
   document.querySelector('.sim').dataset.view = S.view;
-  $('cell').setAttribute('x', left); $('cell').setAttribute('width', wide); $('cell-name').setAttribute('x', left + wide / 2);
-  $('cells').innerHTML = Array.from({ length: count }, (_, i) => `<rect x="${left + 7 + i * each + 1.5}" y="203" width="${each - 3}" height="28" rx="3" class="${i >= count * .4 ? 'lit' : 'dim'}"/>`).join('');
-  $('feed').setAttribute('d', `M${left} 217C${left - 14} 217 326 192 316 190`);
-  $('mini1').style.display = S.rotors === 1 ? '' : 'none'; $('mini2').style.display = $('mini3').style.display = S.rotors === 2 ? '' : 'none';
+  if ($('cells').childElementCount !== count) $('cells').innerHTML = Array.from({ length: count }, (_, i) => `<image href="img/module.webp" x="${left + i * each}" y="300" width="36" height="62.5"/>`).join('');
+  $('cell-name').setAttribute('x', left + count * each / 2);
+  for (const id of ['lead', 'feed']) $(id).setAttribute('d', `M${left + 6} 334C${left - 26} 334 570 296 540 292`);
   const text = gen ? `The engine charges the ${S.battery} kWh battery. An electric motor turns the wheels.` : 'The engine turns the wheels through a gearbox. There is no battery to help.';
   if ($('car-say').textContent !== text) $('car-say').textContent = text;
   $('car').setAttribute('aria-label', gen ? 'A car with an engine, a battery and an electric motor' : 'A car with an engine joined to its wheels');
@@ -109,7 +132,7 @@ function show() {
 }
 function mark(which) { document.querySelectorAll('[data-setup]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setup === which))); if ($('setup-note').textContent !== notes[which || 'own']) $('setup-note').textContent = notes[which || 'own']; }
 let due = 0;
-const later = () => { cancelAnimationFrame(due); due = requestAnimationFrame(() => { work(); if (!running) rotor(turn); }); };
+const later = () => { cancelAnimationFrame(due); due = requestAnimationFrame(() => { work(); if (!running) { rotor(turn); setTimeout(() => rotor(turn), 100); } }); };
 function load(which) { Object.assign(S, SETUPS[which], { view: which === 'stock' ? 'drive' : 'gen', concept: which !== 'stock' }); best(); show(); mark(which); work(true); rotor(turn); }
 for (const k of dials) $(k).addEventListener('input', (e) => { S[k] = +e.target.value; mark(); show(); later(); });
 for (const k of ticks) $(k).addEventListener('change', (e) => { S[k] = e.target.checked; if (S[k]) S.concept = true; mark(); show(); later(); });
@@ -129,6 +152,7 @@ const proof = [
 $('proof').innerHTML = proof.map(([what, real, model, unit, dp]) => { const gap = Math.round((model / real - 1) * 100); return `<tr><th scope="row">${what}</th><td>${real.toFixed(dp)} ${unit}</td><td>${model.toFixed(dp)} ${unit}</td><td>${gap > 0 ? '+' : gap < 0 ? '−' : ''}${Math.abs(gap)}%</td></tr>`; }).join('');
 
 name(); load('stock'); go();
+(window.requestIdleCallback || ((f) => setTimeout(f, 200)))(deepen);
 new ResizeObserver(() => { charts(); rotor(turn); }).observe(document.querySelector('.sim'));
 new MutationObserver(() => charts()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
 document.fonts?.ready.then(charts);
