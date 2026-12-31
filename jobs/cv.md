@@ -48,8 +48,8 @@ Jan 2015 – Apr 2017
 
 - Managed 200+ retail, wholesale and hospitality outlets, achieving 95–110% of monthly volume and revenue targets
 - When daily figures showed missed targets, reviewed visit patterns with van sales reps, found routes that doubled back and outlets needing morning visits, revised the routes together and tracked daily sales against target
-- Grew territory sales by about 15% a year, opening 30+ new outlets in 12 months
-- Planned visits by a three-tier outlet ranking and tracked sales KPIs to prioritise underperforming accounts, improving their sales by 10–12%
+- Grew territory sales by about 15% a year, opening 30+ new outlets in 12 months, with visits planned by outlet tier
+- Tracked sales KPIs to prioritise underperforming accounts, improving their sales by 10–12%
 - Used SAP ERP for weekly sales reporting and KPI review; supported forecasting, market intelligence and customer and distributor relationships
 Case study: territory sales growth (https://chigozie-nkwopara.netlify.app/sales-territory-case-study)
 
