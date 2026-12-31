@@ -12,12 +12,13 @@
     now: { fine: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b9', 'b10'], short: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8', 'b9', 'b10'] },
   };
   const SAY = {
-    was: { short: 'As-is: an item is lost on the road. Nobody notices until the vans are back, and it could have gone at any of three points.', fine: 'As-is: nothing is lost today. But no signed count exists, so nobody can prove it.' },
-    now: { short: 'To-be: an item is lost on the road. The load was signed for, so step 7 shows it went on the round, and the driver accounts for it.', fine: 'To-be: the load equals sales plus returns. Every van balances, and the signed counts prove it.' },
+    was: { short: 'As-is: one of the four vans loses an item. Nobody notices until the vans are back, and nobody can say which van or where.', fine: 'As-is: nothing is lost today. But no signed count exists, so nobody can prove it.' },
+    now: { short: 'To-be: Driver 3 loses an item. The load was signed for, so step 7 shows which van is short, and Driver 3 accounts for it.', fine: 'To-be: the load equals sales plus returns. All four vans balance, and the signed counts prove it.' },
   };
-  const state = { map: 'was', order: 'short' }, side = $('#pm-side'); let open = null, run = 0, seen = false; const gone = new Set();
+  const state = { map: 'was', order: 'short' }, side = $('#pm-side'); let open = null, run = 0, seen = false;
   const board = (k = state.map) => $(`#map-${k}`), lines = {};
 
+  all('.wires').forEach((w) => { const t = w.cloneNode(false); t.classList.add('trails'); w.after(t); });
   function wire(k) {
     const field = $('.field', board(k)), svg = $('.wires', field), box = field.getBoundingClientRect(); if (!box.width) return;
     const at = (id) => { const e = document.getElementById(id).firstElementChild, x = e.offsetLeft, y = e.offsetTop, w = e.offsetWidth, h = e.offsetHeight; return { x, y, w, h, cx: x + w / 2, cy: y + h / 2, r: x + w, b: y + h }; };
@@ -35,14 +36,15 @@
       const d = bend(p);
       // The van's own route has no gaps: it drives in at the top of a card, passes behind it and comes out where the line starts.
       lines[k][`${from}>${to}`] = bend([[a.cx, a.y - gap], ...(way === 'bt' ? [] : [[a.cx, a.cy]]), ...p.slice(1)]);
-      return `<path d="${d}"${back ? ' class="back"' : gone.has(`${from}>${to}`) ? ' class="gone"' : ''} marker-end="url(#tip-${k}${back || gone.has(`${from}>${to}`) ? 'hot' : ''})"/>${text ? `<text x="${t[0]}" y="${t[1]}" text-anchor="${t[2]}">${text}</text>` : ''}`;
+      return `<path d="${d}"${back ? ' class="back"' : ''} marker-end="url(#tip-${k}${back ? 'hot' : ''})"/>${text ? `<text x="${t[0]}" y="${t[1]}" text-anchor="${t[2]}">${text}</text>` : ''}`;
     }).join('');
     // The road home: up the right-hand edge to the main office at the top of the P.N. Igweh lane, and from there to step 1.
-    const ids = PATHS[k].short, a = at(ids[0]), z = at(ids.at(-1)), top = $('.lanes', field).getBoundingClientRect().bottom - box.top, x = box.width - parseFloat(getComputedStyle(field).paddingRight) / 2, y = top + 44, cx = z.cx;
+    const ids = PATHS[k][state.order], a = at(ids[0]), z = at(ids.at(-1)), top = $('.lanes', field).getBoundingClientRect().bottom - box.top, x = box.width - parseFloat(getComputedStyle(field).paddingRight) / 2, y = top + 44, cx = z.cx;
     lines[k].office = { x: cx, y }; lines[k].out = bend(Math.abs(a.cx - cx) < 4 ? [[cx, y], [cx, a.y - 3]] : [[cx, y], [a.cx, y], [a.cx, a.y - 3]]); lines[k].home = bend([[z.cx, z.y - 3], [z.cx, z.cy], [x, z.cy], [x, y], [cx, y]]);
     const road = bend([[z.r, z.cy], [x, z.cy], [x, y], [cx, y]]), dots = $('.wait', field); dots.style.left = `${cx + 40}px`; dots.style.top = `${y - 22}px`;
     const mid = (z.cy + y) / 2;
-    svg.insertAdjacentHTML('beforeend', `<path d="${lines[k].out}"${gone.has('out') ? ' class="gone"' : ''}/><path class="road" d="${road}"/><text class="sign" x="${x}" y="${mid}" transform="rotate(-90 ${x} ${mid})" text-anchor="middle" dominant-baseline="central">Back to the main office</text>`);
+    svg.insertAdjacentHTML('beforeend', `<path d="${lines[k].out}"/><path class="road" d="${road}"/>`);
+    $('.trails', field).innerHTML = `<text class="sign" x="${x}" y="${mid}" transform="rotate(-90 ${x} ${mid})" text-anchor="middle" dominant-baseline="central">Back to the main office</text>`;
   }
 
   // ---------- step detail: beside the map on a wide screen, under the step on a narrow one ----------
@@ -57,11 +59,11 @@
     }
     rows(); wire(state.map);
   }
-  all('.field li>button').forEach((b) => b.addEventListener('click', () => { stop(); const li = b.parentElement; show(open === li && !wide.matches ? null : li); }));
+  all('.field li>button').forEach((b) => b.addEventListener('click', () => { pinned = true; if (!wide.matches) stop(); const li = b.parentElement; show(open === li && !wide.matches ? null : li); }));
 
-  // ---------- running a day: a van drives the lines, a crate falls where stock is lost, each check draws a tick,
-  // then the empty van drives back to the main office and the day starts again ----------
-  const DROP = { was: 'a4', now: 'b6' }, CHECKS = ['b3', 'b4', 'b5', 'b7'];
+  // ---------- running a day: four vans, one colour each, drive the lines. A van leaves a stop only when the next one is free.
+  // Driver 3 loses an item where stock is lost, and on the to-be map only that van has to account for it. ----------
+  const DROP = { was: 'a4', now: 'b6' }, CHECKS = ['b3', 'b4', 'b5', 'b7'], VANS = [1, 2, 3, 4], LOSES = 3;
   const SPEED = 200, PULL = 210, STOP = 3000;   // cruising speed in px a second, how hard it speeds up and brakes, and the time at each stop in ms
   // One drive: speed up, hold the same speed, brake to a stop. A road too short to reach full speed uses the same pull and brakes sooner.
   function trip(long) {
@@ -72,57 +74,61 @@
   all('.field li>button').forEach((b) => b.insertAdjacentHTML('beforeend', DOTS));
   all('.field').forEach((f) => f.insertAdjacentHTML('beforeend', `<div class="wait">${DOTS}</div>`));
   const icon = (n) => `<svg class="ic"><use href="${$('.lanes use').getAttribute('href').split('#')[0]}#i-${n}"/></svg>`;
-  all('.token').forEach((t) => { t.innerHTML = `${icon('truck')}<b></b><b></b><b></b>`; });
+  all('.field').forEach((f) => { $('.token', f).replaceWith(...VANS.map((n) => { const t = document.createElement('i'); t.className = `token van${n}`; t.setAttribute('aria-hidden', 'true'); t.innerHTML = `${icon('truck')}<s>${n}</s><b></b><b></b><b></b>`; return t; })); });
+  $('.pm-stage').insertAdjacentHTML('beforebegin', `<ul class="pm-vans">${VANS.map((n) => `<li class="van${n}"><s>${n}</s>Driver ${n}</li>`).join('')}</ul>`);
   CHECKS.forEach((id) => document.getElementById(id).firstElementChild.insertAdjacentHTML('beforeend', '<svg class="stamp" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" pathLength="1"/><path d="m7.5 12.4 3 3 6-6.4" pathLength="1"/></svg>'));
-  const token = () => $('.token', board()), button = $('#pm-run');
-  let live = false, paused = false, inView = false;
+  const button = $('#pm-run');
+  let live = false, paused = false, inView = false, pinned = false;
   const held = () => paused || !inView || document.hidden;
   const label = () => { button.textContent = !live ? 'Run the day' : paused ? 'Continue' : 'Pause'; };
-  function stop() { run += 1; live = paused = false; root.classList.remove('running', 'held'); all('.wait').forEach((w) => w.classList.remove('on')); all('.token').forEach((t) => t.classList.remove('on')); all('.trail').forEach((t) => t.remove()); all('.at').forEach((l) => l.classList.replace('at', 'done')); label(); }
-  const fresh = () => { gone.clear(); all('.done').forEach((l) => l.classList.remove('done')); all('.checked').forEach((l) => l.classList.remove('checked')); };
-  const clear = () => { stop(); fresh(); all('.token').forEach((t) => t.classList.remove('dropped', 'empty', 'left', 'loading', 'parked')); };
+  function stop() {
+    run += 1; live = paused = false; root.classList.remove('running', 'held'); label();
+    all('.token').forEach((t) => t.classList.remove('on', 'dropped', 'empty', 'left', 'loading', 'parked')); all('.trail').forEach((t) => t.remove()); all('.wait').forEach((w) => w.classList.remove('on')); all('.at').forEach((l) => l.classList.remove('at', 'checked', ...VANS.map((n) => `van${n}`)));
+  }
   const say = () => { $('#pm-say').textContent = SAY[state.map][state.order]; };
   // Time that only counts while the map is on screen and not paused. False once another run has taken over.
   const over = (ms, mine, draw) => new Promise((r) => { let spent = 0, last = performance.now(); (function f(t) { if (mine !== run) { r(false); return; } root.classList.toggle('held', held()); if (!held()) spent += Math.min(60, Math.max(0, t - last)); last = t; const s = Math.min(1, spent / ms); draw?.(s); if (s < 1) requestAnimationFrame(f); else r(true); })(last); });
-  async function go() {
-    clear(); if (!wide.matches) show(null); wire(state.map); live = true; label(); say();
-    const mine = run, path = PATHS[state.map][state.order], van = token(), step = (id) => document.getElementById(id);
-    const put = (p) => { van.style.transform = `translate(${p.x}px,${p.y}px)`; };
-    async function drive(key) {
-      const trail = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      trail.setAttribute('d', lines[state.map][key]); trail.setAttribute('class', 'trail'); $('.wires .sign', board()).before(trail);
-      const long = trail.getTotalLength(), way = trip(long); let was = trail.getPointAtLength(0).x; trail.style.strokeDasharray = long; trail.style.strokeDashoffset = long; van.classList.remove('parked');
-      const ok = still.matches || await over(way.ms, mine, (s) => { const d = way.at(s), p = trail.getPointAtLength(d); if (Math.abs(p.x - was) > .2) { van.classList.toggle('left', p.x < was); was = p.x; } put(p); trail.style.strokeDashoffset = long - d; });
-      van.classList.add('parked');
-      if (ok) { put(trail.getPointAtLength(long)); gone.add(key); wire(state.map); }
-      return ok;
-    }
-    root.classList.add('running'); put(lines[state.map].office); if (!still.matches) van.classList.add('on');
-    const lot = $('.wait', board());
-    do {
-      van.classList.add('parked', 'loading'); lot.classList.add('on');
-      const loaded = await over(STOP, mine); lot.classList.remove('on'); van.classList.remove('loading');
-      if (!loaded || !await drive('out')) return;
-      for (let i = 0; i < path.length; i += 1) {
-        const li = step(path[i]), id = path[i]; li.classList.add('at'); if (wide.matches) show(li);
-        if (!await over(STOP * .4, mine)) return;
-        if (state.order === 'short' && id === DROP[state.map]) van.classList.add('dropped');
-        if (!await over(STOP * .4, mine)) return;
-        if (CHECKS.includes(id)) li.classList.add('checked');
-        if (i === path.length - 1) van.classList.add('empty');
-        if (!await over(STOP * .2, mine)) return;
-        li.classList.replace('at', 'done'); if (path[i + 1] && !await drive(`${id}>${path[i + 1]}`)) return;
+  function go() {
+    stop(); if (!wide.matches) show(null); wire(state.map); live = true; pinned = false; label(); say(); root.classList.add('running');
+    const mine = run, field = $('.field', board()), lot = $('.wait', field), taken = {};
+    const free = async (spot, n) => { while (taken[spot]) if (!await over(60, mine)) return false; taken[spot] = n; return true; };
+    VANS.forEach(async (n) => {
+      const van = $(`.token.van${n}`, field), loses = state.order === 'short' && n === LOSES, path = PATHS[state.map][state.order].filter((id) => id !== 'b8' || loses);
+      const put = (p) => { van.style.transform = `translate(${p.x}px,${p.y}px)`; };
+      async function drive(key) {
+        const trail = document.createElementNS('http://www.w3.org/2000/svg', 'path'), line = () => lines[state.map][key];
+        trail.setAttribute('d', line()); trail.setAttribute('class', `trail van${n}`); $('.trails', field).prepend(trail);
+        const long = trail.getTotalLength(), way = trip(long); let was = trail.getPointAtLength(0).x; trail.style.strokeDasharray = long; trail.style.strokeDashoffset = long; van.classList.remove('parked');
+        const ok = still.matches || await over(way.ms, mine, (s) => { const d = way.at(s), p = trail.getPointAtLength(d); if (Math.abs(p.x - was) > .2) { van.classList.toggle('left', p.x < was); was = p.x; } put(p); trail.style.strokeDashoffset = long - d; });
+        if (!ok) return false;
+        put(trail.getPointAtLength(long)); van.classList.add('parked'); trail.classList.add('fade'); setTimeout(() => trail.remove(), 700);
+        return true;
       }
-      if (still.matches) break;
-      if (!await drive('home')) return;
-      van.classList.remove('empty', 'dropped', 'left'); fresh(); wire(state.map);   // loaded again for the next day
-    } while (mine === run);
-    stop();
+      if (!await free('office', n)) return;
+      while (mine === run) {
+        put(lines[state.map].office); van.classList.remove('empty', 'dropped', 'left'); van.classList.add('on', 'parked', 'loading'); lot.className = `wait on van${n}`;
+        if (!await over(STOP, mine) || !await free(path[0], n)) return;
+        van.classList.remove('loading'); lot.classList.remove('on');
+        if (!await drive('out')) return;
+        taken.office = 0;
+        for (let i = 0; i < path.length; i += 1) {
+          const id = path[i], next = path[i + 1], li = document.getElementById(id), lit = ['at', `van${n}`]; li.classList.add(...lit); if (n === 1 && wide.matches && !pinned) show(li);
+          if (!await over(STOP * .4, mine)) return;
+          if (loses && id === DROP[state.map]) van.classList.add('dropped');
+          if (!await over(STOP * .4, mine)) return;
+          if (CHECKS.includes(id)) li.classList.add('checked');
+          if (!next) van.classList.add('empty');
+          if (!await over(STOP * .2, mine) || !await free(next || 'office', n)) return;
+          li.classList.remove(...lit, 'checked'); taken[id] = 0;
+          if (!await drive(next ? `${id}>${next}` : 'home')) return;
+        }
+      }
+    });
   }
-  function choose() { all('.board').forEach((b) => { if (b.dataset.map === state.map) delete b.dataset.off; else b.dataset.off = ''; }); clear(); show(wide.matches ? document.getElementById(state.map === 'was' ? 'a3' : 'b3') : null); say(); }
+  function choose() { all('.board').forEach((b) => { if (b.dataset.map === state.map) delete b.dataset.off; else b.dataset.off = ''; }); stop(); wire(state.map); show(wide.matches ? document.getElementById(state.map === 'was' ? 'a3' : 'b3') : null); say(); }
   const play = () => { seen = true; if (!still.matches) go(); };
   all('[name=pm-map]').forEach((r) => r.addEventListener('change', () => { state.map = r.value; if (open) show(null); choose(); play(); }));
-  all('[name=pm-order]').forEach((r) => r.addEventListener('change', () => { state.order = r.value; clear(); say(); play(); }));
+  all('[name=pm-order]').forEach((r) => r.addEventListener('change', () => { state.order = r.value; stop(); wire(state.map); say(); play(); }));
   button.addEventListener('click', () => { seen = true; if (live) { paused = !paused; label(); } else go(); }); $('.pm-bar').hidden = false;
   all('input[type=radio]').forEach((r) => { r.checked = r.value === state.map || r.value === state.order; });
   choose();
