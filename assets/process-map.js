@@ -35,6 +35,11 @@
       const d = bend(p); lines[k][`${from}>${to}`] = d;
       return `<path d="${d}"${back ? ' class="back"' : gone.has(`${from}>${to}`) ? ' class="gone"' : ''} marker-end="url(#tip-${k}${back || gone.has(`${from}>${to}`) ? 'hot' : ''})"/>${text ? `<text x="${t[0]}" y="${t[1]}" text-anchor="${t[2]}">${text}</text>` : ''}`;
     }).join('');
+    // The road home: up the right-hand edge to the main office at the top of the P.N. Igweh lane, and from there to step 1.
+    const ids = PATHS[k].short, a = at(ids[0]), z = at(ids.at(-1)), top = $('.lanes', field).getBoundingClientRect().bottom - box.top, x = box.width - parseFloat(getComputedStyle(field).paddingRight) / 2, y = top + 44, cx = z.cx;
+    lines[k].office = { x: cx, y }; lines[k].out = bend(Math.abs(a.cx - cx) < 4 ? [[cx, y], [cx, a.y - 3]] : [[cx, y], [a.cx, y], [a.cx, a.y - 3]]); lines[k].home = bend([[z.r, z.cy], [x, z.cy], [x, y], [cx, y]]);
+    const mid = (z.cy + y) / 2;
+    svg.insertAdjacentHTML('beforeend', `<path d="${lines[k].out}"${gone.has('out') ? ' class="gone"' : ''}/><path class="road" d="${lines[k].home}"/><text class="sign" x="${x}" y="${mid}" transform="rotate(-90 ${x} ${mid})" text-anchor="middle" dominant-baseline="central">Back to the main office</text>`);
   }
 
   // ---------- step detail: beside the map on a wide screen, under the step on a narrow one ----------
@@ -51,52 +56,63 @@
   }
   all('.field li>button').forEach((b) => b.addEventListener('click', () => { stop(); const li = b.parentElement; show(open === li && !wide.matches ? null : li); }));
 
-  // ---------- running a day: a van drives the lines, a crate falls where stock is lost, and each check draws a tick ----------
+  // ---------- running a day: a van drives the lines, a crate falls where stock is lost, each check draws a tick,
+  // then the empty van drives back to the main office and the day starts again ----------
   const DROP = { was: 'a4', now: 'b6' }, CHECKS = ['b3', 'b4', 'b5', 'b7'];
+  const MOVE = 1300, STOP = 900;   // one move takes as long as a card slide in Job Radar, on the same curve
+  // The curve of the Job Radar cards: cubic-bezier(.6, 0, .8, 1).
+  const ease = (x) => { let lo = 0, hi = 1, t = x; for (let i = 0; i < 22; i += 1) { t = (lo + hi) / 2; if (3 * (1 - t) ** 2 * t * .6 + 3 * (1 - t) * t * t * .8 + t ** 3 < x) lo = t; else hi = t; } return 3 * (1 - t) * t * t + t ** 3; };
   const icon = (n) => `<svg class="ic"><use href="${$('.lanes use').getAttribute('href').split('#')[0]}#i-${n}"/></svg>`;
   all('.token').forEach((t) => { t.innerHTML = `${icon('truck')}<b></b><b></b><b></b>`; });
   CHECKS.forEach((id) => document.getElementById(id).firstElementChild.insertAdjacentHTML('beforeend', '<svg class="stamp" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" pathLength="1"/><path d="m7.5 12.4 3 3 6-6.4" pathLength="1"/></svg>'));
-  const token = () => $('.token', board());
-  function stop() { run += 1; root.classList.remove('running'); all('.token').forEach((t) => t.classList.remove('on')); all('.trail').forEach((t) => t.remove()); all('.at').forEach((l) => l.classList.replace('at', 'done')); }
-  const clear = () => { stop(); gone.clear(); all('.done').forEach((l) => l.classList.remove('done')); all('.checked').forEach((l) => l.classList.remove('checked')); all('.token').forEach((t) => t.classList.remove('dropped')); };
+  const token = () => $('.token', board()), button = $('#pm-run');
+  let live = false, paused = false, inView = false;
+  const held = () => paused || !inView || document.hidden;
+  const label = () => { button.textContent = !live ? 'Run the day' : paused ? 'Continue' : 'Pause'; };
+  function stop() { run += 1; live = paused = false; root.classList.remove('running'); all('.token').forEach((t) => t.classList.remove('on')); all('.trail').forEach((t) => t.remove()); all('.at').forEach((l) => l.classList.replace('at', 'done')); label(); }
+  const fresh = () => { gone.clear(); all('.done').forEach((l) => l.classList.remove('done')); all('.checked').forEach((l) => l.classList.remove('checked')); };
+  const clear = () => { stop(); fresh(); all('.token').forEach((t) => t.classList.remove('dropped', 'empty', 'left')); };
   const say = () => { $('#pm-say').textContent = SAY[state.map][state.order]; };
-  // Keeps the van on screen when the visitor pressed Run.
-  const follow = (el) => { const r = el.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight - 40) scrollBy({ top: r.top - innerHeight * .36, behavior: still.matches ? 'auto' : 'smooth' }); };
-  // auto: the page never scrolls by itself. The van waits until the visitor reaches the next step.
-  async function go(auto) {
-    clear(); if (!wide.matches) show(null); wire(state.map);
-    const mine = run, path = PATHS[state.map][state.order], van = token(), step = (id) => document.getElementById(id), wait = (ms) => new Promise((r) => setTimeout(r, ms));
-    const put = (x, y) => { van.style.transform = `translate(${x}px,${y}px)`; };
-    $('#pm-say').textContent = 'Running the day…'; root.classList.add('running');
-    const first = step(path[0]).firstElementChild.getBoundingClientRect(), field = $('.field', board()).getBoundingClientRect();
-    put(first.left - field.left + first.width / 2, first.top - field.top - 3); if (!still.matches) van.classList.add('on');
-    for (let i = 0; i < path.length; i += 1) {
-      const li = step(path[i]);
-      while (auto && li.getBoundingClientRect().top > innerHeight - 70) { await wait(200); if (mine !== run) return; }
-      li.classList.remove('done'); li.classList.add('at'); if (wide.matches) show(li); if (!auto) follow(li);
-      if (CHECKS.includes(path[i])) li.classList.add('checked');
-      if (state.order === 'short' && path[i] === DROP[state.map]) van.classList.add('dropped');
-      await wait(li.classList.contains('pain') || li.classList.contains('checked') ? 1000 : 640); if (mine !== run) return;
-      li.classList.replace('at', 'done'); if (!path[i + 1]) break;
-      const key = `${path[i]}>${path[i + 1]}`, trail = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      trail.setAttribute('d', lines[state.map][key]); trail.setAttribute('class', 'trail'); $('.wires', board()).append(trail);
-      const long = trail.getTotalLength(), took = Math.max(420, Math.min(1000, long * 3.2)); trail.style.strokeDasharray = long; trail.style.strokeDashoffset = long;
-      if (still.matches) trail.style.strokeDashoffset = 0;
-      else await new Promise((r) => { const t0 = performance.now(); let was = 0; (function f(t) { if (mine !== run) { r(); return; } const s = Math.min(1, Math.max(0, (t - t0) / took)), d = (s < .5 ? 2 * s * s : 1 - (2 - 2 * s) ** 2 / 2) * long, p = trail.getPointAtLength(d); if (Math.abs(p.x - was) > .4 && was) van.classList.toggle('left', p.x < was); was = p.x; put(p.x, p.y); trail.style.strokeDashoffset = long - d; if (s < 1) requestAnimationFrame(f); else r(); })(t0); });
-      if (mine !== run) return; gone.add(key);
+  // Time that only counts while the map is on screen and not paused. False once another run has taken over.
+  const over = (ms, mine, draw) => new Promise((r) => { let spent = 0, last = performance.now(); (function f(t) { if (mine !== run) { r(false); return; } if (!held()) spent += Math.min(60, Math.max(0, t - last)); last = t; const s = Math.min(1, spent / ms); draw?.(s); if (s < 1) requestAnimationFrame(f); else r(true); })(last); });
+  async function go() {
+    clear(); if (!wide.matches) show(null); wire(state.map); live = true; label(); say();
+    const mine = run, path = PATHS[state.map][state.order], van = token(), step = (id) => document.getElementById(id);
+    const put = (p) => { van.style.transform = `translate(${p.x}px,${p.y}px)`; };
+    async function drive(key) {
+      const trail = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      trail.setAttribute('d', lines[state.map][key]); trail.setAttribute('class', 'trail'); $('.wires .sign', board()).before(trail);
+      const long = trail.getTotalLength(); let was = trail.getPointAtLength(0).x; trail.style.strokeDasharray = long;
+      const ok = still.matches || long < 24 || await over(MOVE, mine, (s) => { const d = ease(s) * long, p = trail.getPointAtLength(d); if (Math.abs(p.x - was) > .3) { van.classList.toggle('left', p.x < was); was = p.x; } put(p); trail.style.strokeDashoffset = long - d; });
+      if (ok) { put(trail.getPointAtLength(long)); trail.style.strokeDashoffset = 0; gone.add(key); }
+      return ok;
     }
-    await wait(500); if (mine !== run) return;
-    van.classList.remove('on'); root.classList.remove('running'); say(); if (!auto) follow($('#pm-say'));
+    root.classList.add('running'); put(lines[state.map].office); if (!still.matches) van.classList.add('on');
+    do {
+      if (!await over(STOP, mine) || !await drive('out')) return;
+      for (let i = 0; i < path.length; i += 1) {
+        const li = step(path[i]); li.classList.add('at'); if (wide.matches) show(li);
+        if (CHECKS.includes(path[i])) li.classList.add('checked');
+        if (state.order === 'short' && path[i] === DROP[state.map]) van.classList.add('dropped');
+        if (!await over(STOP, mine)) return;
+        li.classList.replace('at', 'done'); if (path[i + 1] && !await drive(`${path[i]}>${path[i + 1]}`)) return;
+      }
+      if (still.matches) break;
+      van.classList.add('empty'); if (!await over(350, mine) || !await drive('home') || !await over(STOP, mine)) return;
+      van.classList.remove('empty', 'dropped', 'left'); fresh(); wire(state.map);   // loaded again for the next day
+    } while (mine === run);
+    stop();
   }
   function choose() { all('.board').forEach((b) => { if (b.dataset.map === state.map) delete b.dataset.off; else b.dataset.off = ''; }); clear(); show(wide.matches ? document.getElementById(state.map === 'was' ? 'a3' : 'b3') : null); say(); }
-  const play = () => { seen = true; if (!still.matches) go(true); };
+  const play = () => { seen = true; if (!still.matches) go(); };
   all('[name=pm-map]').forEach((r) => r.addEventListener('change', () => { state.map = r.value; if (open) show(null); choose(); play(); }));
   all('[name=pm-order]').forEach((r) => r.addEventListener('change', () => { state.order = r.value; clear(); say(); play(); }));
-  $('#pm-run').addEventListener('click', () => { seen = true; go(false); }); $('.pm-bar').hidden = false;
+  button.addEventListener('click', () => { seen = true; if (live) { paused = !paused; label(); } else go(); }); $('.pm-bar').hidden = false;
   all('input[type=radio]').forEach((r) => { r.checked = r.value === state.map || r.value === state.order; });
   choose();
   new ResizeObserver(() => wire(state.map)).observe($('.pm-stage')); wide.addEventListener('change', () => { const li = open; show(null); show(wide.matches ? li || document.getElementById(state.map === 'was' ? 'a3' : 'b3') : li); });
-  // Plays once by itself when the map comes into view.
+  new IntersectionObserver((e) => { inView = e.at(-1).isIntersecting; }).observe($('.pm-stage'));
+  // Starts by itself when the map comes into view.
   const eye = new IntersectionObserver((e) => { if (!e.some((x) => x.isIntersecting)) return; eye.disconnect(); if (!seen) play(); }, { rootMargin: '0px 0px -40% 0px' }); eye.observe($('.pm-stage'));
   document.fonts?.ready.then(() => wire(state.map));
 })();
