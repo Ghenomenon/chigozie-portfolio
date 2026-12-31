@@ -7,12 +7,12 @@ const dials = ['R', 'L', 'K', 'CR', 'speed', 'load', 'battery'], ticks = ['DI', 
 const say = { R: (v) => `${v} mm`, L: (v) => `${v} mm`, K: (v) => (+v).toFixed(1), CR: (v) => `${(+v).toFixed(1)} : 1`, speed: (v) => `${(+v).toLocaleString('en-GB')} rpm`, load: (v) => `${Math.round(v * 100)}%`, battery: (v) => `${v} kWh` };
 const trips = { mixed: 'Town, then open road. 10.9 km with a cold start.', city: 'Stop and start up to 50 km/h. 4 km with a cold start.', open: '70 to 120 km/h. 6.9 km with a cold start.' };
 const notes = {
-  stock: 'The RX-8 engine as Mazda built it. Used only to charge a battery, it saves about a quarter of the petrol.',
-  city: 'One rotor in the shape of Mazda’s newest engine, with an 8 kWh battery, on a town trip.',
+  stock: 'The RX-8 engine as Mazda built it: two rotors that drive the wheels. Tap “Charges a battery” and it saves about a quarter of the petrol.',
+  city: 'One bigger rotor in the shape of Mazda’s newest engine. It only charges an 8 kWh battery. The trip is in town.',
   best: 'About the lowest fuel use I found with rotors close to Mazda’s sizes. It needs all four upgrades, and two of those are unproven.',
   own: 'Your own design. Pick a setup to start again.',
 };
-const S = {};
+const S = { view: 'drive' };
 let now, base, live;
 
 // ---------- working it out ----------
@@ -76,15 +76,26 @@ function job(a) {
   return t < 1 ? ['burn', 1 - t * .55] : t < 2 ? ['out', .55 - (t - 1) * .25] : t < 3 ? ['in', .3 + (t - 2) * .3] : ['squeeze', .4 + (t - 3) * .55];
 }
 function rotor(a) {
-  const { x, w, h } = ready($("rotor")), { R } = S, e = R / S.K, g = live;
-  const view = (R * .6 + 52) * 1.02, f = Math.min(w / (2.72 * view), h / (2.34 * view)), X = (p) => w / 2 + p[0] * f, Y = (p) => h / 2 - p[1] * f;
+  const { x, w, h } = ready($('rotor')), many = S.rotors, f = Math.min(w / (many > 1 ? many * 318 + 22 : 366), h / 326);
+  // True to scale, so a bigger rotor looks bigger. Two rotors sit side by side, half a turn of the shaft apart.
+  if (many > 1) { const bar = x.createLinearGradient(0, h * .51 - 13 * f, 0, h * .51 + 13 * f); bar.addColorStop(0, '#e3eaf1'); bar.addColorStop(1, '#5a6d84'); x.fillStyle = bar; x.fillRect(w * .25, h * .51 - 13 * f, w * .5, 26 * f); }
+  for (let i = 0; i < many; i += 1) one(x, w * (i + .5) / many, h * .51, f, a + Math.PI * i);
+}
+function one(x, cx, cy, f, a) {
+  const { R } = S, e = R / S.K, g = live, X = (p) => cx + p[0] * f, Y = (p) => cy - p[1] * f;
   const shape = (grow) => { x.beginPath(); for (let i = 0; i <= 180; i += 1) { const t = TAU * i / 180, p = housing(t, R, e), dx = -(R * Math.sin(t) + 3 * e * Math.sin(3 * t)), dy = R * Math.cos(t) + 3 * e * Math.cos(3 * t), n = Math.hypot(dx, dy); const q = [p[0] + dy / n * grow, p[1] - dx / n * grow]; x[i ? 'lineTo' : 'moveTo'](X(q), Y(q)); } x.closePath(); };
-  const metal = x.createLinearGradient(0, h * .08, 0, h * .92); metal.addColorStop(0, '#d9e2ec'); metal.addColorStop(.45, '#7f91a6'); metal.addColorStop(1, '#3a4b61');
+  const metal = x.createLinearGradient(0, cy - R * 1.1 * f, 0, cy + R * 1.1 * f); metal.addColorStop(0, '#d9e2ec'); metal.addColorStop(.45, '#7f91a6'); metal.addColorStop(1, '#3a4b61');
+  // The body behind the face is as deep as the rotor is wide.
+  const deep = S.L * .2; x.fillStyle = '#4a5f79'; for (let i = 8; i > 0; i -= 1) { x.save(); x.translate(deep * f * i / 8, -deep * .55 * f * i / 8); shape(15); x.fill(); x.restore(); }
+  // Cooled exhaust gas: a pipe from the exhaust port back to the intake.
+  if (S.EGR) { const at = (t) => { const p = housing(t, R, e), d = Math.hypot(...p); return [p[0] * (1 + 17 / d), p[1] * (1 + 17 / d)]; }, p = at(3.95), q = at(5.47), low = -(R + 20); for (const [c, wide] of [['#0d1c30', 13], ['#7fd6c2', 8]]) { x.beginPath(); x.moveTo(X(p), Y(p)); x.bezierCurveTo(X([p[0] * .8, 0]), Y([0, low]), X([q[0] * .8, 0]), Y([0, low]), X(q), Y(q)); x.lineWidth = wide * f; x.lineCap = 'round'; x.strokeStyle = c; x.stroke(); } }
   shape(15); x.fillStyle = metal; x.fill();
   x.fillStyle = 'rgb(8 18 32 / .55)'; for (let i = 0; i < 12; i += 1) { const t = TAU * (i + .5) / 12, p = housing(t, R, e), d = Math.hypot(...p), q = [p[0] * (1 + 8 / d), p[1] * (1 + 8 / d)]; x.beginPath(); x.arc(X(q), Y(q), 3.2 * f, 0, TAU); x.fill(); }
   shape(0); x.fillStyle = '#0a1626'; x.fill();
   // Ports on the lower side: exhaust, then intake, in the order the rotor passes them.
-  for (const [t, c] of [[3.95, '#93a2b5'], [5.47, '#5fc6e8']]) { const p = housing(t, R, e), d = Math.hypot(...p), o = (k) => [p[0] * (1 + k / d), p[1] * (1 + k / d)]; x.beginPath(); x.moveTo(X(o(1)), Y(o(1))); x.lineTo(X(o(20)), Y(o(20))); x.lineWidth = 15 * f; x.lineCap = 'butt'; x.strokeStyle = c; x.stroke(); }
+  for (const [t, c] of [[3.95, '#93a2b5'], [5.47, '#5fc6e8']]) { const p = housing(t, R, e), d = Math.hypot(...p), o = (k) => [p[0] * (1 + k / d), p[1] * (1 + k / d)]; x.beginPath(); x.moveTo(X(o(1)), Y(o(1))); x.lineTo(X(o(20)), Y(o(20))); x.lineWidth = (S.MIL && t > 5 ? 26 : 15) * f; x.lineCap = 'butt'; x.strokeStyle = c; x.stroke(); }
+  // Direct injection: a nozzle in the housing where the squeeze starts.
+  if (S.DI) { const p = housing(.55, R, e), d = Math.hypot(...p), o = (k) => [p[0] * (1 + k / d), p[1] * (1 + k / d)]; for (const [k, m, wide, c] of [[-2, 30, 7, '#7fd6c2'], [14, 32, 15, '#dff6f0']]) { x.beginPath(); x.moveTo(X(o(k)), Y(o(k))); x.lineTo(X(o(m)), Y(o(m))); x.lineWidth = wide * f; x.lineCap = 'butt'; x.strokeStyle = c; x.stroke(); } }
   const tips = [0, 1, 2].map((k) => apex(a, k, R, e));
   for (let k = 0; k < 3; k += 1) {
     const [name, strong] = job(a + TAU * k), c = COLOURS[name], from = a / 3 + TAU * k / 3;
@@ -114,22 +125,35 @@ function spin(t) {
   last = t; rotor(turn); frame = requestAnimationFrame(spin);
 }
 const go = () => { if (!frame) frame = requestAnimationFrame(spin); };
-const name = () => { $('hold').textContent = running ? 'Pause' : 'Play'; $('hold').setAttribute('aria-pressed', String(!running)); };
+const name = () => { document.querySelector('.stage').classList.toggle('held', !running); $('hold').textContent = running ? 'Pause' : 'Play'; $('hold').setAttribute('aria-pressed', String(!running)); };
 $('hold').addEventListener('click', () => { running = !running; name(); go(); });
 new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) go(); }).observe($('rotor'));
 document.addEventListener('visibilitychange', go);
+
+// ---------- the car: where the power goes ----------
+function car() {
+  $('added').hidden = !(S.DI || S.EGR);
+  const gen = S.view === 'gen', wide = 34 + S.battery * 2.6, left = 196 - wide;
+  document.querySelector('.sim').dataset.view = S.view;
+  $('cell').setAttribute('x', left); $('cell').setAttribute('width', wide); $('charge').setAttribute('x', left + 3); $('charge').setAttribute('width', (wide - 6) * .6);
+  $('feed').setAttribute('d', `M${left} 60H78`); $('mini2').style.display = S.rotors === 2 ? '' : 'none';
+  const text = gen ? `The engine charges the ${S.battery} kWh battery. An electric motor turns the wheels.` : 'The engine turns the wheels through a gearbox. There is no battery to help.';
+  if ($('car-say').textContent !== text) $('car-say').textContent = text;
+  $('car').setAttribute('aria-label', gen ? 'A car with an engine, a battery and an electric motor' : 'A car with an engine joined to its wheels');
+}
+document.querySelectorAll('[name=view]').forEach((r) => r.addEventListener('change', () => { S.view = r.value; car(); }));
 
 // ---------- controls ----------
 function show() {
   for (const k of dials) { const el = $(k); el.value = S[k]; el.style.setProperty('--at', `${(S[k] - el.min) / (el.max - el.min) * 100}%`); $(`${k}-out`).textContent = say[k](S[k]); el.setAttribute('aria-valuetext', say[k](S[k])); }
   for (const k of ticks) $(k).checked = S[k];
   for (const k of ['trip', 'rotors']) document.querySelector(`[name=${k}][value="${S[k]}"]`).checked = true;
-  $('trip-note').textContent = trips[S.trip]; live = geometry(S);
+  $('trip-note').textContent = trips[S.trip]; live = geometry(S); document.querySelector(`[name=view][value=${S.view}]`).checked = true; car();
 }
 function mark(which) { document.querySelectorAll('[data-setup]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setup === which))); if ($('setup-note').textContent !== notes[which || 'own']) $('setup-note').textContent = notes[which || 'own']; }
 let due = 0;
 const later = () => { cancelAnimationFrame(due); due = requestAnimationFrame(() => { work(); if (!running) rotor(turn); }); };
-function load(which) { Object.assign(S, SETUPS[which]); best(); show(); mark(which); work(true); rotor(turn); }
+function load(which) { Object.assign(S, SETUPS[which], { view: which === 'stock' ? 'drive' : 'gen' }); best(); show(); mark(which); work(true); rotor(turn); }
 for (const k of dials) $(k).addEventListener('input', (e) => { S[k] = +e.target.value; mark(); show(); later(); });
 for (const k of ticks) $(k).addEventListener('change', (e) => { S[k] = e.target.checked; mark(); show(); later(); });
 document.querySelectorAll('[name=rotors]').forEach((r) => r.addEventListener('change', () => { S.rotors = +r.value; mark(); show(); later(); }));

@@ -9,9 +9,19 @@
 .stage canvas{display:block;width:100%;aspect-ratio:1.42;touch-action:pan-y}
 .stage figcaption{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;padding:0 24px 16px;font:500 .9375rem/1.2 var(--head)}
 .keys{display:flex;flex-wrap:wrap;gap:8px 18px}.keys li{display:flex;align-items:center;gap:8px}.keys li::before{content:"";width:12px;height:12px;border-radius:4px;background:var(--c)}
-.k1{--c:#5fc6e8}.k2{--c:#f2b84b}.k3{--c:#ff4fa3}.k4{--c:#93a2b5}
+.k1{--c:#5fc6e8}.k2{--c:#f2b84b}.k3{--c:#ff4fa3}.k4{--c:#93a2b5}.k5{--c:#7fd6c2}
 .hold{flex:none;min-width:84px;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:rgb(255 255 255/.12);color:inherit;font:600 .9375rem/1 var(--head);cursor:pointer;transition:background-color .2s ease-out}.hold:hover{background:rgb(255 255 255/.2)}
 .sim [data-setup][aria-pressed=true]{--f1:light-dark(oklch(53% .205 355),oklch(58% .205 355));--f2:light-dark(oklch(41% .172 355),oklch(46% .185 355));--rim:transparent;--lit:rgb(255 255 255/.36);--low:rgb(50 0 28/.34);color:#fff}
+
+/* The car under the engine shows where the power goes. */
+.stage figcaption{padding-bottom:12px}.view{padding:0 24px!important}.stage .pick{background:rgb(255 255 255/.1)}.stage .pick label{color:#dfe7f0;text-align:center}.stage .pick label:has(:checked){color:#16273d;background:linear-gradient(#fff,#d3dee8);box-shadow:inset 0 1.5px 0 #fff,0 4px 6px -4px rgb(4 12 24/.6)}
+.car{padding:16px 24px 20px}.car svg{display:block;width:100%;max-width:440px;margin-inline:auto}.car p{min-height:2.7em;margin:8px auto 0;max-width:44ch;font:500 .9375rem/1.35 var(--head);text-align:center}
+.car .body{fill:rgb(255 255 255/.09);stroke:#9db0c6;stroke-width:1.5}.car .glass-in{fill:rgb(255 255 255/.12)}.car .wheel circle{fill:#0b1727;stroke:#c9d5e2;stroke-width:4}.car .wheel path{stroke:#c9d5e2;stroke-width:2;fill:none}
+.car .block{fill:#dbe4ed}.car .tri{fill:#ff4fa3}.car .cell{fill:#0f2a2b;stroke:#7fd6c2;stroke-width:2}.car .charge{fill:#7fd6c2}.car .motor{fill:#7fd6c2;stroke:#0d1c30;stroke-width:3}
+.car .wire{fill:none;stroke-width:4;stroke-linecap:round;stroke-dasharray:1 9}.car .drive-only{stroke:#ff4fa3}.car .gen-only.wire{stroke:#7fd6c2}
+.sim[data-view=drive] .gen-only,.sim[data-view=gen] .drive-only{display:none}
+.move .car .wire{animation:flow .5s linear infinite}@keyframes flow{to{stroke-dashoffset:-10}}.move .car .wheel{transform-box:fill-box;transform-origin:center;animation:roll-on 1.6s linear infinite}@keyframes roll-on{to{transform:rotate(360deg)}}.held .car :is(.wire,.wheel){animation-play-state:paused!important}
+.sim[data-view=drive] .drive strong{color:var(--hot)}.sim[data-view=drive] .drive dd>i i{background:var(--fill)}.sim[data-view=drive] .gen strong{color:var(--ink)}.sim[data-view=drive] .gen dd>i i{background:var(--quiet)}
 
 /* The three figures stay in view while the sliders move. */
 .fuel{position:sticky;top:76px;z-index:4;margin-top:32px;padding:16px 24px 20px;border-radius:20px;background:var(--day);box-shadow:0 0 0 1px var(--rule),0 14px 28px -14px light-dark(rgb(21 38 61/.34),rgb(2 7 15/.8))}
@@ -56,9 +66,9 @@
 .warn{margin-top:12px;max-width:none;padding:14px 16px;border-radius:12px;background:light-dark(#fdeccb,#4a3a17);color:light-dark(#573a00,#ffe5ae);font:500 1rem/1.4 var(--head)}
 .proof{margin-top:var(--gap)}.sim .proof .section-title h2{font-size:clamp(1.75rem,2vw + 1rem,2.5rem);letter-spacing:-.035em}
 .fine{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px clamp(24px,4vw,56px);margin-top:36px}.fine h3{margin-bottom:8px;font-size:1.125rem}.fine li a{display:inline-flex;align-items:center;min-height:44px}
-@media(max-width:899px){.top,.bench{grid-template-columns:minmax(0,1fr)}.top{grid-template-areas:"say" "stage" "set"}.fuel{top:62px}}
-@media(max-width:640px){.sim .top{gap:20px}.stage{border-radius:20px}.stage figcaption{padding:0 16px 14px}.keys{display:grid;grid-template-columns:repeat(2,auto);gap:8px 20px}.hold{min-width:76px;padding:0 12px}
-.setups{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}.setups .btn{grid-column:span 3;padding-inline:12px}.setups .btn:nth-child(3){grid-column:1/-1}.setups .note{grid-column:1/-1}
+@media(max-width:899px){.top,.bench{grid-template-columns:minmax(0,1fr)}.top{grid-template-areas:"say" "set" "stage"}.fuel{top:62px}}
+@media(max-width:640px){.sim .top{gap:20px}.stage{border-radius:20px}.stage figcaption{padding:0 16px 12px}.view{padding:0 12px!important}.view .pick label{font-size:.9375rem}.car{padding:14px 16px 16px}.keys{display:grid;grid-template-columns:repeat(2,auto);gap:8px 20px}.hold{min-width:76px;padding:0 12px}
+.setups{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}.setups .btn{grid-column:span 3;padding-inline:12px}.setups .btn:nth-child(3){grid-column:1/-1}.setups .note{grid-column:1/-1;margin:0}
 .fuel{margin-inline:-8px;padding:12px 14px 14px;border-radius:18px}.fuel h2{margin-bottom:8px;font-size:.875rem}.fuel dt{font-size:.8125rem;line-height:1.2}.fuel dl{gap:10px}.fuel dl>div{gap:6px}.fuel dd{gap:6px}.fuel strong{font-size:1.625rem}.fuel dd span:not(.roll,.sr){font-size:.8125rem;text-align:right}
 .plot canvas{height:270px}#cyc{height:200px}.cmp{font-size:.9375rem}.cmp :is(th,td){padding-left:8px}.cmp thead th{font-size:.8125rem}.fine{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:360px){.fuel dd{grid-template-columns:minmax(0,1fr)}.fuel dd span:not(.roll,.sr){text-align:left}}
