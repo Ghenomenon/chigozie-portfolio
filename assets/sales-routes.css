@@ -29,3 +29,9 @@
 .case-body .scene>.caption,.case-body .packs>.caption{margin-top:14px}
 .move .sm path{stroke-dasharray:1400;stroke-dashoffset:1400}.move .sm.go path{stroke-dashoffset:0;transition:stroke-dashoffset 1.6s cubic-bezier(.2,.7,.2,1)}.move .sm.go figure+figure path{transition-delay:.9s}
 @media print{.pick{display:none}.move .sm path{stroke-dashoffset:0}.move .packs .grid i{opacity:1!important;transform:none!important}}
+.wins{margin:32px 0 0}.wins h2{margin:0 0 16px;font:600 clamp(1.5rem,3vw,2rem)/1.15 var(--head);letter-spacing:-.04em;color:var(--ink)}
+.wins ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}.wins li{margin:0;padding:20px;border:1px solid var(--rule);border-radius:16px;background:var(--sheet)}.wins li::before{content:none}
+.wins p{margin:0;font:500 1rem/1.35 var(--head);color:var(--muted)}.wins .did{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink)}.wins .did .ic{flex:none;width:20px;height:20px;color:var(--hot)}
+.wins strong{display:block;margin:14px 0 6px;font:600 clamp(1.75rem,3.2vw,2.5rem)/1 var(--head);letter-spacing:-.04em;color:var(--hot);white-space:nowrap}
+.move .wins li{animation:win-in .3s ease-out calc(var(--i)*40ms + 120ms) backwards}@keyframes win-in{from{opacity:0;transform:translateY(16px)}}
+@media(max-width:900px){.wins ul{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){.wins li{padding:16px 14px}.wins .did{align-items:flex-start;gap:6px}}

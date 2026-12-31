@@ -54,7 +54,7 @@ const plan = (mode) => {
 const plans = { was: plan('was'), now: plan('now') };
 const says = {
   was: [[0, 'Bulk breakers fill the loading area. My three reps wait.'], [plans.was.lorry, 'They load when a space opens.'], [plans.was.first, 'Some outlets are missed.']],
-  now: [[0, 'Priority parking for my reps, 6:30am to 9:00am.'], [plans.now.first - .8, 'Loaded early, they reach more outlets.']],
+  now: [[0, 'I negotiate priority parking, 6:30am to 9:00am.'], [plans.now.first - .8, 'Loaded early, they reach more outlets.'], [plans.now.end - .4, 'My result: 125 more outlet visits a week.']],
 };
 
 const wheels = { was: [...$('[data-count="was"]').children], now: [...$('[data-count="now"]').children] };
