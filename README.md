@@ -14,7 +14,7 @@ Source for [chigozie-nkwopara.netlify.app](https://chigozie-nkwopara.netlify.app
 
 - `jobs/`: Job Radar. A daily job list with a sponsor check.
 - `sponsor-radar/`: Sponsor Radar. Licensed sponsor employers and their job boards.
-- `rotary-hybrid/`: a rotary range extender simulator. One self-contained page with exact Wankel geometry and an estimated efficiency model. It is indexed and in the sitemap.
+- `rotary-hybrid/`: a rotary engine simulator. `model.js` holds the geometry and the engine model, fitted to measured RX-8 figures and one MX-30 R-EV figure. `app.js` and `charts.js` run the page. `test.mjs` checks the model against the published RX-8 and engine size figures.
 - `goal/` and `scriptable/`: personal tools, blocked on the live site.
 - `netlify/functions/`: two functions, `advert.mjs` and `goal-sync.mjs`. Run their tests with `npm test`.
 
