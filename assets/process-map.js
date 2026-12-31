@@ -7,15 +7,12 @@
     was: [['a1', 'a2', 'lt'], ['a2', 'a3', 'bt'], ['a3', 'a4', 'rt'], ['a4', 'a5', 'rt'], ['a5', 'a6', 'bt']],
     now: [['b1', 'b2', 'bt'], ['b2', 'b3', 'lt'], ['b3', 'b4', 'bt'], ['b4', 'b5', 'rt'], ['b5', 'b6', 'lt'], ['b6', 'b7', 'rt'], ['b7', 'b8', 'lt', 'No'], ['b7', 'b9', 'bt', 'Yes'], ['b8', 'b9', 'rt'], ['b9', 'b10', 'bt']],
   };
-  const PATHS = {
-    was: { fine: ['a1', 'a2', 'a3', 'a4', 'a5'], short: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'] },
-    now: { fine: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b9', 'b10'], short: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8', 'b9', 'b10'] },
-  };
+  const PATHS = { was: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'], now: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8', 'b9', 'b10'] };
   const SAY = {
-    was: { short: 'As-is: one of the four vans loses an item. Nobody notices until the vans are back, and nobody can say which van or where.', fine: 'As-is: nothing is lost today. But no signed count exists, so nobody can prove it.' },
-    now: { short: 'To-be: Driver 3 loses an item. The load was signed for, so step 7 shows which van is short, and Driver 3 accounts for it.', fine: 'To-be: the load equals sales plus returns. All four vans balance, and the signed counts prove it.' },
+    was: 'Before I stepped in, drivers queued to load, and stock could go missing in three places. Different vans came back short on different days. With no signed count, nobody could say which van it was or where it happened.',
+    now: 'I agreed loading times, had every load signed for and added at least 15 random spot checks a week. When a van comes back short, the count shows which one, and only that driver accounts for it.',
   };
-  const state = { map: 'was', order: 'short' }, side = $('#pm-side'); let open = null, run = 0, seen = false;
+  const state = { map: 'was' }, side = $('#pm-side'); let open = null, run = 0, seen = false;
   const board = (k = state.map) => $(`#map-${k}`), lines = {};
 
   all('.wires').forEach((w) => { const t = w.cloneNode(false); t.classList.add('trails'); w.after(t); });
@@ -39,7 +36,7 @@
       return `<path d="${d}"${back ? ' class="back"' : ''} marker-end="url(#tip-${k}${back ? 'hot' : ''})"/>${text ? `<text x="${t[0]}" y="${t[1]}" text-anchor="${t[2]}">${text}</text>` : ''}`;
     }).join('');
     // The road home: up the right-hand edge to the main office at the top of the P.N. Igweh lane, and from there to step 1.
-    const ids = PATHS[k][state.order], a = at(ids[0]), z = at(ids.at(-1)), top = $('.lanes', field).getBoundingClientRect().bottom - box.top, x = box.width - parseFloat(getComputedStyle(field).paddingRight) / 2, y = top + 44, cx = z.cx;
+    const ids = PATHS[k], a = at(ids[0]), z = at(ids.at(-1)), top = $('.lanes', field).getBoundingClientRect().bottom - box.top, x = box.width - parseFloat(getComputedStyle(field).paddingRight) / 2, y = top + 44, cx = z.cx;
     lines[k].office = { x: cx, y }; lines[k].out = bend(Math.abs(a.cx - cx) < 4 ? [[cx, y], [cx, a.y - 3]] : [[cx, y], [a.cx, y], [a.cx, a.y - 3]]); lines[k].home = bend([[z.cx, z.y - 3], [z.cx, z.cy], [x, z.cy], [x, y], [cx, y]]);
     const road = bend([[z.r, z.cy], [x, z.cy], [x, y], [cx, y]]), dots = $('.wait', field); dots.style.left = `${cx + 40}px`; dots.style.top = `${y - 22}px`;
     const mid = (z.cy + y) / 2;
@@ -59,11 +56,24 @@
     }
     rows(); wire(state.map);
   }
-  all('.field li>button').forEach((b) => b.addEventListener('click', () => { pinned = true; if (!wide.matches) stop(); const li = b.parentElement; show(open === li && !wide.matches ? null : li); }));
+  // Opening a step holds the vans so it can be read. A second tap closes it and the day goes on.
+  all('.field li>button').forEach((b) => b.addEventListener('click', () => {
+    const li = b.parentElement, close = pinned && open === li;
+    if (wide.matches) { pinned = paused = !close; if (!close) show(li); return; }
+    stop(); pinned = !close; show(close ? null : li); if (close) play();
+  }));
 
   // ---------- running a day: four vans, one colour each, drive the lines. A van leaves a stop only when the next one is free.
-  // Driver 3 loses an item where stock is lost, and on the to-be map only that van has to account for it. ----------
-  const DROP = { was: 'a4', now: 'b6' }, CHECKS = ['b3', 'b4', 'b5', 'b7'], VANS = [1, 2, 3, 4], LOSES = 3;
+  // Each day different vans lose an item. Before: at any of the three gaps. After: only on the road, and only that van has to account for it. ----------
+  const DROP = { was: ['a3', 'a4', 'a5'], now: ['b6'] }, CHECKS = ['b3', 'b4', 'b5', 'b7'], VANS = [1, 2, 3, 4];
+  const mix = (list) => list.map((v) => [Math.random(), v]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
+  // Which vans lose an item on each day, and where: one van on some days, two on others. Every van gets its turn before any repeats, and an early van goes first so nobody waits to see it.
+  function losses(k) {
+    const days = []; let bag = [], spots = [];
+    const next = (not) => { if (!bag.length) { do bag = mix(VANS); while (days.length || not ? bag[0] === not : bag[0] > 2); } const i = Math.max(0, bag.findIndex((v) => v !== not)); return bag.splice(i, 1)[0]; };
+    const spot = () => { if (!spots.length) spots = mix(DROP[k]); return spots.pop(); };
+    return (day) => { while (days.length <= day) { const one = next(), today = { [one]: spot() }; if (Math.random() < .5) { const two = next(one); if (two !== one) today[two] = spot(); } days.push(today); } return days[day]; };
+  }
   const SPEED = 200, PULL = 210, STOP = 3000;   // cruising speed in px a second, how hard it speeds up and brakes, and the time at each stop in ms
   // One drive: speed up, hold the same speed, brake to a stop. A road too short to reach full speed uses the same pull and brakes sooner.
   function trip(long) {
@@ -74,26 +84,23 @@
   all('.field li>button').forEach((b) => b.insertAdjacentHTML('beforeend', DOTS));
   all('.field').forEach((f) => f.insertAdjacentHTML('beforeend', `<div class="wait">${DOTS}</div>`));
   const icon = (n) => `<svg class="ic"><use href="${$('.lanes use').getAttribute('href').split('#')[0]}#i-${n}"/></svg>`;
-  all('.field').forEach((f) => { $('.token', f).replaceWith(...VANS.map((n) => { const t = document.createElement('i'); t.className = `token van${n}`; t.setAttribute('aria-hidden', 'true'); t.innerHTML = `${icon('truck')}<s>${n}</s><b></b><b></b><b></b>`; return t; })); });
-  $('.pm-stage').insertAdjacentHTML('beforebegin', `<ul class="pm-vans">${VANS.map((n) => `<li class="van${n}"><s>${n}</s>Driver ${n}</li>`).join('')}</ul>`);
+  all('.field').forEach((f) => { $('.token', f).replaceWith(...VANS.map((n) => { const t = document.createElement('i'); t.className = `token van${n}`; t.setAttribute('aria-hidden', 'true'); t.innerHTML = `${icon('truck')}<b></b><b></b><b></b>`; return t; })); });
   CHECKS.forEach((id) => document.getElementById(id).firstElementChild.insertAdjacentHTML('beforeend', '<svg class="stamp" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" pathLength="1"/><path d="m7.5 12.4 3 3 6-6.4" pathLength="1"/></svg>'));
-  const button = $('#pm-run');
   let live = false, paused = false, inView = false, pinned = false;
   const held = () => paused || !inView || document.hidden;
-  const label = () => { button.textContent = !live ? 'Run the day' : paused ? 'Continue' : 'Pause'; };
   function stop() {
-    run += 1; live = paused = false; root.classList.remove('running', 'held'); label();
+    run += 1; live = paused = false; root.classList.remove('running', 'held');
     all('.token').forEach((t) => t.classList.remove('on', 'dropped', 'empty', 'left', 'loading', 'parked')); all('.trail').forEach((t) => t.remove()); all('.wait').forEach((w) => w.classList.remove('on')); all('.at').forEach((l) => l.classList.remove('at', 'checked', ...VANS.map((n) => `van${n}`)));
   }
-  const say = () => { $('#pm-say').textContent = SAY[state.map][state.order]; };
+  const say = () => { $('#pm-say').textContent = SAY[state.map]; };
   // Time that only counts while the map is on screen and not paused. False once another run has taken over.
   const over = (ms, mine, draw) => new Promise((r) => { let spent = 0, last = performance.now(); (function f(t) { if (mine !== run) { r(false); return; } root.classList.toggle('held', held()); if (!held()) spent += Math.min(60, Math.max(0, t - last)); last = t; const s = Math.min(1, spent / ms); draw?.(s); if (s < 1) requestAnimationFrame(f); else r(true); })(last); });
   function go() {
-    stop(); if (!wide.matches) show(null); wire(state.map); live = true; pinned = false; label(); say(); root.classList.add('running');
-    const mine = run, field = $('.field', board()), lot = $('.wait', field), taken = {};
+    stop(); if (!wide.matches) show(null); wire(state.map); live = true; pinned = false; say(); root.classList.add('running');
+    const mine = run, field = $('.field', board()), lot = $('.wait', field), taken = {}, plan = losses(state.map);
     const free = async (spot, n) => { while (taken[spot]) if (!await over(60, mine)) return false; taken[spot] = n; return true; };
     VANS.forEach(async (n) => {
-      const van = $(`.token.van${n}`, field), loses = state.order === 'short' && n === LOSES, path = PATHS[state.map][state.order].filter((id) => id !== 'b8' || loses);
+      const van = $(`.token.van${n}`, field), all4 = PATHS[state.map];
       const put = (p) => { van.style.transform = `translate(${p.x}px,${p.y}px)`; };
       async function drive(key) {
         const trail = document.createElementNS('http://www.w3.org/2000/svg', 'path'), line = () => lines[state.map][key];
@@ -105,7 +112,8 @@
         return true;
       }
       if (!await free('office', n)) return;
-      while (mine === run) {
+      for (let day = 0; mine === run; day += 1) {
+        const lost = plan(day)[n], loses = !!lost, path = all4.filter((id) => id !== 'b8' || loses);
         put(lines[state.map].office); van.classList.remove('empty', 'dropped', 'left'); van.classList.add('on', 'parked', 'loading'); lot.className = `wait on van${n}`;
         if (!await over(STOP, mine) || !await free(path[0], n)) return;
         van.classList.remove('loading'); lot.classList.remove('on');
@@ -114,7 +122,7 @@
         for (let i = 0; i < path.length; i += 1) {
           const id = path[i], next = path[i + 1], li = document.getElementById(id), lit = ['at', `van${n}`]; li.classList.add(...lit); if (n === 1 && wide.matches && !pinned) show(li);
           if (!await over(STOP * .4, mine)) return;
-          if (loses && id === DROP[state.map]) van.classList.add('dropped');
+          if (loses && id === lost) van.classList.add('dropped');
           if (!await over(STOP * .4, mine)) return;
           if (CHECKS.includes(id)) li.classList.add('checked');
           if (!next) van.classList.add('empty');
@@ -128,9 +136,8 @@
   function choose() { all('.board').forEach((b) => { if (b.dataset.map === state.map) delete b.dataset.off; else b.dataset.off = ''; }); stop(); wire(state.map); show(wide.matches ? document.getElementById(state.map === 'was' ? 'a3' : 'b3') : null); say(); }
   const play = () => { seen = true; if (!still.matches) go(); };
   all('[name=pm-map]').forEach((r) => r.addEventListener('change', () => { state.map = r.value; if (open) show(null); choose(); play(); }));
-  all('[name=pm-order]').forEach((r) => r.addEventListener('change', () => { state.order = r.value; stop(); wire(state.map); say(); play(); }));
-  button.addEventListener('click', () => { seen = true; if (live) { paused = !paused; label(); } else go(); }); $('.pm-bar').hidden = false;
-  all('input[type=radio]').forEach((r) => { r.checked = r.value === state.map || r.value === state.order; });
+  $('.pm-bar').hidden = false;
+  all('input[type=radio]').forEach((r) => { r.checked = r.value === state.map; });
   choose();
   new ResizeObserver(() => wire(state.map)).observe($('.pm-stage')); wide.addEventListener('change', () => { const li = open; show(null); show(wide.matches ? li || document.getElementById(state.map === 'was' ? 'a3' : 'b3') : li); });
   new IntersectionObserver((e) => { inView = e.at(-1).isIntersecting; }).observe($('.pm-stage'));
