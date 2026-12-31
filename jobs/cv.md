@@ -47,7 +47,7 @@ Travelled to Vietnam and volunteered teaching English to children before returni
 Jan 2015 – Apr 2017
 
 - Managed 200+ retail, wholesale and hospitality outlets, achieving 95–110% of monthly volume and revenue targets
-- When daily figures showed missed targets, reviewed visit patterns with van sales reps, found routes that doubled back and outlets needing morning visits, revised the routes together and tracked daily sales against target
+- Raised outlet visits from 350 to 475 a week by the end of 2015: traced missed daily targets to a blocked loading area, negotiated priority parking with distributors, and revised the routes with three van sales reps
 - Grew territory sales by about 15% a year, opening 30+ new outlets in 12 months, with visits planned by outlet tier
 - Tracked sales KPIs to prioritise underperforming accounts, improving their sales by 10–12%
 - Used SAP ERP for weekly sales reporting and KPI review; supported forecasting, market intelligence and customer and distributor relationships
