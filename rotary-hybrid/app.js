@@ -78,6 +78,27 @@ function rotor(a) {
   if (now - built > 80) { solid.set({ ...S }, live); built = now; }
   if (running) solid.look(sway + Math.sin(now / 2600) * .07, Math.sin(now / 3400) * .025);
   solid.draw(a, box.width, box.height, Math.min(sharp, devicePixelRatio || 1));
+  label(solid.marks(box.width, box.height), box.width, box.height);
+}
+// Name tags for the upgrades that are fitted. Each has a fixed home, and a line to the part as it moves.
+const homes = { CER: [.03, .13, 0], DI: [.97, .1, 1], MIL: [.97, .93, 1], EGR: [.03, .93, 0] };
+function label(at, w, h) {
+  for (const k of ticks) {
+    const p = at[k], tag = $(`tag-${k}`), line = $(`line-${k}`); tag.hidden = !p; line.style.display = p ? '' : 'none'; if (!p) continue;
+    const [x, y, right] = homes[k], tx = x * w, ty = y * h; tag.style.transform = `translate(${tx}px, ${ty}px) translate(${right ? '-100%' : '0'}, -50%)`;
+    const side = Math.abs(p[1] - ty) < 34, wide = tag.offsetWidth * (side ? 1 : .5), from = right ? tx - wide : tx + wide, top = side ? ty : ty + (p[1] > ty ? 11 : -11);
+    line.setAttribute('d', `M${from.toFixed(1)} ${top.toFixed(1)}L${p[0].toFixed(1)} ${p[1].toFixed(1)}`);
+  }
+}
+// The engine inside the car is a still of the one above, so it carries the same rotors and upgrades.
+let shot = '', soon = 0;
+function fit() {
+  if (!solid) return;
+  const key = JSON.stringify([S.R, S.L, S.K, S.CR, S.DI, S.EGR, S.MIL, S.CER, S.rotors, S.concept]); if (key === shot) return;
+  clearTimeout(soon); soon = setTimeout(() => {
+    if (!solid) return; shot = key; solid.set({ ...S }, live); built = performance.now();
+    const url = solid.still(S.rotors > 1 ? 2.1 : 3.6, 480, 440); document.querySelectorAll('.car-engine').forEach((i) => i.setAttribute('href', url)); rotor(turn);
+  }, 120);
 }
 // A phone that cannot keep up gets a softer picture first, then the flat drawing.
 function pace(ms) {
@@ -86,7 +107,7 @@ function pace(ms) {
 }
 async function deepen() {
   try {
-    const kit = await import('./engine3d.js?v=1'), c = $('rotor3d'); solid = kit.mount(c); solid.set({ ...S }, live); rotor(turn);
+    const kit = await import('./engine3d.js?v=2'), c = $('rotor3d'); solid = kit.mount(c); solid.set({ ...S }, live); rotor(turn); fit();
     document.querySelector('.stage').classList.add('deep');
     c.addEventListener('webglcontextlost', () => { solid = null; document.querySelector('.stage').classList.remove('deep'); rotor(turn); });
     let from = null; c.addEventListener('pointerdown', (e) => { from = [e.clientX, sway]; c.setPointerCapture(e.pointerId); });
@@ -110,7 +131,8 @@ document.addEventListener('visibilitychange', go);
 
 // ---------- the car: where the power goes ----------
 function car() {
-  $('added').hidden = !(S.DI || S.EGR);
+  for (const k of ticks) document.querySelector(`[data-part=${k}]`).setAttribute('aria-pressed', String(S[k]));
+  fit();
   // The pack gains modules as the battery grows.
   const gen = S.view === 'gen', count = 3 + Math.round(S.battery * .35), each = 34, left = 884 - count * each;
   document.querySelector('.sim').dataset.view = S.view;
@@ -136,6 +158,7 @@ const later = () => { cancelAnimationFrame(due); due = requestAnimationFrame(() 
 function load(which) { Object.assign(S, SETUPS[which], { view: which === 'stock' ? 'drive' : 'gen', concept: which !== 'stock' }); best(); show(); mark(which); work(true); rotor(turn); }
 for (const k of dials) $(k).addEventListener('input', (e) => { S[k] = +e.target.value; mark(); show(); later(); });
 for (const k of ticks) $(k).addEventListener('change', (e) => { S[k] = e.target.checked; if (S[k]) S.concept = true; mark(); show(); later(); });
+document.querySelectorAll('[data-part]').forEach((b) => b.addEventListener('click', () => $(b.dataset.part).click()));
 document.querySelectorAll('[name=rotors]').forEach((r) => r.addEventListener('change', () => { S.rotors = +r.value; mark(); show(); later(); }));
 // A new trip needs a new best speed, so the comparison stays fair.
 document.querySelectorAll('[name=trip]').forEach((r) => r.addEventListener('change', () => { S.trip = r.value; best(); mark(); show(); work(true); }));
