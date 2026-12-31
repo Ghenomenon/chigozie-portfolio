@@ -1,19 +1,19 @@
-// Swimlane map: draws the lines between steps, opens a step's detail and runs an order along its path.
+// Swimlane map: draws the lines between steps, opens a step's detail and runs a day along its path.
 (() => {
   const root = document.getElementById('process-map'); if (!root) return;
   const $ = (s, el = root) => el.querySelector(s), all = (s, el = root) => [...el.querySelectorAll(s)], still = matchMedia('(prefers-reduced-motion: reduce)');
   // from, to, route, label, rework. Sides: b bottom, t top, l left, r right.
   const LINKS = {
-    was: [['a1', 'a2', 'rt'], ['a2', 'a3', 'lt'], ['a3', 'a4', 'rt'], ['a4', 'a5', 'bt', 'No'], ['a4', 'a6', 'lt', 'Yes'], ['a5', 'a3', 'loop', 'Plan again', 1], ['a6', 'a7', 'rt']],
-    now: [['b1', 'b3', 'bt', 'Yes'], ['b1', 'b4', 'rt', 'No'], ['b2', 'b3', 'bl'], ['b3', 'b4', 'rt', 'No'], ['b3', 'b5', 'bt', 'Yes'], ['b4', 'b5', 'br'], ['b5', 'b6', 'lt'], ['b6', 'b7', 'bt'], ['b7', 'b8', 'bt'], ['b8', 'b9', 'rl']],
+    was: [['a1', 'a2', 'lt'], ['a2', 'a3', 'bt'], ['a3', 'a4', 'rt'], ['a4', 'a5', 'bt'], ['a5', 'a6', 'lt'], ['a6', 'a7', 'rt'], ['a7', 'a8', 'bt']],
+    now: [['b1', 'b2', 'bt'], ['b2', 'b3', 'lt'], ['b3', 'b4', 'rt'], ['b4', 'b5', 'bt'], ['b5', 'b6', 'lt'], ['b6', 'b7', 'rt'], ['b7', 'b8', 'lt', 'No'], ['b7', 'b9', 'bt', 'Yes'], ['b8', 'b9', 'bl'], ['b9', 'b10', 'bt']],
   };
   const PATHS = {
-    was: { fine: ['a1', 'a2', 'a3', 'a4', 'a6', 'a7'], short: ['a1', 'a2', 'a3', 'a4', 'a5', 'a3', 'a4', 'a6', 'a7'] },
-    now: { fine: ['b2', 'b3', 'b5', 'b6', 'b7', 'b8', 'b9'], short: ['b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8', 'b9'] },
+    was: { fine: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7'], short: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8'] },
+    now: { fine: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b9', 'b10'], short: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8', 'b9', 'b10'] },
   };
   const SAY = {
-    was: { short: 'As-is, item missing: the picker finds the gap at step 4, after the delivery is planned. Planning and picking both happen twice.', fine: 'As-is, all in stock: the order goes through. But nobody knows the stock is right until picking.' },
-    now: { short: 'To-be, item missing: the shelf count has already found the gap. The manager decides before anyone picks, and no step happens twice.', fine: 'To-be, all in stock: the shelf count has already confirmed it. The order goes straight to picking.' },
+    was: { short: 'As-is: an item is lost on the road. Nobody notices until the vans are back, and it could have gone at any of four points.', fine: 'As-is: nothing is lost today. But no signed count exists, so nobody can prove it.' },
+    now: { short: 'To-be: an item is lost on the road. The earlier counts are signed, so step 7 shows it went on the round, and the driver accounts for it.', fine: 'To-be: the load equals sales plus returns. Every van balances, and the signed counts prove it.' },
   };
   const state = { map: 'was', order: 'short' }, side = $('#pm-side'); let open = null, run = 0;
   const board = (k = state.map) => $(`#map-${k}`), lines = {};
@@ -61,9 +61,8 @@
   async function go() {
     clear(); if (!wide.matches) show(null); wire(state.map);
     const mine = run, path = PATHS[state.map][state.order], dot = token(), step = (id) => document.getElementById(id), wait = (ms) => new Promise((r) => setTimeout(r, ms));
-    if (state.map === 'now') step('b1').classList.add('done');
     if (still.matches) { path.forEach((id) => step(id).classList.add('done')); say(); return; }
-    $('#pm-say').textContent = 'Running the order…'; root.classList.add('running');
+    $('#pm-say').textContent = 'Running the day…'; root.classList.add('running');
     const guide = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     for (let i = 0; i < path.length; i += 1) {
       const li = step(path[i]); li.classList.remove('done'); li.classList.add('at'); if (wide.matches) show(li); follow(li);
@@ -75,12 +74,12 @@
     }
     root.classList.remove('running'); say(); follow($('#pm-say'));
   }
-  function choose() { all('.board').forEach((b) => { if (b.dataset.map === state.map) delete b.dataset.off; else b.dataset.off = ''; }); clear(); show(wide.matches ? document.getElementById(state.map === 'was' ? 'a4' : 'b1') : null); say(); }
+  function choose() { all('.board').forEach((b) => { if (b.dataset.map === state.map) delete b.dataset.off; else b.dataset.off = ''; }); clear(); show(wide.matches ? document.getElementById(state.map === 'was' ? 'a3' : 'b3') : null); say(); }
   all('[name=pm-map]').forEach((r) => r.addEventListener('change', () => { state.map = r.value; if (open) show(null); choose(); }));
   all('[name=pm-order]').forEach((r) => r.addEventListener('change', () => { state.order = r.value; clear(); say(); }));
   $('#pm-run').addEventListener('click', go); $('.pm-bar').hidden = false;
   all('input[type=radio]').forEach((r) => { r.checked = r.value === state.map || r.value === state.order; });
   choose();
-  new ResizeObserver(() => wire(state.map)).observe($('.pm-stage')); wide.addEventListener('change', () => { const li = open; show(null); show(wide.matches ? li || document.getElementById(state.map === 'was' ? 'a4' : 'b1') : li); });
+  new ResizeObserver(() => wire(state.map)).observe($('.pm-stage')); wide.addEventListener('change', () => { const li = open; show(null); show(wide.matches ? li || document.getElementById(state.map === 'was' ? 'a3' : 'b3') : li); });
   document.fonts?.ready.then(() => wire(state.map));
 })();
