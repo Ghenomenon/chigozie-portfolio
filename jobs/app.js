@@ -6,6 +6,7 @@ import { rolePage, advertOf, opening } from './scripts/role.mjs';
 import { peek } from './scripts/peek.mjs';
 import { lights } from './scripts/lights.mjs';
 import { cvPanel, isCleared, savedCv, searchWithCv, skillsIn, withCv } from './scripts/cv.mjs';
+import { readable } from './scripts/text.mjs';
 import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
 
 (() => {
@@ -654,7 +655,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
       const data = await res.json();
       changed = data.updated !== meta.updated;
       if (!changed && didFirstRender) return 'same';
-      feed = data.jobs || [];
+      feed = (data.jobs || []).map(readable);
       meta = data;
       match();
       const when = new Date(data.updated).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });

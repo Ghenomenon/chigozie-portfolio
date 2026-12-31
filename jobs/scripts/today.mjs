@@ -5,6 +5,16 @@ import { moving } from './ui.mjs';
 // Up to eight roles a day. The first few each have their own reason, and the next strongest fill the rest. They stay put all day, and a role is not picked again on a later day.
 const GOOD = 3.8;
 const MOST = 8, FEWEST = 5;
+const MOST_DAY_RATE = 2;                               // contract work paid by the day or week never takes more cards than this
+// Paid by the day or week, or a contract by its title or wording. A fixed-term job on a yearly salary is not one.
+export function isDayRate(j) {
+  if (['day', 'week'].includes(j.salaryUnit)) return true;
+  const title = String(j.title || ''), text = `${title} ${j.summary || ''}`;
+  if (/\bIR35\b|\b(day|daily)[- ]rate\b/i.test(text)) return true;
+  if (/[(|–-]\s*contract(or)?\b/i.test(title) && !/fixed[- ]term/i.test(title)) return true;
+  if (j.salaryUnit) return false;
+  return [...text.matchAll(/£\s?(\d[\d,.]*)(?:\s?(?:-|to|–)\s?£?\s?\d[\d,.]*)?\s*(?:per|a|\/)\s*day\b/gi)].some((m) => Number(m[1].replace(/,/g, '')) >= 100);
+}
 const floor = (j) => j.salaryMin || j.salaryMax || 0;
 const has = (j, r) => (j.reasons || []).includes(r);
 const newer = (a, b) => (b.posted > a.posted ? 1 : b.posted < a.posted ? -1 : 0);
@@ -23,15 +33,17 @@ export const LANES = [
   { why: 'Fresh in', ok: () => true, by: (a, b) => newer(a, b) || b.score - a.score },
   ...SHARED_LANES,
 ];
-export function choosePicks(jobs, { skip = () => false, isRecruiter = () => false, lanes = LANES, good = GOOD } = {}) {
+export function choosePicks(jobs, { skip = () => false, isRecruiter = () => false, lanes = LANES, good = GOOD, dayRates = 0 } = {}) {
   const picks = [], firms = new Set();
+  let days = dayRates;                                 // how many day-rate roles the row holds already
+  const room = (j) => days < MOST_DAY_RATE || !isDayRate(j);
   const open = jobs.filter((j) => j.score >= good - .8 && !isRecruiter(j) && !skip(j)), pool = open.filter((j) => j.score >= good);
-  const add = (j, why) => { picks.push({ id: j.id, why }); firms.add(j.company); };
+  const add = (j, why) => { picks.push({ id: j.id, why }); firms.add(j.company); if (isDayRate(j)) days += 1; };
   for (const lane of lanes) {
-    const best = pool.filter((j) => lane.ok(j) && !firms.has(j.company)).sort(lane.by)[0];
+    const best = pool.filter((j) => lane.ok(j) && !firms.has(j.company) && room(j)).sort(lane.by)[0];
     if (best) add(best, lane.why);
   }
-  const fill = (list, upTo) => { for (const j of list.sort(LANES[0].by)) if (picks.length < upTo && !firms.has(j.company)) add(j, j.score >= GOOD ? 'Strong match' : 'Worth a look'); };
+  const fill = (list, upTo) => { for (const j of list.sort(LANES[0].by)) if (picks.length < upTo && !firms.has(j.company) && room(j)) add(j, j.score >= GOOD ? 'Strong match' : 'Worth a look'); };
   fill(pool, MOST);
   fill(open, FEWEST);   // a quiet day: slightly weaker roles make up the row
   return picks;
@@ -44,9 +56,11 @@ export function joinPicks(saved, jobs, { skip = () => false, isRecruiter = () =>
   let row = saved.picks.filter((p) => job.has(p.id) && !skip(job.get(p.id)));
   const firms = () => new Set(row.map((p) => job.get(p.id).company)), gone = [], joined = [];
   const fresh = jobs.filter((j) => j.firstSeen === date && j.score >= good && !isRecruiter(j) && !skip(j) && !row.some((p) => p.id === j.id)).sort(by);
+  const dayCount = () => row.filter((p) => isDayRate(job.get(p.id))).length + joined.filter(isDayRate).length;
   let swaps = 3;
   for (const j of fresh) {
     if (firms().has(j.company) || joined.some((x) => x.company === j.company)) continue;
+    if (isDayRate(j) && dayCount() >= MOST_DAY_RATE) continue;
     if (row.length + joined.length >= most) {
       const weaker = row.filter((p) => job.get(p.id).score < j.score && (!seen.has(p.id) || swaps > 0)).sort((a, b) => seen.has(a.id) - seen.has(b.id) || job.get(a.id).score - job.get(b.id).score)[0];
       if (!weaker) continue;
@@ -58,7 +72,7 @@ export function joinPicks(saved, jobs, { skip = () => false, isRecruiter = () =>
   row = [...joined.map((j) => ({ id: j.id, why: 'New today' })), ...row];
   if (row.length < most) {                             // roles dealt with left room: the usual choice fills it
     const have = new Set(row.map((p) => p.id)), names = firms();
-    row.push(...choosePicks(jobs, { lanes, good, isRecruiter, skip: (j) => have.has(j.id) || names.has(j.company) || gone.includes(j.id) || skip(j) }).slice(0, most - row.length));
+    row.push(...choosePicks(jobs, { lanes, good, isRecruiter, dayRates: row.filter((p) => isDayRate(job.get(p.id))).length, skip: (j) => have.has(j.id) || names.has(j.company) || gone.includes(j.id) || skip(j) }).slice(0, most - row.length));
   }
   return { picks: row, joined: joined.length, gone };
 }
@@ -66,7 +80,7 @@ export function joinPicks(saved, jobs, { skip = () => false, isRecruiter = () =>
 // `day` may carry more after the date, such as a search. A new search the same day makes new picks without using the old ones up.
 export function picksFor(day, saved, jobs, opts = {}) {
   const { stamp = '' } = opts;                         // when the feed was made, so a fresh one is noticed
-  if (saved?.day === day && saved.picks?.length && saved.most === MOST) {
+  if (saved?.day === day && saved.picks?.length && saved.most === MOST && saved.dayMost === MOST_DAY_RATE) {
     if ((saved.stamp || '') === stamp) return saved;
     const old = new Set(saved.past), next = joinPicks(saved, jobs, { ...opts, skip: (j) => old.has(j.id) || opts.skip?.(j) });
     return { ...saved, stamp, picks: next.picks, joined: next.joined, past: [...saved.past, ...next.gone].slice(-320) };
@@ -75,7 +89,7 @@ export function picksFor(day, saved, jobs, opts = {}) {
   const past = [...(saved?.past || []), ...(sameDate ? [] : saved?.picks || []).map((p) => p.id)].slice(-320);
   const old = new Set(past);
   const picks = choosePicks(jobs, { ...opts, skip: (j) => old.has(j.id) || opts.skip?.(j) });
-  return { day, picks, past, most: MOST, stamp, seen: [] };
+  return { day, picks, past, most: MOST, dayMost: MOST_DAY_RATE, stamp, seen: [] };
 }
 
 const SAY = { 'Matches your roles': 'matches your search', 'In your region': 'in your area', 'Pay above your range': 'pays above your range', 'Core analyst title': 'core analyst role', 'Adjacent analyst title': 'close to analyst work', 'Entry-level title': 'entry level', 'Pay in your range': 'pay in your range', 'Pay above range, likely more senior': 'pays more, so likely more senior', 'North East': 'in the North East' };

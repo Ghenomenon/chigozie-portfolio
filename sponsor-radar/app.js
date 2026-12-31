@@ -5,6 +5,7 @@ import { picksFor, because, partOfDay, greeting, CV_LANE, SHARED_LANES } from '.
 import { rolePage, advertOf, opening } from '../jobs/scripts/role.mjs';
 import { peek } from '../jobs/scripts/peek.mjs';
 import { cvPanel, savedCv, searchWithCv, skillsIn, withCv } from '../jobs/scripts/cv.mjs';
+import { readable } from '../jobs/scripts/text.mjs';
 import { trackerSummary, dayKey } from '../jobs/scripts/progress.mjs';
 import { DEFAULT_PROFILE, collapseDuplicates, matchesProfile, scoreJob, belowSponsorThreshold, isRecruiter, isHardToSponsor, normalisePay, belowMinimumWage, explainFilters, familyOf, milesBetween, manualJob, guessFromUrl } from './scripts/lib.mjs';
 import { initApplySheet, showWriter } from './scripts/apply-sheet.mjs';
@@ -750,7 +751,7 @@ import { lanesFor, searchKey, closing, isNarrow } from './scripts/picks.mjs';
       const data = await res.json();
       changed = data.updated !== meta.updated;
       if (!changed && didFirstRender) return 'same';
-      feed = collapseDuplicates(data.jobs || []).map(normalisePay);
+      feed = collapseDuplicates((data.jobs || []).map(readable)).map(normalisePay);
       if (figures?.ok) thresholds = await figures.json();
       meta = data;
       match();

@@ -426,3 +426,31 @@ test('CV: the first pick is the role that asks for the most of its skills', asyn
   const picks = choosePicks([role('a', 5), role('b', 4.5, ['SQL', 'Excel', 'Power BI']), role('c', 5, ['SQL'])], { lanes: [CV_LANE, ...LANES] });
   assert.deepEqual(picks.slice(0, 2), [{ id: 'b', why: 'Best for your CV' }, { id: 'c', why: 'Strongest match' }]);
 });
+
+test('advert text: codes become the characters they stand for', async () => {
+  const { decodeCodes, readable } = await import('./text.mjs');
+  assert.equal(decodeCodes('&#163;30k &#43; bonus&#xa0;&amp; pension &amp;#163;5 &pound;2 R&D &madeup;'), '£30k + bonus & pension £5 £2 R&D &madeup;');
+  assert.equal(cleanText('<p>Up to &#163;90</p>'), 'Up to £90');
+  const job = { title: 'A', company: 'B', location: 'C', summary: 'plain' };
+  assert.equal(readable(job), job);
+  assert.equal(readable({ ...job, summary: '&#163;5' }).summary, '£5');
+});
+
+test('picks: contract day-rate roles take two cards at most, at the start and when new roles arrive', async () => {
+  const { choosePicks, joinPicks, isDayRate } = await import('./today.mjs');
+  const role = (id, over = {}) => ({ id, company: id, title: 'Analyst', score: 5, posted: '2026-12-30', reasons: [], ...over });
+  const day = (id, over = {}) => role(id, { salaryUnit: 'day', salaryMin: 180000, salaryMax: 180000, ...over });
+  const pool = [...Array.from({ length: 9 }, (_, i) => day(`d${i}`)), ...Array.from({ length: 9 }, (_, i) => role(`p${i}`, { score: 4 }))];
+  const count = (picks) => picks.filter((p) => p.id.startsWith('d')).length;
+  const picks = choosePicks(pool);
+  assert.equal(picks.length, 8);
+  assert.equal(count(picks), 2);
+  const late = [day('dnew', { firstSeen: '2026-12-31' }), day('dnew2', { firstSeen: '2026-12-31' })];
+  assert.equal(count(joinPicks({ day: '2026-12-31', picks, past: [], seen: [] }, [...pool, ...late]).picks), 2);
+  const few = joinPicks({ day: '2026-12-31', picks: picks.slice(0, 2), past: [], seen: [] }, [...pool, ...late]).picks;
+  assert.equal(few.length, 8);
+  assert.equal(count(few), 2);
+  assert.equal(isDayRate({ title: 'Data Analyst - Contract' }), true);
+  assert.equal(isDayRate({ title: 'Business Analyst', summary: '£500 per day, outside IR35' }), true);
+  for (const ok of [{ title: 'Data Analyst 12 Month Fixed Term Contract' }, { title: 'Contract Support Analyst' }, { title: 'Carer', salaryUnit: 'hour', summary: 'Sleep-ins £120 per day' }]) assert.equal(isDayRate(ok), false, ok.title);
+});

@@ -3,6 +3,8 @@
 
 // ---------- text helpers ----------
 
+import { decodeCodes } from '../../jobs/scripts/text.mjs';
+
 export function normCompany(name = '') {
   return String(name)
     .toLowerCase()
@@ -13,10 +15,9 @@ export function normCompany(name = '') {
 }
 
 export function cleanText(html = '') {
-  return String(html)
+  return decodeCodes(String(html)
     .replace(/<br\s*\/?>|<\/p>|<\/li>/gi, '\n')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#39;|&rsquo;/g, "'").replace(/&quot;/g, '"')
+    .replace(/<[^>]+>/g, ' '))
     .replace(/[ \t]+/g, ' ')
     .replace(/ ?\n ?/g, '\n')
     .replace(/\n{2,}/g, '\n')
@@ -89,30 +90,34 @@ export function isAgency(job) {
 // compare like with like. The original rate is kept in rateMin and rateMax for display.
 const ANNUALISE = { hour: 1950, day: 260, week: 52 };   // 37.5 hours a week, 52 weeks
 
-function unitFromText(text) {
-  const t = String(text || '').slice(0, 1800);
-  const money = String.raw`£\s?[\d][\d,.]*(?:\s?(?:k|-|to|–)\s?£?\s?[\d][\d,.]*)?`;
-  if (new RegExp(`${money}\\s*(?:per|an|a|/)\\s*(?:hour|hr)\\b`, 'i').test(t)) return 'hour';
-  if (new RegExp(`${money}\\s*(?:per|a|/)\\s*day\\b`, 'i').test(t)) return 'day';
-  if (new RegExp(`${money}\\s*(?:per|a|/)\\s*week\\b`, 'i').test(t)) return 'week';
-  return null;
+// Every "£90 per day" in the advert, as { amounts, unit }.
+function ratesInText(text) {
+  const said = /£\s?(\d[\d,.]*)(?:\s?(?:k|-|to|–)\s?£?\s?(\d[\d,.]*))?\s*(?:per|an|a|\/)\s*(hour|hr|day|week)\b/gi;
+  const num = (t) => Number(String(t || '').replace(/,/g, '').replace(/\.$/, ''));
+  return [...decodeCodes(text).slice(0, 1800).matchAll(said)].map((m) => ({ amounts: [num(m[1]), num(m[2])].filter(Boolean), unit: m[3].toLowerCase() === 'hr' ? 'hour' : m[3].toLowerCase() }));
 }
+// The wording beside the job's own figure decides. Failing that, any rate in the advert, by the hour first.
+function unitSaid(text, figures, { exact = false } = {}) {
+  const rates = ratesInText(text), own = rates.find((r) => r.amounts.some((a) => figures.includes(a)));
+  return own?.unit || (exact ? null : ['hour', 'day', 'week'].find((u) => rates.some((r) => r.unit === u))) || null;
+}
+const DEAR_HOUR = 50;   // with no wording to go by, £50 or more is read as a day, because hourly pay that high is rare
 
+function asYearly(job, unit, lo, hi) {
+  const f = ANNUALISE[unit];
+  return { ...job, salaryUnit: unit, rateMin: lo || null, rateMax: hi || null, salaryMin: lo ? Math.round(lo * f) : null, salaryMax: hi ? Math.round(hi * f) : null };
+}
 export function normalisePay(job) {
-  if (job.salaryUnit !== undefined) return job;           // already done
+  if (job.salaryUnit !== undefined) {                     // already done, but put right if the advert says otherwise
+    const lo = job.rateMin, hi = job.rateMax, top = hi || lo;
+    if (!top || !ANNUALISE[job.salaryUnit]) return job;
+    const unit = unitSaid(job.summary, [lo, hi], { exact: true }) || (job.salaryUnit === 'hour' && top >= DEAR_HOUR && !unitSaid(job.summary, []) ? 'day' : job.salaryUnit);
+    return unit === job.salaryUnit ? job : asYearly(job, unit, lo, hi);
+  }
   const top = job.salaryMax || job.salaryMin;
   if (!top) return { ...job, salaryUnit: null };
-  const unit = top >= 1000 ? 'year' : (unitFromText(job.summary) || (top < 100 ? 'hour' : 'day'));
-  if (unit === 'year') return { ...job, salaryUnit: 'year' };
-  const f = ANNUALISE[unit];
-  return {
-    ...job,
-    salaryUnit: unit,
-    rateMin: job.salaryMin || null,
-    rateMax: job.salaryMax || null,
-    salaryMin: job.salaryMin ? Math.round(job.salaryMin * f) : null,
-    salaryMax: job.salaryMax ? Math.round(job.salaryMax * f) : null,
-  };
+  if (top >= 1000) return { ...job, salaryUnit: 'year' };
+  return asYearly(job, unitSaid(job.summary, [job.salaryMin, job.salaryMax]) || (top < DEAR_HOUR ? 'hour' : 'day'), job.salaryMin, job.salaryMax);
 }
 
 // ---------- pay as advertised ----------

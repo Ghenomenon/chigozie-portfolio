@@ -1,5 +1,7 @@
 // Shared logic for the daily job fetch. No network calls here, so it is easy to test.
 
+import { decodeCodes } from './text.mjs';
+
 export function normCompany(name = '') {
   return String(name)
     .toLowerCase()
@@ -10,10 +12,9 @@ export function normCompany(name = '') {
 }
 
 export function cleanText(html = '') {
-  return String(html)
+  return decodeCodes(String(html)
     .replace(/<br\s*\/?>|<\/p>|<\/li>/gi, '\n')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#39;|&rsquo;/g, "'").replace(/&quot;/g, '"')
+    .replace(/<[^>]+>/g, ' '))
     .replace(/[ \t]+/g, ' ')
     .replace(/ ?\n ?/g, '\n')
     .replace(/\n{2,}/g, '\n')

@@ -256,6 +256,22 @@ test('the advert wording decides the unit when the number could be a day or a we
   assert.equal(normalisePay({ salaryMin: 450, salaryMax: 450, summary: 'Hours: 37.5 per week' }).salaryUnit, 'day', 'hours per week is not a pay rate');
 });
 
+test('a pound sign sent as a code is still read, so £90 per day is not £90 an hour', () => {
+  const summary = 'YOU WILL EARN UP TO &#163;90 PER DAY!';
+  assert.equal(normalisePay({ salaryMin: 90, salaryMax: 90, summary }).salaryUnit, 'day');
+  const stored = normalisePay({ salaryUnit: 'hour', rateMin: 90, rateMax: 90, salaryMin: 175500, salaryMax: 175500, summary });
+  assert.deepEqual([stored.salaryUnit, stored.salaryMax], ['day', 23400], 'a record saved with the wrong unit is put right');
+  assert.deepEqual(normalisePay(stored), stored);
+});
+
+test('the rate beside the job\'s own figure wins, and a high figure with no wording is a day', () => {
+  assert.equal(normalisePay({ salaryMin: 120, salaryMax: 120, summary: 'Overtime at £20 per hour. Pay is £120 per day.' }).salaryUnit, 'day');
+  assert.equal(normalisePay({ salaryMin: 90, salaryMax: 90, summary: '' }).salaryUnit, 'day');
+  assert.equal(normalisePay({ salaryMin: 75, salaryMax: 75, summary: '£75 per hour' }).salaryUnit, 'hour');
+  const said = { salaryUnit: 'hour', rateMin: 14, rateMax: 14, salaryMin: 27300, salaryMax: 27300, summary: 'Sleep-ins paid at £60 per day' };
+  assert.equal(normalisePay(said), said, 'a rate for something else does not change the job');
+});
+
 test('normalising twice changes nothing', () => {
   const once = normalisePay({ salaryMin: 14, salaryMax: 17, summary: '' });
   assert.deepEqual(normalisePay(once), once);
