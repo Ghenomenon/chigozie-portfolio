@@ -11,9 +11,7 @@ Business and Commercial Analyst with nearly four years of operational analytics 
 ## Skills
 
 **Business analysis:** stakeholder engagement, requirements gathering, as-is and to-be process mapping, gap analysis, root cause analysis, process improvement, MoSCoW prioritisation, user stories, acceptance criteria, UAT scenarios, business cases
-
 **Commercial analysis:** pricing, margin and profitability analysis, cost modelling, scenario and sensitivity analysis, sales performance reporting, KPI tracking, forecasting, commercial recommendations
-
 **Data analysis and BI:** Power BI (DAX, Power Query, dashboards), SQL (SQL Server, SQLite), Excel (VLOOKUP, XLOOKUP, pivot tables, SUMIFS, conditional formatting, charts), Python (pandas, scikit-learn), R, Tableau, SAP ERP reporting, data modelling, data quality checks, data visualisation, statistical testing, regression and classification models
 
 ## Professional Experience
@@ -33,7 +31,8 @@ Nov 2023 – Jun 2025
 ### Branch & Logistics Coordinator (Operations and Data Analysis) · P.N. Igweh Merchants, Nigeria
 Jan 2020 – Oct 2023
 
-- Introduced regular stock reconciliation, updated picking and dispatch, and analysed routes and deliveries
+- Planned daily supply and routes for four vending drivers, and negotiated loading times with the regional distributor to end long queues
+- Found three points where stock went missing, introduced signed counts at loading and return, matched each load to sales and returns, and ran at least 15 random spot checks a week
 - Branch tracking reported relative changes of 15% fewer stock discrepancies, 10% more orders processed per day, a 12% higher on-time delivery rate and 8% lower logistics costs
 - Gathered requirements from suppliers, managers and warehouse staff and built KPI reports for stock and delivery performance
 - Analysed stock and delivery data in Microsoft Excel using VLOOKUP and XLOOKUP and descriptive statistics (mean, median, percentiles), with pivot tables, SUMIFS, conditional formatting and charts for reporting
@@ -52,6 +51,7 @@ Jan 2015 – Apr 2017
 - Grew territory sales by about 15% a year, opening 30+ new outlets in 12 months
 - Tracked sales KPIs to prioritise underperforming accounts, improving their sales by 10–12%
 - Used SAP ERP for weekly sales reporting and KPI review; supported forecasting, market intelligence and customer and distributor relationships
+Case study: territory sales growth (https://chigozie-nkwopara.netlify.app/sales-territory-case-study)
 
 ### Senior Sales Officer · Consolidated Breweries Plc (Heineken)
 Mar 2013 – Dec 2014

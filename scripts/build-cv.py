@@ -31,6 +31,8 @@ class CvParser(HTMLParser):
         self.kind = None
         self.buf = []
         self.link_depth = 0
+        self.line = False  # a cv-line: its items are separated by dots in the PDF, by spacing on the page
+        self.items = 0
 
     def _flush(self):
         if self.kind is not None:
@@ -39,7 +41,13 @@ class CvParser(HTMLParser):
             text = re.sub(r'\s*<br/>\s*', '<br/>', text)
             if text:
                 self.blocks.append((self.kind, text))
-        self.kind, self.buf = None, []
+        self.kind, self.buf, self.line, self.items = None, [], False, 0
+
+    def _item(self):
+        """Separate the items of a cv-line. In the contact line, email and phone keep a line of their own."""
+        if self.items:
+            self.buf.append('<br/>' if self.kind == 'contact' and self.items == 2 else ' · ')
+        self.items += 1
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -73,9 +81,14 @@ class CvParser(HTMLParser):
                 self.kind = 'contact'
             else:
                 self.kind = 'p'
+            self.line = 'cv-line' in cls
+        elif tag == 'span' and self.line:
+            self._item()
         elif tag == 'b' and self.kind:
             self.buf.append('<b>')
         elif tag == 'a' and self.kind and a.get('href'):
+            if self.line:
+                self._item()
             self.buf.append('<a href="%s">' % escape(a['href'], quote=True))
         elif tag == 'br' and self.kind:
             self.buf.append('<br/>')

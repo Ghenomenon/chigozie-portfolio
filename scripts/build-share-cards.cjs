@@ -11,7 +11,7 @@ const img = (f) => 'file://' + path.join(ROOT, 'assets', f);
 const cards = [
   { slug: 'home', eyebrow: 'Business & Commercial Analyst', title: 'Business and commercial analysis for sales and operations',
     sub: 'Excel, SQL, Power BI and Python case studies with stated limits.',
-    tiles: [['15%', 'fewer stock discrepancies'], ['12%', 'higher on-time delivery rate'], ['7', 'case studies'], ['UK', 'right to work']] },
+    tiles: [['15%', 'fewer stock discrepancies'], ['12%', 'higher on-time delivery rate'], ['8', 'case studies'], ['UK', 'right to work']] },
   { slug: 'tools', eyebrow: 'Tools I built', title: 'Data tools and automation',
     sub: 'Two job search apps on scheduled data feeds, and a hybrid engine simulator.',
     tiles: [['Daily', 'data feeds'], ['0 to 5', 'fit score for each job'], ['2', 'phone apps'], ['1', 'engine simulator']] },
@@ -21,6 +21,9 @@ const cards = [
   { slug: 'pricing-cost', eyebrow: 'Case study, Pricing and cost', title: 'Pricing, margin and profitability analysis',
     sub: 'Electronics brings 43% of revenue but 28% of estimated contribution.',
     tiles: [['43%', 'electronics share of revenue'], ['28%', 'electronics share of contribution'], ['240', 'orders, public sample data'], ['10,000', 'cost scenarios tested']] },
+  { slug: 'sales-territory', eyebrow: 'Case study, Work experience', title: 'Territory sales growth',
+    sub: 'Brewery sales across 200+ outlets, 2015 to 2017.',
+    tiles: [['About 15%', 'higher territory sales a year'], ['95–110%', 'of monthly targets'], ['30+', 'new outlets in 12 months'], ['200+', 'outlets managed']] },
   { slug: 'usaid', eyebrow: 'Case study, Supply chain', title: 'Supply chain delivery performance analysis',
     sub: '10,324 USAID shipments across 43 countries. Late rate by fulfilment route.',
     tiles: [['17.2%', 'late from regional distribution centres'], ['5.3%', 'late direct from the vendor'], ['10,324', 'shipments, public data'], ['43', 'countries']] },

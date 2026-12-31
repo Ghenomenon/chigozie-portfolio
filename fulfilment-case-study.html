@@ -19,7 +19,7 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <script>(function(d){d.classList.add("js");try{var t=localStorage.getItem("theme");d.dataset.theme=t||"light"}catch(e){}if("IntersectionObserver" in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("move")})(document.documentElement)</script>
 <link rel="preload" href="/assets/fonts/hanken-grotesk-wght.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/newsreader-opsz-wght.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/theme.css?v=16"><link rel="stylesheet" href="/assets/inner-theme.css?v=14">
-<script src="/assets/site.js?v=12" defer></script><script src="/assets/cases.js?v=2" defer></script><script src="/assets/process-map.js?v=7" defer></script>
+<script src="/assets/site.js?v=12" defer></script><script src="/assets/cases.js?v=3" defer></script><script src="/assets/process-map.js?v=8" defer></script>
 <link rel="stylesheet" href="/assets/process-map.css?v=6">
 </head>
 <body>
@@ -47,7 +47,7 @@
 <details class="fold sec glass"><summary><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-users"></use></svg><h2>Business problem and stakeholders</h2><span class="chev"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-chevron-down"></use></svg></span></summary>
 <div class="body"><p>Four drivers collected stock from a regional distributor and took it straight to the market. Items went missing along the way, and long loading queues cost selling time.</p><table><tr><th>Stakeholder</th><th>Need</th></tr><tr><td>Branch manager</td><td>Reliable stock and delivery KPIs for decisions.</td></tr><tr><td>Vending drivers</td><td>A set loading time, a planned route and a van that is ready.</td></tr><tr><td>P.N. Igweh team</td><td>A count they can trust at every handover.</td></tr><tr><td>Regional distributor</td><td>An agreed loading plan and a clear record of what was collected.</td></tr><tr><td>Customers</td><td>Stock on time, and an easy way to give feedback.</td></tr></table></div></details>
 <details class="fold sec glass" open=""><summary><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-workflow"></use></svg><h2>Process mapping: as-is and to-be</h2><span class="chev"><svg aria-hidden="true" class="ic"><use href="/assets/icons.svg#i-chevron-down"></use></svg></span></summary>
-<div class="body"><p>I ran the branch’s daily supply: the vending drivers, their routes, the vans and the reports. Stock went straight from the distributor to the market, and could go missing at three points. These maps show each one, and how I closed it. I rebuilt them for this portfolio.</p>
+<div class="body"><p>I ran the branch’s daily supply, from the distributor to the market. I rebuilt these two maps for this portfolio.</p>
 <section id="process-map" aria-label="Process map">
 <div class="pm-bar" hidden><div class="pm-pick" role="radiogroup" aria-label="Process map"><label><input type="radio" name="pm-map" value="was" checked><span>Before (as-is)</span></label><label><input type="radio" name="pm-map" value="now"><span>After (to-be)</span></label></div></div>
 <p class="pm-say" id="pm-say" role="status"></p>
@@ -55,7 +55,7 @@
 </section>
 <h3>What the new process changes</h3>
 <table class="pm-diff"><tr><th scope="col">Question</th><th scope="col">As-is</th><th scope="col">To-be</th></tr>
-<tr><td>Where can stock go missing unseen?</td><td>3 points</td><td>None. Each point has a count</td></tr>
+<tr><td>Where can stock go missing unseen?</td><td>3 points</td><td>Only on the road, and the return count shows it</td></tr>
 <tr><td>When is a loss noticed?</td><td>After the vans are back</td><td>At the next count</td></tr>
 <tr><td>Can anyone say where it happened?</td><td>No</td><td>Yes. The last signed count shows it</td></tr>
 <tr><td>How is a signed count tested?</td><td>There was no signed count</td><td>At least 15 random spot checks a week, plus warehouse audits</td></tr><tr><td>Who answers for it?</td><td>No one is named</td><td>The driver of that van</td></tr>

@@ -86,7 +86,7 @@
   const icon = (n) => `<svg class="ic"><use href="${$('.lanes use').getAttribute('href').split('#')[0]}#i-${n}"/></svg>`;
   all('.field').forEach((f) => { $('.token', f).replaceWith(...VANS.map((n) => { const t = document.createElement('i'); t.className = `token van${n}`; t.setAttribute('aria-hidden', 'true'); t.innerHTML = `${icon('truck')}<b></b><b></b><b></b>`; return t; })); });
   CHECKS.forEach((id) => document.getElementById(id).firstElementChild.insertAdjacentHTML('beforeend', '<svg class="stamp" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" pathLength="1"/><path d="m7.5 12.4 3 3 6-6.4" pathLength="1"/></svg>'));
-  let live = false, paused = false, inView = false, pinned = false;
+  let live = false, paused = false, inView = false, pinned = false, chosen = false;
   const held = () => paused || !inView || document.hidden;
   function stop() {
     run += 1; live = paused = false; root.classList.remove('running', 'held');
@@ -113,6 +113,7 @@
       }
       if (!await free('office', n)) return;
       for (let day = 0; mine === run; day += 1) {
+        if (n === 1 && day === 1 && state.map === 'was' && !chosen && !still.matches) { const r = $('[name=pm-map][value=now]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); return; }
         const lost = plan(day)[n], loses = !!lost, path = all4.filter((id) => id !== 'b8' || loses);
         put(lines[state.map].office); van.classList.remove('empty', 'dropped', 'left'); van.classList.add('on', 'parked', 'loading'); lot.className = `wait on van${n}`;
         if (!await over(STOP, mine) || !await free(path[0], n)) return;
@@ -135,7 +136,7 @@
   }
   function choose() { all('.board').forEach((b) => { if (b.dataset.map === state.map) delete b.dataset.off; else b.dataset.off = ''; }); stop(); wire(state.map); show(wide.matches ? document.getElementById(state.map === 'was' ? 'a3' : 'b3') : null); say(); }
   const play = () => { seen = true; if (!still.matches) go(); };
-  all('[name=pm-map]').forEach((r) => r.addEventListener('change', () => { state.map = r.value; if (open) show(null); choose(); play(); }));
+  all('[name=pm-map]').forEach((r) => r.addEventListener('change', () => { chosen = true; state.map = r.value; if (open) show(null); choose(); play(); }));
   $('.pm-bar').hidden = false;
   all('input[type=radio]').forEach((r) => { r.checked = r.value === state.map; });
   choose();
