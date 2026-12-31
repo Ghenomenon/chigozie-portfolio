@@ -8,14 +8,17 @@ const MOST = 8, FEWEST = 5;
 const floor = (j) => j.salaryMin || j.salaryMax || 0;
 const has = (j, r) => (j.reasons || []).includes(r);
 const newer = (a, b) => (b.posted > a.posted ? 1 : b.posted < a.posted ? -1 : 0);
+const shared = (j) => j.fits?.length || 0;             // skills the advert and the CV have in common
 // Reasons both apps share, after the main three.
 export const SHARED_LANES = [
-  { why: 'Close to home', ok: (j) => has(j, 'North East') || has(j, 'In your region'), by: (a, b) => b.score - a.score || newer(a, b) },
-  { why: 'Some home working', ok: (j) => j.workMode === 'remote' || j.workMode === 'hybrid', by: (a, b) => b.score - a.score || newer(a, b) },
-  { why: 'Good way in', ok: (j) => has(j, 'Entry-level title'), by: (a, b) => b.score - a.score || newer(a, b) },
+  { why: 'Close to home', ok: (j) => has(j, 'North East') || has(j, 'In your region'), by: (a, b) => b.score - a.score || shared(b) - shared(a) || newer(a, b) },
+  { why: 'Some home working', ok: (j) => j.workMode === 'remote' || j.workMode === 'hybrid', by: (a, b) => b.score - a.score || shared(b) - shared(a) || newer(a, b) },
+  { why: 'Good way in', ok: (j) => has(j, 'Entry-level title'), by: (a, b) => b.score - a.score || shared(b) - shared(a) || newer(a, b) },
 ];
+// With a CV, the first card is the role that asks for the most of its skills.
+export const CV_LANE = { why: 'Best for your CV', ok: (j) => shared(j) >= 2, by: (a, b) => shared(b) - shared(a) || b.score - a.score || newer(a, b) };
 export const LANES = [
-  { why: 'Strongest match', ok: () => true, by: (a, b) => b.score - a.score || newer(a, b) },
+  { why: 'Strongest match', ok: () => true, by: (a, b) => b.score - a.score || shared(b) - shared(a) || newer(a, b) },
   { why: 'Best starting pay', ok: (j) => has(j, 'Pay in your range'), by: (a, b) => floor(b) - floor(a) || b.score - a.score },
   { why: 'Fresh in', ok: () => true, by: (a, b) => newer(a, b) || b.score - a.score },
   ...SHARED_LANES,
@@ -78,7 +81,8 @@ export function picksFor(day, saved, jobs, opts = {}) {
 const SAY = { 'Matches your roles': 'matches your search', 'In your region': 'in your area', 'Pay above your range': 'pays above your range', 'Core analyst title': 'core analyst role', 'Adjacent analyst title': 'close to analyst work', 'Entry-level title': 'entry level', 'Pay in your range': 'pay in your range', 'Pay above range, likely more senior': 'pays more, so likely more senior', 'North East': 'in the North East' };
 export function because(j) {
   const line = (j.reasons || []).map((r) => SAY[r]).filter(Boolean).join(', ');
-  return line ? `${line[0].toUpperCase()}${line.slice(1)}.` : '';
+  const cv = j.fits?.length ? `Matches your CV: ${j.fits.slice(0, 2).join(', ')}.` : '';
+  return [cv, line && `${line[0].toUpperCase()}${line.slice(1)}.`].filter(Boolean).join(' ');
 }
 
 // The line above the picks. It greets the person by the first name they gave.

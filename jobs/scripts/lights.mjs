@@ -109,8 +109,8 @@ export function lights(root) {
       const t0 = performance.now();
       const run = (now) => {
         const t = Math.min(1, Math.max(0, now - t0) / ms), p = ease(t);
-        view = { ...flight(from, to, t), town: to.town, fx: from.fx + (to.fx - from.fx) * p, fy: from.fy + (to.fy - from.fy) * p };
-        heat = Math.max(0, (t - .7) / .3);     // the light comes on as the camera arrives
+        view = { ...flight(from, to, t), town: t < .16 ? from.town : to.town, fx: from.fx + (to.fx - from.fx) * p, fy: from.fy + (to.fy - from.fy) * p };
+        heat = t < .16 ? 1 - t / .16 : Math.max(0, (t - .7) / .3);     // the old light fades as the camera leaves, the new one comes on as it arrives
         draw();
         if (t < 1) frame = requestAnimationFrame(run); else { view = to; heat = 1; draw(); }
       };

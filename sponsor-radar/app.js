@@ -1,9 +1,10 @@
 import { desk, el, moving, chevron, icon, announce, countTo, flip, toast, openMenu, dismissMenu, glide, setFold, holdButton, namePill, rollTo, fault, busy, copied, shrinkingHeader, pullToRefresh, canGrow, grow } from '../jobs/scripts/ui.mjs';
 import { payControl, payFits, payLabel, isOpen } from '../jobs/scripts/pay.mjs';
 import { drawMap, townOf } from '../jobs/scripts/map.mjs';
-import { picksFor, because, partOfDay, greeting, SHARED_LANES } from '../jobs/scripts/today.mjs';
+import { picksFor, because, partOfDay, greeting, CV_LANE, SHARED_LANES } from '../jobs/scripts/today.mjs';
 import { rolePage, advertOf, opening } from '../jobs/scripts/role.mjs';
 import { peek } from '../jobs/scripts/peek.mjs';
+import { cvPanel, savedCv, searchWithCv, skillsIn, withCv } from '../jobs/scripts/cv.mjs';
 import { trackerSummary, dayKey } from '../jobs/scripts/progress.mjs';
 import { DEFAULT_PROFILE, collapseDuplicates, matchesProfile, scoreJob, belowSponsorThreshold, isRecruiter, isHardToSponsor, normalisePay, belowMinimumWage, explainFilters, familyOf, milesBetween, manualJob, guessFromUrl } from './scripts/lib.mjs';
 import { initApplySheet, showWriter } from './scripts/apply-sheet.mjs';
@@ -42,8 +43,8 @@ import { lanesFor, searchKey, closing, isNarrow } from './scripts/picks.mjs';
 
   // The feed, cut down to this person's search and scored against it.
   function match() {
-    const p = profileOf();
-    jobs = feed.filter((j) => matchesProfile(j, p)).map((j) => ({ ...j, ...scoreJob(j, p, thresholds) }));
+    const p = profileOf(), mine = skillsIn(getCv());
+    jobs = feed.filter((j) => matchesProfile(j, p)).map((j) => withCv({ ...j, ...scoreJob(j, p, thresholds) }, mine));
     payUi?.draw(jobs);
   }
 
@@ -290,8 +291,8 @@ import { lanesFor, searchKey, closing, isNarrow } from './scripts/picks.mjs';
     if (!feed.length) return;
     const saved = store.get('sr.picks', null);
     const p = profileOf();
-    const now = picksFor(`${dayKey()} ${searchKey(p)}`, saved, jobs, { skip: (j) => Boolean(tracker[j.id]) || isNarrow(j), isRecruiter, lanes: [...lanesFor(p, thresholds), ...SHARED_LANES], good: p.roles.length ? 3 : 2.5, stamp: meta.updated });
-    const arrived = now !== saved && now.day === saved?.day && now.joined > 0;
+    const now = picksFor(`${dayKey()} ${searchKey(p)}${cvPart()}`, saved, jobs, { skip: (j) => Boolean(tracker[j.id]) || isNarrow(j), isRecruiter, lanes: [...(jobs.some((j) => j.fits) ? [CV_LANE] : []), ...lanesFor(p, thresholds), ...SHARED_LANES], good: p.roles.length ? 3 : 2.5, stamp: meta.updated });
+    const arrived = now !== saved && (now.day !== saved?.day || now.joined > 0);   // new picks start from the first card
     if (now !== saved) store.set('sr.picks', now);
     picks = now.picks.map((p) => ({ ...p, job: jobs.find((j) => j.id === p.id) })).filter((p) => p.job);
     const left = picksLeft();
@@ -414,7 +415,7 @@ import { lanesFor, searchKey, closing, isNarrow } from './scripts/picks.mjs';
   let pickedPlace = null;
   const topPay = (j) => j.salaryMax || j.salaryMin || 0;
   const SORTS = {
-    fit: { label: 'Best fit', by: (a, b) => (b.score ?? 0) - (a.score ?? 0) || (b.posted > a.posted ? 1 : b.posted < a.posted ? -1 : 0) },
+    fit: { label: 'Best fit', by: (a, b) => (b.score ?? 0) - (a.score ?? 0) || (b.fits?.length || 0) - (a.fits?.length || 0) || (b.posted > a.posted ? 1 : b.posted < a.posted ? -1 : 0) },
     new: { label: 'Newest', by: (a, b) => (b.posted > a.posted ? 1 : b.posted < a.posted ? -1 : 0) || (b.score ?? 0) - (a.score ?? 0) },
     pay: { label: 'Highest pay', by: (a, b) => topPay(b) - topPay(a) || (b.score ?? 0) - (a.score ?? 0) },
     near: { label: 'Nearest', by: (a, b) => distanceOf(a) - distanceOf(b) || (b.score ?? 0) - (a.score ?? 0) },
@@ -796,7 +797,9 @@ import { lanesFor, searchKey, closing, isNarrow } from './scripts/picks.mjs';
   }
 
   // ---------- Apply flow ----------
-  const getCv = () => store.get('sr.cv', '') || '';
+  const getCv = () => savedCv('sr.cv')?.text || '';
+  // A saved CV with different skills brings new picks the same day.
+  const cvPart = () => { const cv = savedCv('sr.cv'); return cv?.stamp ? ` cv:${skillsIn(cv.text).join('|')}` : ''; };
 
   // The sheet lives in scripts/apply-sheet.mjs, shared with Job Radar. There is no API key here, so documents are written through copy and paste.
   showWriter('sr');
@@ -835,23 +838,8 @@ import { lanesFor, searchKey, closing, isNarrow } from './scripts/picks.mjs';
     grow(sheet.open ? null : from, () => openSheet({ ...j, summary: advertOf(j) }), () => sheet);
   }
 
-  // CV editor in Settings
-  const cvValue = () => { $('val-cv').textContent = getCv() ? 'Saved' : 'None yet'; };
-  async function loadCvHint() {
-    let hint = 'Paste your CV here';
-    try { const r = await fetch('cv.md', { cache: 'no-cache' }); if (r.ok) hint = await r.text(); } catch { /* offline */ }
-    $('cv-text').value = getCv();
-    $('cv-text').placeholder = hint;
-    cvValue();
-  }
-  $('cv-save').addEventListener('click', () => { store.set('sr.cv', $('cv-text').value); cvValue(); toast('CV saved on this device'); });
-  holdButton($('cv-clear'), () => {
-    const mine = getCv(), typed = $('cv-text').value;
-    try { localStorage.removeItem('sr.cv'); } catch { /* ignore */ }
-    $('cv-text').value = '';
-    cvValue();
-    toast('CV removed from this device', { countdown: true, undone: 'Your CV is back', undo: () => { if (mine) store.set('sr.cv', mine); $('cv-text').value = typed; cvValue(); } });
-  }, 'Remove your CV from this device?');
+  // CV in Settings: attach a file or paste the text. Scores and picks follow the skills in it.
+  const cvUi = cvPanel({ own: 'sr.cv', toast, busy, search: (text) => searchWithCv({ text, load, roles: () => feed, match, matched: () => jobs.filter((j) => j.fits).length, home: () => { limits.all = FIRST; render(); show('today'); $('picks-head').focus({ preventScroll: true }); } }), changed: () => { match(); if (didFirstRender) render(); } });
 
   // ---------- appearance: match the phone, or choose light or dark ----------
   // The saved value is a plain string, because the script in the page head reads it before anything else runs.
@@ -951,7 +939,7 @@ import { lanesFor, searchKey, closing, isNarrow } from './scripts/picks.mjs';
   scope = certificate($('radar'), $('when'), () => renderPicks());
   shrinkingHeader($('top'));
   pullToRefresh(document.querySelector('main'), refresh);
-  loadCvHint();
+  cvUi.draw();
   if (near.on) loadPlaces().then(() => locate({ quiet: true })).then(() => render());   // refreshes the position quietly on each open
   load().then(() => { show('today'); if (!profile) openSetup(); else takeSharedLink(); });
 })();

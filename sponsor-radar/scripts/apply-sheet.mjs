@@ -7,6 +7,7 @@
 // calls Claude directly. Without a writer, the sheet uses copy and paste with claude.ai.
 
 import { docsPrompt, splitDocs, mdToHtml, keywordsIn, addToSkills, keywordsPrompt } from './lib.mjs';
+import { olderCv, stampOf } from '../../jobs/scripts/cv.mjs';
 
 // The document writer is a personal feature, so it stays hidden from visitors. It shows on a device that already
 // uses it (a saved key, CV or documents), or after opening the app once with ?writer=on. ?writer=off hides it again.
@@ -16,7 +17,7 @@ export function showWriter(prefix) {
     const flag = new URLSearchParams(location.search).get('writer');
     if (flag === 'on' || flag === 'off') localStorage.setItem(`${prefix}.writer`, flag);
     const saved = localStorage.getItem(`${prefix}.writer`);
-    const used = ['apikey', 'cv', 'docs'].some((k) => { const v = localStorage.getItem(`${prefix}.${k}`); return v && v !== '{}' && v !== '""'; });
+    const used = [`${prefix}.apikey`, `${prefix}.cv`, `${prefix}.docs`, 'radar.cv'].some((k) => { const v = localStorage.getItem(k); return v && v !== '{}' && v !== '""'; });
     on = saved === 'on' || (saved !== 'off' && used);
   } catch { /* private mode */ }
   for (const el of document.querySelectorAll('[data-writer]')) el.hidden = !on;
@@ -94,7 +95,7 @@ export function initApplySheet(hooks) {
     $('row-advert').textContent = chars || shots.length
       ? [chars ? `${chars.toLocaleString('en-GB')} characters` : null, shots.length ? `${shots.length} screenshot${shots.length > 1 ? 's' : ''}` : null].filter(Boolean).join(' · ')
       : 'Not read yet';
-    $('row-docs').textContent = docs.cv ? `Written${docs.updated ? ` ${docs.updated}` : ''}. Tap to read and edit` : 'Not written yet';
+    $('row-docs').textContent = docs.cv ? (olderCv(docs, getCv()) ? 'Written from an earlier CV. Write again to update' : `Written${docs.updated ? ` ${docs.updated}` : ''}. Tap to read and edit`) : 'Not written yet';
     const when = appliedOn(job);
     $('row-send').textContent = when ? `Applied on ${when}` : 'Not applied yet';
     const marks = { advert: chars || shots.length, docs: docs.cv, send: when };
@@ -256,6 +257,7 @@ export function initApplySheet(hooks) {
     showKeywords();
     const has = Boolean(docs.cv || docs.letter);
     $('doc-area').hidden = !has;
+    if (has && olderCv(docs, getCv()) && !$('doc-note').textContent) $('doc-note').textContent = 'Written from an earlier CV. Write them again to use your new one.';
     $('docs-empty').hidden = has;
     const lines = (docs.check || '').split('\n').map((l) => l.replace(/^\s*[-*•]\s*/, '').trim()).filter(Boolean);
     $('row-check-li').hidden = !lines.length;
@@ -297,6 +299,7 @@ export function initApplySheet(hooks) {
     docs = keepKeywords
       ? { ...parts, keywords: docs.keywords, chosen: docs.chosen, check: parts.check || docs.check }
       : { ...parts, chosen: null };
+    docs.from = stampOf(getCv());          // so a later CV can mark these as out of date
     rewriting = false;
     pendingPrompt = null;
     docTab = 'cv';

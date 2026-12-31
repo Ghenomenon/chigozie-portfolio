@@ -1,10 +1,11 @@
 import { desk, el, moving, chevron, icon, announce, countTo, flip, toast, openMenu, dismissMenu, glide, setFold, holdButton, namePill, rollTo, fault, busy, copied, shrinkingHeader, pullToRefresh, canGrow, grow } from './scripts/ui.mjs';
 import { payControl, payFits, payLabel, isOpen } from './scripts/pay.mjs';
 import { drawMap, townOf } from './scripts/map.mjs';
-import { picksFor, because, partOfDay, greeting, nameFromCv, radar } from './scripts/today.mjs';
+import { picksFor, because, partOfDay, greeting, CV_LANE, LANES, nameFromCv, radar } from './scripts/today.mjs';
 import { rolePage, advertOf, opening } from './scripts/role.mjs';
 import { peek } from './scripts/peek.mjs';
 import { lights } from './scripts/lights.mjs';
+import { cvPanel, isCleared, savedCv, searchWithCv, skillsIn, withCv } from './scripts/cv.mjs';
 import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
 
 (() => {
@@ -19,7 +20,8 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     },
   };
 
-  let jobs = [];
+  let jobs = [];                        // the feed, scored again with the skills in this person's CV
+  let feed = [];
   let meta = {};
   let tracker = store.get('jr.tracker', {});   // id -> { status, note, job snapshot }
   let seen = new Set(store.get('jr.seen', []));
@@ -271,8 +273,8 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   function renderPicks() {
     if (!jobs.length) return;
     const saved = store.get('jr.picks', null);
-    const now = picksFor(dayKey(), saved, jobs, { skip: (j) => Boolean(tracker[j.id]), isRecruiter, stamp: meta.updated });
-    const arrived = now !== saved && now.day === saved?.day && now.joined > 0;
+    const now = picksFor(pickDay(), saved, jobs, { skip: (j) => Boolean(tracker[j.id]), isRecruiter, lanes: jobs.some((j) => j.fits) ? [CV_LANE, ...LANES] : LANES, stamp: meta.updated });
+    const arrived = now !== saved && (now.day !== saved?.day || now.joined > 0);   // new picks start from the first card
     if (now !== saved) store.set('jr.picks', now);
     picks = now.picks.map((p) => ({ ...p, job: jobs.find((j) => j.id === p.id) })).filter((p) => p.job);
     const left = picksLeft();
@@ -395,7 +397,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   let pickedPlace = null;
   const topPay = (j) => j.salaryMax || j.salaryMin || 0;
   const SORTS = {
-    fit: { label: 'Best fit', by: (a, b) => (b.score ?? 0) - (a.score ?? 0) || (b.posted > a.posted ? 1 : b.posted < a.posted ? -1 : 0) },
+    fit: { label: 'Best fit', by: (a, b) => (b.score ?? 0) - (a.score ?? 0) || (b.fits?.length || 0) - (a.fits?.length || 0) || (b.posted > a.posted ? 1 : b.posted < a.posted ? -1 : 0) },
     new: { label: 'Newest', by: (a, b) => (b.posted > a.posted ? 1 : b.posted < a.posted ? -1 : 0) || (b.score ?? 0) - (a.score ?? 0) },
     pay: { label: 'Highest pay', by: (a, b) => topPay(b) - topPay(a) || (b.score ?? 0) - (a.score ?? 0) },
     near: { label: 'Nearest', by: (a, b) => distanceOf(a) - distanceOf(b) || (b.score ?? 0) - (a.score ?? 0) },
@@ -647,14 +649,14 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   async function load() {
     let changed = true;
     try {
-      const res = await fetch('data/jobs.json', { cache: 'no-cache' });
+      const [res] = await Promise.all([fetch('data/jobs.json', { cache: 'no-cache' }), cvReady]);
       if (!res.ok) throw new Error(res.status);
       const data = await res.json();
       changed = data.updated !== meta.updated;
       if (!changed && didFirstRender) return 'same';
-      jobs = data.jobs || [];
+      feed = data.jobs || [];
       meta = data;
-      payUi.draw(jobs);
+      match();
       const when = new Date(data.updated).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
       $('updated').textContent = `Roles last updated ${when}`
         + (data.sponsorRegisterChecked ? '' : ' · sponsor check pending');
@@ -698,8 +700,11 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   }
 
   // ---------- Apply flow ----------
-  let defaultCv = '';
-  const getCv = () => store.get('jr.cv', '') || defaultCv;
+  let defaultCv = '', cvReady = null;
+  const getCv = () => savedCv('jr.cv')?.text || (isCleared() ? '' : defaultCv);
+  function match() { const mine = skillsIn(getCv()); jobs = feed.map((j) => withCv(j, mine)); payUi?.draw(jobs); }
+  // A saved CV with different skills brings new picks the same day.
+  const pickDay = () => { const cv = savedCv('jr.cv'); return cv?.stamp ? `${dayKey()} cv:${skillsIn(cv.text).join('|')}` : isCleared() ? `${dayKey()} no cv` : dayKey(); };
 
   // The sheet lives in sponsor-radar/scripts/apply-sheet.mjs, shared with Sponsor Radar. With an API key saved in
   // Settings, Claude writes the CV and letter in the app. Without one, the sheet uses copy and paste.
@@ -766,28 +771,14 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   }, 'Remove your API key from this device?');
   showKey();
 
-  // CV editor in Settings
+  // CV in Settings: attach a file or paste the text. Scores and picks follow the skills in it.
   async function loadDefaultCv() {
     try { const r = await fetch('cv.md', { cache: 'no-cache' }); if (r.ok) defaultCv = await r.text(); } catch { /* offline */ }
-    $('cv-text').value = getCv();
-    cvValue();
+    cvUi.draw();
     $('my-name').value = myName();
     greet();
   }
-  const cvValue = () => { $('val-cv').textContent = store.get('jr.cv', '') ? 'Your version' : 'Default'; };
-  $('cv-save').addEventListener('click', () => {
-    store.set('jr.cv', $('cv-text').value);
-    $('cv-note').textContent = '';
-    cvValue();
-    toast('CV saved on this device');
-  });
-  holdButton($('cv-reset'), () => {
-    const mine = store.get('jr.cv', ''), typed = $('cv-text').value;
-    try { localStorage.removeItem('jr.cv'); } catch { /* ignore */ }
-    $('cv-text').value = defaultCv;
-    cvValue();
-    toast('CV reset to the default', { countdown: true, undone: 'Your CV is back', undo: () => { if (mine) store.set('jr.cv', mine); $('cv-text').value = typed; cvValue(); } });
-  }, 'Replace your CV text with the default?');
+  const cvUi = cvPanel({ own: 'jr.cv', toast, busy, fallback: () => defaultCv, search: (text) => searchWithCv({ text, load, roles: () => feed, match, matched: () => jobs.filter((j) => j.fits).length, home: () => { limits.all = FIRST; render(); show('today'); $('picks-head').focus({ preventScroll: true }); } }), changed: () => { match(); if (didFirstRender) render(); } });
 
   // ---------- appearance: match the phone, or choose light or dark ----------
   // The saved value is a plain string, because the script in the page head reads it before anything else runs.
@@ -887,7 +878,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   scope = radar($('radar'), $('when'), () => renderPicks());
   shrinkingHeader($('top'));
   pullToRefresh(document.querySelector('main'), refresh);
-  loadDefaultCv();
+  cvReady = loadDefaultCv();
   if (near.on) loadPlaces().then(() => locate({ quiet: true })).then(() => render());   // refreshes the position quietly on each open
   load().then(() => { show('today'); takeSharedLink(); });
 })();

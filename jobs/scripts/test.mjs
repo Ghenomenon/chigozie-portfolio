@@ -365,3 +365,64 @@ test('map: adverts with only a postcode are named after their nearest town, one 
   const { groups } = groupByPlace([{ location: 'Near CB4' }, { location: 'Near EX1' }], places);
   assert.deepEqual(groups.map((g) => g.name).sort(), ['Cambridge', 'Exeter']);
 });
+
+test('CV: skills are found by name, and look-alike words are not', async () => {
+  const { skillsIn } = await import('./cv.mjs');
+  assert.deepEqual(skillsIn('Power BI, SQL Server, Excel, R, Tableau'), ['Power BI', 'SQL', 'Tableau', 'Excel', 'R']);
+  assert.deepEqual(skillsIn('You will excel in a busy R&D team. Excel in your career. Career prospects.'), []);
+});
+
+test('CV: shared skills lift a score by 0.2 each, never past 0.8 or 5, and never lower it', async () => {
+  const { withCv, skillsIn } = await import('./cv.mjs');
+  const job = { title: 'Analyst', summary: 'SQL and Power BI', score: 3, reasons: ['Core analyst title'] };
+  const out = withCv(job, ['SQL', 'Power BI', 'Python']);
+  assert.equal(out.score, 3.4);
+  assert.deepEqual(out.fits, ['SQL', 'Power BI']);
+  assert.ok(out.reasons.includes('Matches your CV: SQL, Power BI'));
+  assert.equal(withCv(job, []), job);
+  assert.equal(withCv(job, ['Forklift']), job);
+  assert.equal(withCv({ ...job, score: 4.9 }, ['SQL', 'Power BI']).score, 5);
+  const many = 'SQL Power BI Python Tableau DAX Looker'; assert.equal(withCv({ ...job, summary: many }, skillsIn(many)).score, 3.8);
+});
+
+test('CV: one saved copy serves both apps, an older one still counts, and removing can be undone', async () => {
+  const { savedCv, saveCv, removeCv, clearCv, isCleared, olderCv } = await import('./cv.mjs');
+  const kept = new Map(), before = globalThis.localStorage;
+  globalThis.localStorage = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v), removeItem: (k) => kept.delete(k) };
+  try {
+    kept.set('jr.cv', JSON.stringify('My old CV'));
+    assert.equal(savedCv('jr.cv').text, 'My old CV');
+    assert.equal(savedCv('sr.cv'), null);
+    const cv = saveCv('My new CV', 'cv.pdf');
+    assert.equal(savedCv('jr.cv').text, 'My new CV');
+    assert.equal(savedCv('sr.cv').text, 'My new CV');
+    assert.equal(olderCv({ from: cv.stamp }, 'My  new CV'), false);
+    assert.equal(olderCv({ from: cv.stamp }, 'Another CV'), true);
+    assert.equal(olderCv({ updated: '2020-01-01' }, 'My new CV'), true);
+    const back = removeCv();
+    assert.equal(savedCv('jr.cv'), null);
+    back();
+    assert.equal(savedCv('sr.cv').text, 'My new CV');
+    const undo = clearCv();
+    assert.equal(savedCv('jr.cv'), null);
+    assert.equal(isCleared(), true);
+    undo();
+    assert.equal(savedCv('jr.cv').text, 'My new CV');
+    assert.equal(isCleared(), false);
+  } finally { globalThis.localStorage = before; }
+});
+
+test('CV: Word text keeps headings and bullets, and an unreadable file says why', async () => {
+  const { wordText, tidy, readCvFile } = await import('./cv.mjs');
+  const xml = '<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Skills</w:t></w:r></w:p><w:p><w:pPr><w:numPr><w:ilvl w:val="0"/></w:numPr></w:pPr><w:r><w:t xml:space="preserve">SQL &amp; </w:t></w:r><w:r><w:t>Excel</w:t></w:r></w:p>';
+  assert.equal(tidy(wordText(xml)), '## Skills\n- SQL & Excel');
+  await assert.rejects(readCvFile(new File(['x'], 'cv.pages')), /\.pages file will not open/);
+  await assert.rejects(readCvFile(new File(['short'], 'cv.txt')), /No words were found/);
+});
+
+test('CV: the first pick is the role that asks for the most of its skills', async () => {
+  const { choosePicks, CV_LANE, LANES } = await import('./today.mjs');
+  const role = (id, score, fits) => ({ id, company: id, title: 'Analyst', score, fits, posted: '2026-12-30', reasons: [] });
+  const picks = choosePicks([role('a', 5), role('b', 4.5, ['SQL', 'Excel', 'Power BI']), role('c', 5, ['SQL'])], { lanes: [CV_LANE, ...LANES] });
+  assert.deepEqual(picks.slice(0, 2), [{ id: 'b', why: 'Best for your CV' }, { id: 'c', why: 'Strongest match' }]);
+});

@@ -473,23 +473,23 @@ button.chip.kw { font: inherit; font-size: 14px; font-weight: 600; min-height: 3
   @page { margin: 16mm; }
 }
 
-/* ---------- motion: a soft blur that clears as things settle ---------- */
+/* ---------- motion: fade and settle. No blur here: iPhones can flash a magenta bar when a blur is animated ---------- */
 /* The page sets data-motion="on" when the phone allows motion, or when Motion is set to Always on in Settings. */
 @keyframes settle {
-  from { opacity: 0; transform: translateY(12px); filter: blur(7px); }
-  to   { opacity: 1; transform: none; filter: blur(0); }
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
 }
 @keyframes settle-view {
-  from { opacity: 0; filter: blur(6px); }
-  to   { opacity: 1; filter: blur(0); }
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 @keyframes sheet-in {
-  from { opacity: 0; transform: translateY(32px); filter: blur(8px); }
-  to   { opacity: 1; transform: none; filter: blur(0); }
+  from { opacity: 0; transform: translateY(32px); }
+  to   { opacity: 1; transform: none; }
 }
 @keyframes page-in {
-  from { opacity: 0; transform: translateX(18px); filter: blur(4px); }
-  to   { opacity: 1; transform: none; filter: blur(0); }
+  from { opacity: 0; transform: translateX(18px); }
+  to   { opacity: 1; transform: none; }
 }
 :root[data-motion="on"] .enter > * { animation: settle .3s var(--ease) both; animation-delay: calc(var(--i, 0) * 40ms); }
 :root[data-motion="on"] .view.fade-in { animation: settle-view .3s var(--ease) both; }

@@ -43,7 +43,7 @@
   <main>
     <section id="view-today" class="view">
       <div id="scene" class="scene">
-        <h3 id="picks-head" class="count-head" hidden></h3>
+        <h3 id="picks-head" tabindex="-1" class="count-head" hidden></h3>
         <div id="picks" hidden></div>
         <p id="picks-done" class="muted" hidden></p>
       </div>
@@ -126,13 +126,20 @@
         <div class="fold" data-writer hidden>
           <h3><button type="button" class="set-row" data-fold aria-expanded="false" aria-controls="set-cv"><span>Your CV</span><span class="val" id="val-cv"></span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
           <div id="set-cv" class="fold-body" inert><div><div class="set-body">
-<p class="muted">This text goes into every Apply prompt. Edit it here and it stays on this device only. Keep it factual, because the prompt tells Claude to use nothing else.</p>
-        <textarea id="cv-text" rows="12" aria-label="CV text"></textarea>
-        <div class="row">
-          <button id="cv-save" class="btn">Save CV</button>
-          <button id="cv-reset" class="btn">Hold to reset</button>
+<p class="muted">Your skills raise the score of roles that ask for them. Your CV is read on this device and never uploaded.</p>
+        <div id="cv-card" class="cv-card" hidden>
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+          <div><strong id="cv-name"></strong><small id="cv-about"></small></div>
         </div>
-        <p id="cv-note" class="muted" role="status"></p>
+        <div id="cv-empty">
+          <label class="btn cv-attach">Attach CV<input id="cv-file" class="sr" type="file" accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"></label>
+          <textarea id="cv-text" rows="5" aria-label="CV text" placeholder="Or paste your CV here"></textarea>
+        </div>
+        <p id="cv-note" class="muted cv-note" role="status"></p>
+        <div class="row">
+          <button id="cv-save" class="btn primary" hidden>Save CV</button>
+          <button id="cv-clear" class="btn" hidden>Clear CV</button>
+        </div>
           </div></div></div>
         </div>
         <div class="fold" data-writer hidden>
@@ -158,7 +165,7 @@
         <div class="fold">
           <h3><button type="button" class="set-row" data-fold aria-expanded="false" aria-controls="set-score"><span>How roles are scored</span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
           <div id="set-score" class="fold-body" inert><div><div class="set-body">
-<p class="muted">Fit runs from 0 to 5. It rewards core analyst titles, pay in your range, remote or North East roles, and employers on the Home Office sponsor list. It cuts the score for pay below your floor. Roles that say no sponsorship never appear.</p>
+<p class="muted">Fit runs from 0 to 5. It rewards core analyst titles, pay in your range, remote or North East roles, and employers on the Home Office sponsor list. Each skill your CV shares with the advert adds 0.2, up to 0.8. It cuts the score for pay below your floor. Roles that say no sponsorship never appear.</p>
         <p class="muted">A role marked Not on register may still sponsor. The register lists legal names, so check the employer before you rule it out.</p>
           </div></div></div>
         </div>
@@ -173,6 +180,11 @@
     <button data-tab="settings"><span class="tab-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span class="tab-name">Settings</span></span></button>
   </nav>
 
+  <dialog id="cv-search" class="cv-search" aria-labelledby="cv-search-title">
+    <h2 id="cv-search-title">Searching with your CV</h2>
+    <p id="cv-search-line" role="status"></p>
+    <div id="cv-search-bar" class="cv-bar" aria-hidden="true"></div>
+  </dialog>
   <dialog id="add-dialog" aria-labelledby="add-title">
     <form id="add-form" class="sheet" novalidate>
       <div class="sheet-head">

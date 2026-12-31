@@ -59,7 +59,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; height: 100l
 .peek-card { box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: clamp(7px, 2.200cqw, 16px); height: 100%; min-height: 42cqw; padding: clamp(11px, 3.600cqw, 30px) clamp(13px, 4.200cqw, 34px); text-align: left; background: var(--peek-card);
   border: 2px solid color-mix(in srgb, var(--peek-accent) calc(var(--near, 1) * 100%), var(--peek-edge)); border-radius: 12px; box-shadow: 0 14px 34px -14px rgba(3, 7, 18, calc(var(--near, 1) * .55)); }
 .peek-card p { margin: 0; }
-.peek-card h2 { margin: 0; font: 700 clamp(18px, 5.400cqw, 34px)/1.1 var(--display); letter-spacing: -.03em; text-wrap: balance; overflow-wrap: break-word; opacity: var(--title, 1); filter: blur(calc((1 - var(--title, 1)) * 7px)); transform: translateX(calc((1 - var(--title, 1)) * 18px)); }
+.peek-card h2 { margin: 0; font: 700 clamp(18px, 5.400cqw, 34px)/1.1 var(--display); letter-spacing: -.03em; text-wrap: balance; overflow-wrap: break-word; opacity: var(--title, 1); transform: translateX(calc((1 - var(--title, 1)) * 18px)); }
 .peek-card h2, .peek-card .because { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .peek-card :is(.why-pick, .peek-mid, .because) { opacity: var(--line-in, 1); transform: translateX(calc((1 - var(--line-in, 1)) * 18px)); }
 .why-pick { display: flex; justify-content: space-between; gap: 8px; color: var(--ink); font-size: clamp(13px, 3.600cqw, 17px); font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; }
@@ -315,6 +315,26 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; height: 100l
 .hold-fill { position: absolute; inset: 0; z-index: -1; background: var(--line); transform: scaleX(0); transform-origin: left; transition: transform .25s; }
 .holding .hold-fill { transform: scaleX(1); transition: transform 1.2s linear; }
 input[aria-invalid="true"] { border-color: var(--bad) !important; }
+/* the search after a CV is saved */
+.cv-search { border-radius: 16px; width: min(340px, calc(100% - 48px)); margin: auto; padding: 24px; }
+.cv-search:focus { outline: none; }
+.cv-search h2 { margin: 0 0 8px; font: 650 22px/1.15 var(--display); letter-spacing: -.02em; }
+.cv-search p { min-height: 2.8em; margin: 0 0 16px; color: var(--muted); font-size: 15px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.cv-bar { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 14%, transparent); overflow: hidden; }
+.cv-bar::before { content: ""; display: block; height: 100%; border-radius: inherit; background: #f0a23a; transform: scaleX(var(--part, 0)); transform-origin: left; }
+:root[data-motion="on"] .cv-bar::before { transition: transform .25s cubic-bezier(.16, 1, .3, 1); }
+#picks-head { outline: none; }
+.cv-attach { width: 100%; }
+.cv-attach:focus-within { outline: 3px solid var(--ink); outline-offset: 2px; }
+.cv-note { margin: 12px 0; overflow-wrap: anywhere; }
+.cv-note:empty { display: none; }
+.cv-attach + textarea { display: block; font: 400 16px/1.45 var(--text); margin-top: 16px; }
+.cv-card { display: flex; align-items: center; gap: 14px; margin: 16px 0; padding: 16px; border-radius: 6px; background: var(--glass-well); box-shadow: inset 0 0 0 1px var(--glass-line); }
+.cv-card svg { flex: none; color: var(--muted); }
+.cv-card div { min-width: 0; }
+.cv-card strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; }
+.cv-card small { display: block; margin-top: 2px; color: var(--muted); font-size: 14px; }
+.cv-note.bad { color: var(--bad); }
 .field-err { color: var(--bad); font-size: 14px; font-weight: 600; }
 .field-err:empty { display: none; }
 .busy { position: relative; overflow: hidden; }
