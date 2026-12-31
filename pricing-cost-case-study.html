@@ -60,7 +60,7 @@
 @media (max-width:1000px){:where(.case-body) .pc-controls{grid-template-columns:1fr 1fr}}@media (max-width:760px){:where(.case-body) .pc{padding:16px}:where(.case-body) .pc-controls{grid-template-columns:1fr}:where(.case-body) .pc-cards{grid-template-columns:repeat(2,1fr)}:where(.case-body) .pc-charts{grid-template-columns:1fr}:where(.case-body) .pc-bar{grid-template-columns:100px 1fr 46px}:where(.case-body) .pc-card strong{font-size:24px}}
 </style>
 <link rel="preload" href="/assets/fonts/hanken-grotesk-wght.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/newsreader-opsz-wght.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/theme.css?v=16"><link rel="stylesheet" href="/assets/inner-theme.css?v=14">
-<script src="/assets/site.js?v=12" defer></script><script src="/assets/cases.js?v=3" defer></script>
+<script src="/assets/site.js?v=12" defer></script><script src="/assets/cases.js?v=4" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -160,8 +160,7 @@
 const usd0=v=>(v<0?'−$':'$')+Math.abs(Math.round(v)).toLocaleString('en-GB'),usd2=v=>'$'+v.toFixed(2),pct=v=>(v*100).toFixed(1)+'%',sgn=v=>(v>0?'+':v<0?'−':'')+Math.abs(v*100).toFixed(1)+'%';
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 fetch('/assets/pricing-data.json').then(r=>{if(!r.ok)throw new Error();return r.json()}).then(d=>{
-const cur={},stop={},mv=document.documentElement.classList.contains('move');let sayT;
-function roll(id,to,fmt){const e=$(id),from=cur[id];cur[id]=to;stop[id]?.();if(from===undefined||!mv||!window.site){e.textContent=fmt(to);return}stop[id]=window.site.tween(250,p=>{e.textContent=fmt(from+(to-from)*p)})}
+let sayT;const put=(id,to,fmt)=>{$(id).textContent=fmt(to)};
 function say(){clearTimeout(sayT);sayT=setTimeout(()=>{$('#pc-say').textContent='Revenue '+$('#pc-rev').textContent+', estimated contribution '+$('#pc-con').textContent+', margin '+$('#pc-mar').textContent},700)}
 const A=d.assumptions,cats=Object.keys(d.categories).sort();cats.forEach(c=>cat.add(new Option(c,c)));
 function calc(rows,dp,sh,ca=0){let rev=0,cogs=0,fees=0,ful=0,orders=0;rows.forEach(([c,,o,,r])=>{const p=A.payment[d.categories[c].payment],r2=r*(1-dp);rev+=r2;cogs+=r*(A.category[c]+ca);fees+=r2*p[0]+o*p[1];ful+=o*sh;orders+=o});const con=rev-cogs-fees-ful;return{rev,cost:cogs+fees+ful,con,mar:rev?con/rev:0,orders}}
@@ -169,7 +168,7 @@ function bars(id,items,fmt,max,cls){$(id).innerHTML=items.map(x=>'<div class="pc
 function pairs(id,items,na,nb){$(id).innerHTML=items.map(x=>'<div class="pc-bar pc-pair"><span>'+esc(x.label)+'</span><span><span class="pc-track"><span class="pc-fill muted" style="width:'+(x.a*100/x.max).toFixed(1)+'%"></span></span><span class="pc-track"><span class="pc-fill" style="width:'+(Math.max(0,x.b)*100/x.max).toFixed(1)+'%"></span></span></span><strong class="pc-two"><span class="pc-a"><span class="sr-only">'+na+' </span>'+pct(x.a)+'</span><span><span class="sr-only">'+nb+' </span>'+pct(x.b)+'</span></strong></div>').join('')}
 function update(){const dp=+disc.value/100,sh=+ship.value,c=cat.value,ca=+cadj.value/100;$('#pc-cost-out').textContent=(cadj.value>0?'+':cadj.value<0?'−':'±')+Math.abs(cadj.value)+' pts';$('#pc-disc-out').textContent=disc.value+'%';$('#pc-ship-out').textContent=usd2(sh);
 const rows=d.rows.filter(r=>!c||r[0]===c),s=calc(rows,dp,sh,ca),b=calc(rows,0,A.fulfilment);
-roll('#pc-rev',s.rev,usd0);roll('#pc-total',s.cost,usd0);roll('#pc-con',s.con,usd0);roll('#pc-mar',s.mar,pct);say();
+put('#pc-rev',s.rev,usd0);put('#pc-total',s.cost,usd0);put('#pc-con',s.con,usd0);put('#pc-mar',s.mar,pct);say();
 const same=dp===0&&sh===A.fulfilment&&ca===0,set=(id,t,down)=>{const e=$(id);e.textContent=same?'Baseline':t;e.className=!same&&down?'down':''};
 set('#pc-rev-d',sgn(s.rev/b.rev-1)+' vs baseline',s.rev<b.rev);set('#pc-con-d',b.con?sgn((s.con-b.con)/Math.abs(b.con))+' vs baseline':'',s.con<b.con);set('#pc-mar-d',((s.mar-b.mar)*100>=0?'+':'−')+Math.abs((s.mar-b.mar)*100).toFixed(1)+' pts vs baseline',s.mar<b.mar);
 const per=cats.map(k=>({label:k,...calc(d.rows.filter(r=>r[0]===k),dp,sh,ca)})),tr=per.reduce((t,x)=>t+x.rev,0),tc=per.reduce((t,x)=>t+x.con,0);

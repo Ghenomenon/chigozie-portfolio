@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Static portfolio site with a few Netlify functions.",
   "scripts": {
-    "test": "node --test netlify/lib/*.test.mjs rotary-hybrid/test.mjs"
+    "test": "node --test netlify/lib/*.test.mjs rotary-hybrid/test.mjs scripts/site.test.mjs"
   },
   "dependencies": {
     "@netlify/blobs": "11.1.15"

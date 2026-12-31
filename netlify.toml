@@ -172,7 +172,7 @@
     # script-src lists each inline script by fingerprint, so injected scripts never run.
     # After changing an inline script, run: node scripts/update-csp.mjs (npm test checks it).
     # The only outside host is the API that Job Radar's writer calls with a key typed in on the device.
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-0AlnN2Ga2zFA3wO4yxW1hk2PRy2bv18tMaFwINl8rnI=' 'sha256-1jBrns5CkwH37J8QS1mrSfItYY+Cpws9R7VPTHihjiY=' 'sha256-G8ZkdFmiukK8OK55TzYbLgQpndt4MH5fTPrvtCKtQP8=' 'sha256-Wz63X1M6u5tNdLpmmy/0HErYjBeC9TRBR7/r3Eyhxxs=' 'sha256-iVqvj+tqBAvRx/nYqgXIguYUmHUHsh9T3KKqzBmxa9Q=' 'sha256-yyuCmHPyw8FeeqgszNGILZxCoodzFlhOUY3EziVSgxM='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.anthropic.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-/auR8mAmPw8jbHZEtcgnvgUtiFrCHHjGdOWholROFRs=' 'sha256-1jBrns5CkwH37J8QS1mrSfItYY+Cpws9R7VPTHihjiY=' 'sha256-G8ZkdFmiukK8OK55TzYbLgQpndt4MH5fTPrvtCKtQP8=' 'sha256-Wz63X1M6u5tNdLpmmy/0HErYjBeC9TRBR7/r3Eyhxxs=' 'sha256-iVqvj+tqBAvRx/nYqgXIguYUmHUHsh9T3KKqzBmxa9Q=' 'sha256-yyuCmHPyw8FeeqgszNGILZxCoodzFlhOUY3EziVSgxM='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.anthropic.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
 
 [[headers]]
   for = "/assets/*"

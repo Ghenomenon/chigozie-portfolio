@@ -6,27 +6,31 @@ chigozie-nkwopara.netlify.app · linkedin.com/in/chigozie-nkwopara · github.com
 
 ## Profile
 
-Business and Commercial Analyst with nearly four years of operational analytics in logistics and earlier experience in brewery sales. Gathers stakeholder requirements, improves business processes and builds KPI reports that support commercial decisions. Branch tracking reported a 12% relative increase in the on-time delivery rate and 8% lower logistics costs. MSc Business Analytics (Commendation). Portfolio covers pricing and margin analysis, delivery performance, inventory and healthcare. Seeking UK Business Analyst, Commercial Analyst, Reporting / MI Analyst and Data / BI Analyst roles.
+Business and Commercial Analyst moving into a UK analyst role after nearly eight years in brewery sales and logistics in Nigeria. Completed an MSc in Business Analytics (Commendation) in 2025 alongside UK retail work. Brings hands-on experience of gathering requirements, improving processes and reporting KPIs, backed by portfolio projects in Power BI, SQL, Excel and Python. Seeking Business Analyst, Commercial Analyst, Reporting / MI Analyst and Data / BI Analyst roles.
+
+## Key achievements
+
+- **Process:** 15% fewer stock discrepancies and a 12% higher on-time delivery rate in branch tracking (P.N. Igweh Merchants)
+- **Commercial:** outlet visits raised from 350 to 475 a week, and sales up by about 15% a year (Nigerian Breweries)
+- **Analysis:** late rate of 17.2% on one route against 5.3% on another, from 10,324 shipments in R, SQL, Power BI and Python (USAID project)
 
 ## Skills
 
-**Business analysis:** stakeholder engagement, requirements gathering, as-is and to-be process mapping, gap analysis, root cause analysis, process improvement, MoSCoW prioritisation, user stories, acceptance criteria, UAT scenarios, business cases
-**Commercial analysis:** pricing, margin and profitability analysis, cost modelling, scenario and sensitivity analysis, sales performance reporting, KPI tracking, forecasting, commercial recommendations
-**Data analysis and BI:** Power BI (DAX, Power Query, dashboards), SQL (SQL Server, SQLite), Excel (VLOOKUP, XLOOKUP, pivot tables, SUMIFS, conditional formatting, charts), Python (pandas, scikit-learn), R, Tableau, SAP ERP reporting, data modelling, data quality checks, data visualisation, statistical testing, regression and classification models
+**Business analysis:** stakeholder engagement, requirements gathering, as-is and to-be process mapping, gap analysis, root cause analysis, MoSCoW, user stories, acceptance criteria, UAT, business cases
+**Commercial analysis:** pricing and margin analysis, cost modelling, scenario analysis, sales reporting, KPI tracking, forecasting
+**Data analysis and BI:** Power BI (DAX, Power Query, dashboards), SQL (SQL Server, SQLite), Excel (VLOOKUP, XLOOKUP, pivot tables, SUMIFS, conditional formatting, charts), Python (pandas, scikit-learn), R, Tableau, SAP ERP, data modelling, data quality checks, regression and classification
 
 ## Professional Experience
 
 ### Hygiene Assistant · Country Style Foods, Newcastle upon Tyne
 Jun 2025 – Present
 
-- Maintain food-safety compliance and documentation standards in a high-volume production environment
-- Record and report process data used in hygiene audits and reviews
+- Record and report process data used in hygiene audits, and maintain food-safety documentation in high-volume production
 
 ### Retail Team Member · B&M Retail
 Nov 2023 – Jun 2025
 
-- Tracked inventory and flagged stock discrepancies
-- Resolved customer queries and supported store operations
+- Tracked inventory, flagged stock discrepancies and resolved customer queries
 
 ### Branch & Logistics Coordinator (Operations and Data Analysis) · P.N. Igweh Merchants, Nigeria
 Jan 2020 – Oct 2023
@@ -50,15 +54,14 @@ Jan 2015 – Apr 2017
 - Raised outlet visits from 350 to 475 a week by the end of 2015: traced missed daily targets to a blocked loading area, negotiated priority parking with distributors, and revised the routes with three van sales reps
 - Grew territory sales by about 15% a year, opening 30+ new outlets in 12 months, with visits planned by outlet tier
 - Tracked sales KPIs to prioritise underperforming accounts, improving their sales by 10–12%
-- Used SAP ERP for weekly sales reporting and KPI review; supported forecasting, market intelligence and customer and distributor relationships
+- Used SAP ERP for weekly sales reporting and KPI review, and supported forecasting and market intelligence
 Case study: territory sales growth (https://chigozie-nkwopara.netlify.app/sales-territory-case-study)
 
 ### Senior Sales Officer · Consolidated Breweries Plc (Heineken)
 Mar 2013 – Dec 2014
 
 - Led four sales representatives across 150+ accounts, achieving 95–105% of monthly targets
-- Reviewed daily and monthly sales data and reported target achievement, volumes and competitor activity
-- Supported forecasting using historical sales, seasonal demand and stock movement; used SAP ERP for weekly reporting and KPI review
+- Reported targets, volumes and competitor activity, and supported forecasting; used SAP ERP for weekly KPI review
 
 ## Projects
 

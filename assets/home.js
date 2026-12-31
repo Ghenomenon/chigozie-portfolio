@@ -9,14 +9,15 @@ tabs.forEach((b) => b.addEventListener('click', () => { hold(b, 80); pick(phone.
 phone.addEventListener('change', () => { if (!phone.matches && !document.querySelector('.panel.on')) pick(tabs[0]); });
 
 // Tools: press one to light up the case studies that used it. The links come from each case study page.
-const kit = [...document.querySelectorAll('.kit button')], rows = [...document.querySelectorAll('.row')], idx = document.querySelector('.idx');
+const kit = [...document.querySelectorAll('.kit button')], rows = [...document.querySelectorAll('.feat,.row')], idx = document.querySelector('.idx');
 kit.forEach((b) => b.addEventListener('click', () => {
   const on = b.getAttribute('aria-pressed') !== 'true';
   kit.forEach((k) => k.setAttribute('aria-pressed', on && k === b));
   const hits = rows.filter((r) => { const hit = on && r.dataset.tools.split(' ').includes(b.dataset.tool); r.classList.toggle('hit', hit); return hit; });
-  idx.classList.toggle('pick', on);
+  document.getElementById('work').classList.toggle('pick', on);
   $('kitnote').textContent = on ? `${b.textContent.trim()}: used in ${hits.length} case ${hits.length === 1 ? 'study' : 'studies'}` : '';
-  if (on && !hits.some((r) => r.firstChild.getAttribute('aria-expanded') === 'true')) hits[0].firstChild.click();
+  const inList = hits.filter((r) => r.matches('.row'));
+  if (on && inList.length && !inList.some((r) => r.firstChild.getAttribute('aria-expanded') === 'true')) inList[0].firstChild.click();
 }));
 
 // One highlight sits behind the chosen case and slides to the next one. Phones use the accordion instead.
@@ -168,7 +169,7 @@ $('c4').addEventListener('click', () => { if (p4.classList.contains('on')) { now
 
 // Each case has its own address, so Back returns to the case you left and a link can open one directly.
 {
-const rows = [...document.querySelectorAll('.row button')], go = () => { const n = location.hash.match(/^#case-(\d)$/)?.[1], b = n && rows[n - 1]; if (!b) return; if (b.getAttribute('aria-expanded') !== 'true') b.click(); setTimeout(() => (innerWidth < 900 ? b : document.getElementById('work')).scrollIntoView({ behavior: 'instant', block: 'start' }), 120); };
-rows.forEach((b, i) => b.addEventListener('click', () => { try { history.replaceState(null, '', '#case-' + (i + 1)); } catch (e) {} }));
+const go = () => { const n = location.hash.match(/^#case-(\d)$/)?.[1], el = n && document.querySelector(`[data-case="${n}"]`), b = el?.matches('.row') && el.firstChild; if (!el) return; if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); setTimeout(() => (b && innerWidth >= 900 ? document.querySelector('.more5') : el).scrollIntoView({ behavior: 'instant', block: 'start' }), 120); };
+document.querySelectorAll('.row').forEach((r) => r.firstChild.addEventListener('click', () => { try { history.replaceState(null, '', '#case-' + r.dataset.case); } catch (e) {} }));
 addEventListener('hashchange', go); go();
 }
