@@ -5,7 +5,7 @@
   // from, to, route, label, rework. Sides: b bottom, t top, l left, r right.
   const LINKS = {
     was: [['a1', 'a2', 'lt'], ['a2', 'a3', 'bt'], ['a3', 'a4', 'rt'], ['a4', 'a5', 'rt'], ['a5', 'a6', 'bt']],
-    now: [['b1', 'b2', 'bt'], ['b2', 'b3', 'lt'], ['b3', 'b4', 'bt'], ['b4', 'b5', 'rt'], ['b5', 'b6', 'lt'], ['b6', 'b7', 'rt'], ['b7', 'b8', 'lt', 'No'], ['b7', 'b9', 'bt', 'Yes'], ['b8', 'b9', 'bl'], ['b9', 'b10', 'bt']],
+    now: [['b1', 'b2', 'bt'], ['b2', 'b3', 'lt'], ['b3', 'b4', 'bt'], ['b4', 'b5', 'rt'], ['b5', 'b6', 'lt'], ['b6', 'b7', 'rt'], ['b7', 'b8', 'lt', 'No'], ['b7', 'b9', 'bt', 'Yes'], ['b8', 'b9', 'rt'], ['b9', 'b10', 'bt']],
   };
   const PATHS = {
     was: { fine: ['a1', 'a2', 'a3', 'a4', 'a5'], short: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'] },
@@ -20,7 +20,7 @@
 
   function wire(k) {
     const field = $('.field', board(k)), svg = $('.wires', field), box = field.getBoundingClientRect(); if (!box.width) return;
-    const at = (id) => { const r = document.getElementById(id).firstElementChild.getBoundingClientRect(), x = r.left - box.left, y = r.top - box.top; return { x, y, w: r.width, h: r.height, cx: x + r.width / 2, cy: y + r.height / 2, r: x + r.width, b: y + r.height }; };
+    const at = (id) => { const e = document.getElementById(id).firstElementChild, x = e.offsetLeft, y = e.offsetTop, w = e.offsetWidth, h = e.offsetHeight; return { x, y, w, h, cx: x + w / 2, cy: y + h / 2, r: x + w, b: y + h }; };
     const bend = (pts, rad = 10) => pts.reduce((d, p, i) => { if (!i) return `M${p}`; const n = pts[i + 1], q = pts[i - 1]; if (!n) return `${d}L${p}`; const la = Math.hypot(p[0] - q[0], p[1] - q[1]), lb = Math.hypot(n[0] - p[0], n[1] - p[1]), c = Math.min(rad, la / 2, lb / 2); return `${d}L${[p[0] - (p[0] - q[0]) / la * c, p[1] - (p[1] - q[1]) / la * c]}Q${p} ${[p[0] + (n[0] - p[0]) / lb * c, p[1] + (n[1] - p[1]) / lb * c]}`; }, '');
     lines[k] = {};
     svg.innerHTML = `<defs>${['', 'hot'].map((c) => `<marker id="tip-${k}${c}" class="${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z"/></marker>`).join('')}</defs>` + LINKS[k].map(([from, to, way, text, back]) => {
@@ -32,14 +32,17 @@
       else if (way === 'br') p = [[a.cx, a.b], [a.cx, z.cy], [z.r + gap, z.cy]];
       else if (way === 'rl') p = [[a.r, a.cy], [z.x - gap, z.cy]];
       else { const out = a.r + Math.min(26, box.width * .05), up = z.y - 17, x = z.cx + Math.min(22, z.w * .2); p = [[a.r, a.cy], [out, a.cy], [out, up], [x, up], [x, z.y - gap]]; t = [out + 8, (a.cy + up) / 2 + 5, 'start']; }
-      const d = bend(p); lines[k][`${from}>${to}`] = d;
+      const d = bend(p);
+      // The van's own route has no gaps: it drives in at the top of a card, passes behind it and comes out where the line starts.
+      lines[k][`${from}>${to}`] = bend([[a.cx, a.y - gap], ...(way === 'bt' ? [] : [[a.cx, a.cy]]), ...p.slice(1)]);
       return `<path d="${d}"${back ? ' class="back"' : gone.has(`${from}>${to}`) ? ' class="gone"' : ''} marker-end="url(#tip-${k}${back || gone.has(`${from}>${to}`) ? 'hot' : ''})"/>${text ? `<text x="${t[0]}" y="${t[1]}" text-anchor="${t[2]}">${text}</text>` : ''}`;
     }).join('');
     // The road home: up the right-hand edge to the main office at the top of the P.N. Igweh lane, and from there to step 1.
     const ids = PATHS[k].short, a = at(ids[0]), z = at(ids.at(-1)), top = $('.lanes', field).getBoundingClientRect().bottom - box.top, x = box.width - parseFloat(getComputedStyle(field).paddingRight) / 2, y = top + 44, cx = z.cx;
-    lines[k].office = { x: cx, y }; lines[k].out = bend(Math.abs(a.cx - cx) < 4 ? [[cx, y], [cx, a.y - 3]] : [[cx, y], [a.cx, y], [a.cx, a.y - 3]]); lines[k].home = bend([[z.r, z.cy], [x, z.cy], [x, y], [cx, y]]);
+    lines[k].office = { x: cx, y }; lines[k].out = bend(Math.abs(a.cx - cx) < 4 ? [[cx, y], [cx, a.y - 3]] : [[cx, y], [a.cx, y], [a.cx, a.y - 3]]); lines[k].home = bend([[z.cx, z.y - 3], [z.cx, z.cy], [x, z.cy], [x, y], [cx, y]]);
+    const road = bend([[z.r, z.cy], [x, z.cy], [x, y], [cx, y]]), dots = $('.wait', field); dots.style.left = `${cx + 40}px`; dots.style.top = `${y - 22}px`;
     const mid = (z.cy + y) / 2;
-    svg.insertAdjacentHTML('beforeend', `<path d="${lines[k].out}"${gone.has('out') ? ' class="gone"' : ''}/><path class="road" d="${lines[k].home}"/><text class="sign" x="${x}" y="${mid}" transform="rotate(-90 ${x} ${mid})" text-anchor="middle" dominant-baseline="central">Back to the main office</text>`);
+    svg.insertAdjacentHTML('beforeend', `<path d="${lines[k].out}"${gone.has('out') ? ' class="gone"' : ''}/><path class="road" d="${road}"/><text class="sign" x="${x}" y="${mid}" transform="rotate(-90 ${x} ${mid})" text-anchor="middle" dominant-baseline="central">Back to the main office</text>`);
   }
 
   // ---------- step detail: beside the map on a wide screen, under the step on a narrow one ----------
@@ -59,9 +62,15 @@
   // ---------- running a day: a van drives the lines, a crate falls where stock is lost, each check draws a tick,
   // then the empty van drives back to the main office and the day starts again ----------
   const DROP = { was: 'a4', now: 'b6' }, CHECKS = ['b3', 'b4', 'b5', 'b7'];
-  const MOVE = 1300, STOP = 900;   // one move takes as long as a card slide in Job Radar, on the same curve
-  // The curve of the Job Radar cards: cubic-bezier(.6, 0, .8, 1).
-  const ease = (x) => { let lo = 0, hi = 1, t = x; for (let i = 0; i < 22; i += 1) { t = (lo + hi) / 2; if (3 * (1 - t) ** 2 * t * .6 + 3 * (1 - t) * t * t * .8 + t ** 3 < x) lo = t; else hi = t; } return 3 * (1 - t) * t * t + t ** 3; };
+  const SPEED = 200, PULL = 210, STOP = 3000;   // cruising speed in px a second, how hard it speeds up and brakes, and the time at each stop in ms
+  // One drive: speed up, hold the same speed, brake to a stop. A road too short to reach full speed uses the same pull and brakes sooner.
+  function trip(long) {
+    const top = Math.min(SPEED, Math.sqrt(long * PULL)), ramp = top / PULL, total = long / top + ramp, part = (t) => { const u = t / ramp; return top * ramp * (u ** 3 - u ** 4 / 2); };
+    return { ms: total * 1000, at: (s) => { const t = s * total; return t < ramp ? part(t) : t > total - ramp ? long - part(total - t) : top * (t - ramp / 2); } };
+  }
+  const DOTS = '<i class="dots" aria-hidden="true"><u></u><u></u><u></u></i>';
+  all('.field li>button').forEach((b) => b.insertAdjacentHTML('beforeend', DOTS));
+  all('.field').forEach((f) => f.insertAdjacentHTML('beforeend', `<div class="wait">${DOTS}</div>`));
   const icon = (n) => `<svg class="ic"><use href="${$('.lanes use').getAttribute('href').split('#')[0]}#i-${n}"/></svg>`;
   all('.token').forEach((t) => { t.innerHTML = `${icon('truck')}<b></b><b></b><b></b>`; });
   CHECKS.forEach((id) => document.getElementById(id).firstElementChild.insertAdjacentHTML('beforeend', '<svg class="stamp" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" pathLength="1"/><path d="m7.5 12.4 3 3 6-6.4" pathLength="1"/></svg>'));
@@ -69,12 +78,12 @@
   let live = false, paused = false, inView = false;
   const held = () => paused || !inView || document.hidden;
   const label = () => { button.textContent = !live ? 'Run the day' : paused ? 'Continue' : 'Pause'; };
-  function stop() { run += 1; live = paused = false; root.classList.remove('running'); all('.token').forEach((t) => t.classList.remove('on')); all('.trail').forEach((t) => t.remove()); all('.at').forEach((l) => l.classList.replace('at', 'done')); label(); }
+  function stop() { run += 1; live = paused = false; root.classList.remove('running', 'held'); all('.wait').forEach((w) => w.classList.remove('on')); all('.token').forEach((t) => t.classList.remove('on')); all('.trail').forEach((t) => t.remove()); all('.at').forEach((l) => l.classList.replace('at', 'done')); label(); }
   const fresh = () => { gone.clear(); all('.done').forEach((l) => l.classList.remove('done')); all('.checked').forEach((l) => l.classList.remove('checked')); };
-  const clear = () => { stop(); fresh(); all('.token').forEach((t) => t.classList.remove('dropped', 'empty', 'left')); };
+  const clear = () => { stop(); fresh(); all('.token').forEach((t) => t.classList.remove('dropped', 'empty', 'left', 'loading', 'parked')); };
   const say = () => { $('#pm-say').textContent = SAY[state.map][state.order]; };
   // Time that only counts while the map is on screen and not paused. False once another run has taken over.
-  const over = (ms, mine, draw) => new Promise((r) => { let spent = 0, last = performance.now(); (function f(t) { if (mine !== run) { r(false); return; } if (!held()) spent += Math.min(60, Math.max(0, t - last)); last = t; const s = Math.min(1, spent / ms); draw?.(s); if (s < 1) requestAnimationFrame(f); else r(true); })(last); });
+  const over = (ms, mine, draw) => new Promise((r) => { let spent = 0, last = performance.now(); (function f(t) { if (mine !== run) { r(false); return; } root.classList.toggle('held', held()); if (!held()) spent += Math.min(60, Math.max(0, t - last)); last = t; const s = Math.min(1, spent / ms); draw?.(s); if (s < 1) requestAnimationFrame(f); else r(true); })(last); });
   async function go() {
     clear(); if (!wide.matches) show(null); wire(state.map); live = true; label(); say();
     const mine = run, path = PATHS[state.map][state.order], van = token(), step = (id) => document.getElementById(id);
@@ -82,23 +91,30 @@
     async function drive(key) {
       const trail = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       trail.setAttribute('d', lines[state.map][key]); trail.setAttribute('class', 'trail'); $('.wires .sign', board()).before(trail);
-      const long = trail.getTotalLength(); let was = trail.getPointAtLength(0).x; trail.style.strokeDasharray = long;
-      const ok = still.matches || long < 24 || await over(MOVE, mine, (s) => { const d = ease(s) * long, p = trail.getPointAtLength(d); if (Math.abs(p.x - was) > .3) { van.classList.toggle('left', p.x < was); was = p.x; } put(p); trail.style.strokeDashoffset = long - d; });
-      if (ok) { put(trail.getPointAtLength(long)); trail.style.strokeDashoffset = 0; gone.add(key); }
+      const long = trail.getTotalLength(), way = trip(long); let was = trail.getPointAtLength(0).x; trail.style.strokeDasharray = long; trail.style.strokeDashoffset = long; van.classList.remove('parked');
+      const ok = still.matches || await over(way.ms, mine, (s) => { const d = way.at(s), p = trail.getPointAtLength(d); if (Math.abs(p.x - was) > .2) { van.classList.toggle('left', p.x < was); was = p.x; } put(p); trail.style.strokeDashoffset = long - d; });
+      van.classList.add('parked');
+      if (ok) { put(trail.getPointAtLength(long)); gone.add(key); wire(state.map); }
       return ok;
     }
     root.classList.add('running'); put(lines[state.map].office); if (!still.matches) van.classList.add('on');
+    const lot = $('.wait', board());
     do {
-      if (!await over(STOP, mine) || !await drive('out')) return;
+      van.classList.add('parked', 'loading'); lot.classList.add('on');
+      const loaded = await over(STOP, mine); lot.classList.remove('on'); van.classList.remove('loading');
+      if (!loaded || !await drive('out')) return;
       for (let i = 0; i < path.length; i += 1) {
-        const li = step(path[i]); li.classList.add('at'); if (wide.matches) show(li);
-        if (CHECKS.includes(path[i])) li.classList.add('checked');
-        if (state.order === 'short' && path[i] === DROP[state.map]) van.classList.add('dropped');
-        if (!await over(STOP, mine)) return;
-        li.classList.replace('at', 'done'); if (path[i + 1] && !await drive(`${path[i]}>${path[i + 1]}`)) return;
+        const li = step(path[i]), id = path[i]; li.classList.add('at'); if (wide.matches) show(li);
+        if (!await over(STOP * .4, mine)) return;
+        if (state.order === 'short' && id === DROP[state.map]) van.classList.add('dropped');
+        if (!await over(STOP * .4, mine)) return;
+        if (CHECKS.includes(id)) li.classList.add('checked');
+        if (i === path.length - 1) van.classList.add('empty');
+        if (!await over(STOP * .2, mine)) return;
+        li.classList.replace('at', 'done'); if (path[i + 1] && !await drive(`${id}>${path[i + 1]}`)) return;
       }
       if (still.matches) break;
-      van.classList.add('empty'); if (!await over(350, mine) || !await drive('home') || !await over(STOP, mine)) return;
+      if (!await drive('home')) return;
       van.classList.remove('empty', 'dropped', 'left'); fresh(); wire(state.map);   // loaded again for the next day
     } while (mine === run);
     stop();
