@@ -23,7 +23,7 @@ const cards = [
     tiles: [['43%', 'electronics share of revenue'], ['28%', 'electronics share of contribution'], ['240', 'orders, public sample data'], ['10,000', 'cost scenarios tested']] },
   { slug: 'sales-territory', eyebrow: 'Case study, Work experience', title: 'Territory sales growth',
     sub: 'Brewery sales across 200+ outlets, 2015 to 2017.',
-    tiles: [['About 15%', 'higher territory sales a year'], ['95–110%', 'of monthly targets'], ['30+', 'new outlets in 12 months'], ['200+', 'outlets managed']] },
+    tiles: [['475', 'outlet visits a week, up from 350'], ['15%', 'higher sales a year, approximate'], ['95–110%', 'of monthly targets'], ['30+', 'new outlets in 12 months']] },
   { slug: 'usaid', eyebrow: 'Case study, Supply chain', title: 'Supply chain delivery performance analysis',
     sub: '10,324 USAID shipments across 43 countries. Late rate by fulfilment route.',
     tiles: [['17.2%', 'late from regional distribution centres'], ['5.3%', 'late direct from the vendor'], ['10,324', 'shipments, public data'], ['43', 'countries']] },

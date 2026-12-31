@@ -4,7 +4,7 @@ const cases = [
   {"file": "fulfilment-case-study", "icon": "i-clipboard-check", "name": "Order fulfilment process improvement", "key": "15% fewer discrepancies", "group": "Operations and supply chain"},
   {"file": "usaid-case-study", "icon": "i-truck", "name": "Delivery performance analysis", "key": "17.2% late by regional centre", "group": "Operations and supply chain"},
   {"file": "warehouse-case-study", "icon": "i-package-search", "name": "Inventory management dashboard", "key": "90.8% had a stockout", "group": "Operations and supply chain"},
-  {"file": "sales-territory-case-study", "icon": "i-store", "name": "Territory sales growth", "key": "About 15% higher a year", "group": "Commercial and finance"},
+  {"file": "sales-territory-case-study", "icon": "i-store", "name": "Territory sales growth", "key": "350 to 475 visits a week", "group": "Commercial and finance"},
   {"file": "pricing-cost-case-study", "icon": "i-tag", "name": "Pricing and margin analysis", "key": "39% less at a 10% discount", "group": "Commercial and finance"},
   {"file": "childcare-retention-case-study", "icon": "i-users", "name": "Staff retention business case", "key": "£20,000 cost cap", "group": "Commercial and finance"},
   {"file": "readmissions-case-study", "icon": "i-heart-pulse", "name": "Readmission risk and capacity analysis", "key": "37.1% of readmissions", "group": "Healthcare and customer insight"},
