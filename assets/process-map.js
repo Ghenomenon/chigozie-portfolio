@@ -4,16 +4,16 @@
   const $ = (s, el = root) => el.querySelector(s), all = (s, el = root) => [...el.querySelectorAll(s)], still = matchMedia('(prefers-reduced-motion: reduce)');
   // from, to, route, label, rework. Sides: b bottom, t top, l left, r right.
   const LINKS = {
-    was: [['a1', 'a2', 'lt'], ['a2', 'a3', 'bt'], ['a3', 'a4', 'rt'], ['a4', 'a5', 'bt'], ['a5', 'a6', 'lt'], ['a6', 'a7', 'rt'], ['a7', 'a8', 'bt']],
-    now: [['b1', 'b2', 'bt'], ['b2', 'b3', 'lt'], ['b3', 'b4', 'rt'], ['b4', 'b5', 'bt'], ['b5', 'b6', 'lt'], ['b6', 'b7', 'rt'], ['b7', 'b8', 'lt', 'No'], ['b7', 'b9', 'bt', 'Yes'], ['b8', 'b9', 'bl'], ['b9', 'b10', 'bt']],
+    was: [['a1', 'a2', 'lt'], ['a2', 'a3', 'bt'], ['a3', 'a4', 'rt'], ['a4', 'a5', 'rt'], ['a5', 'a6', 'bt']],
+    now: [['b1', 'b2', 'bt'], ['b2', 'b3', 'lt'], ['b3', 'b4', 'bt'], ['b4', 'b5', 'rt'], ['b5', 'b6', 'lt'], ['b6', 'b7', 'rt'], ['b7', 'b8', 'lt', 'No'], ['b7', 'b9', 'bt', 'Yes'], ['b8', 'b9', 'bl'], ['b9', 'b10', 'bt']],
   };
   const PATHS = {
-    was: { fine: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7'], short: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8'] },
+    was: { fine: ['a1', 'a2', 'a3', 'a4', 'a5'], short: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'] },
     now: { fine: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b9', 'b10'], short: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8', 'b9', 'b10'] },
   };
   const SAY = {
-    was: { short: 'As-is: an item is lost on the road. Nobody notices until the vans are back, and it could have gone at any of four points.', fine: 'As-is: nothing is lost today. But no signed count exists, so nobody can prove it.' },
-    now: { short: 'To-be: an item is lost on the road. The earlier counts are signed, so step 7 shows it went on the round, and the driver accounts for it.', fine: 'To-be: the load equals sales plus returns. Every van balances, and the signed counts prove it.' },
+    was: { short: 'As-is: an item is lost on the road. Nobody notices until the vans are back, and it could have gone at any of three points.', fine: 'As-is: nothing is lost today. But no signed count exists, so nobody can prove it.' },
+    now: { short: 'To-be: an item is lost on the road. The load was signed for, so step 7 shows it went on the round, and the driver accounts for it.', fine: 'To-be: the load equals sales plus returns. Every van balances, and the signed counts prove it.' },
   };
   const state = { map: 'was', order: 'short' }, side = $('#pm-side'); let open = null, run = 0;
   const board = (k = state.map) => $(`#map-${k}`), lines = {};
