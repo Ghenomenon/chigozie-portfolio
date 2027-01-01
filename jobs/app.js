@@ -5,7 +5,8 @@ import { picksFor, because, partOfDay, greeting, CV_LANE, LANES, nameFromCv, rad
 import { rolePage, advertOf, opening } from './scripts/role.mjs';
 import { peek } from './scripts/peek.mjs';
 import { lights } from './scripts/lights.mjs';
-import { cvPanel, isCleared, savedCv, searchWithCv, skillsIn, withCv } from './scripts/cv.mjs';
+import { cvPanel, isCleared, savedCv, searchWithCv, skillsIn, scoreWithCv } from './scripts/cv.mjs';
+import { foldRepeats, isOld, placeName } from './scripts/repeats.mjs';
 import { readable } from './scripts/text.mjs';
 import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
 
@@ -68,6 +69,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     const d = latestFirstSeen();
     return jobs.filter((j) => j.firstSeen === d && !isHidden(j));
   };
+  const old = (j) => isOld(j, dayKey());
   const isHidden = (j) => tracker[j.id]?.status === 'Not interested';
 
   // Saves a status at once and offers a way back. `quiet` is for the Apply page, which shows its own message.
@@ -111,6 +113,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     const chips = el('div', { class: 'chips' });
     const miles = nearActive() && j.workMode !== 'remote' ? milesTo(j) : null;
     if (miles !== null) chips.append(el('span', { class: 'chip', title: 'Straight-line distance from you to the place in the advert. Roads are longer.', text: miles < 1 ? 'Under a mile away' : `${Math.round(miles)} mi away` }));
+    if (j.towns) chips.append(el('span', { class: 'chip', title: j.towns.join(', '), text: `${j.towns.length} places` }));
     if (j.workMode && j.workMode !== 'onsite') chips.append(el('span', { class: 'chip good', text: j.workMode === 'remote' ? 'Remote' : 'Hybrid' }));
     if (isRecruiter(j)) chips.append(el('span', { class: 'chip warn', title: 'A recruiter advertises for clients. Its licence says little about the real employer.', text: 'Recruiter' }));
     else if (j.sponsorLicence === 'licensed') chips.append(el('span', { class: 'chip good', text: 'Licensed sponsor' }));
@@ -136,7 +139,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
         el('div', {},
           el('h2', {}, el('button', { type: 'button', class: 'job-open', onclick: open, text: j.title })),
           el('p', { class: 'co', text: j.company }),
-          el('p', { class: 'where', text: j.location || 'UK' })),
+          el('p', { class: 'where', text: whereOf(j) })),
         j.score === undefined ? null : el('div', { class: `fit${fit}`, title: 'Fit out of 5', text: j.score.toFixed(1) })),
       el('div', { class: 'facts' },
         el('p', { class: 'pay' + (j.salaryMin || j.salaryMax ? '' : ' none') }, el('strong', { text: main }), alt ? el('span', { class: 'alt', text: ` ${alt.slice(1, -1)}` }) : null),
@@ -214,7 +217,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   }
   const role = rolePage(roleBox, {
     close: () => closeRole(),
-    view: (j) => { const { main, alt } = salaryParts(j); return { pay: main, hourly: alt, chips: chipsFor(j), reasons: j.reasons || [], tracked: tracker[j.id]?.status || '' }; },
+    view: (j) => { const { main, alt } = salaryParts(j); return { pay: main, hourly: alt, chips: chipsFor(j), reasons: j.reasons || [], notes: j.towns ? [`Advertised in ${j.towns.length} places: ${j.towns.slice(0, 8).join('; ')}${j.towns.length > 8 ? ` and ${j.towns.length - 8} more` : ''}.`] : [], tracked: tracker[j.id]?.status || '' }; },
     onApply: (j) => openApply(j),
     onStatus: (btn, j) => statusMenu(btn, j, (v) => { if (v === 'Not interested') closeRole(true); }),
   });
@@ -251,7 +254,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
       el('p', { class: 'why-pick' }, el('em', { text: why }), el('b', { text: j.score.toFixed(1), title: 'Fit out of 5' })),
       el('h2', { text: j.title }),
       el('div', { class: 'peek-mid' },
-        el('div', {}, el('p', { class: 'co', text: j.company }), el('p', { class: 'where', text: j.location || 'UK' })),
+        el('div', {}, el('p', { class: 'co', text: j.company }), el('p', { class: 'where', text: whereOf(j) })),
         el('p', { class: 'pay' }, el('strong', { text: payTop }), el('small', { text: payNext }))),
       el('p', { class: 'because', text: because(j) }));
   }
@@ -274,7 +277,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   function renderPicks() {
     if (!jobs.length) return;
     const saved = store.get('jr.picks', null);
-    const now = picksFor(pickDay(), saved, jobs, { skip: (j) => Boolean(tracker[j.id]), isRecruiter, lanes: jobs.some((j) => j.fits) ? [CV_LANE, ...LANES] : LANES, stamp: meta.updated });
+    const now = picksFor(pickDay(), saved, jobs, { skip: (j) => Boolean(tracker[j.id]) || old(j), isRecruiter, lanes: jobs.some((j) => j.fits) ? [CV_LANE, ...LANES] : LANES, stamp: meta.updated });
     const arrived = now !== saved && (now.day !== saved?.day || now.joined > 0);   // new picks start from the first card
     if (now !== saved) store.set('jr.picks', now);
     picks = now.picks.map((p) => ({ ...p, job: jobs.find((j) => j.id === p.id) })).filter((p) => p.job);
@@ -282,7 +285,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     const words = partOfDay(new Date().getHours());
     scope?.show(picks.map((p) => ({ score: p.job.score, done: Boolean(tracker[p.id]) })));
     greet();
-    row?.show(left.map((p) => ({ id: p.id, name: `${p.why}, fit ${p.job.score.toFixed(1)}. ${p.job.title}, ${p.job.company}, ${p.job.location || 'UK'}. ${salaryParts(p.job).main}`, node: pickCard(p.job, p.why) })), { first: arrived });
+    row?.show(left.map((p) => ({ id: p.id, name: `${p.why}, fit ${p.job.score.toFixed(1)}. ${p.job.title}, ${p.job.company}, ${whereOf(p.job)}. ${salaryParts(p.job).main}`, node: pickCard(p.job, p.why) })), { first: arrived });
     $('picks-done').hidden = Boolean(left.length || !picks.length);
     $('picks-done').textContent = words.done;
     if (!left.length) scene.go(null);
@@ -303,10 +306,14 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   // Measured to the same town the map shows, so "New York, Lincoln" means Lincoln and not New York near Newcastle.
   const townCache = new WeakMap();
   function milesTo(j) {
-    if (!townCache.has(j)) townCache.set(j, townOf(j.location, places));
-    const t = townCache.get(j);
-    return t ? geo.milesBetween(where, t.at) : null;
+    return nearestSpot(j)?.miles ?? null;
   }
+  // The closest of a role's places to this device. Most roles have one.
+  function nearestSpot(j) {
+    if (!townCache.has(j)) townCache.set(j, (j.locations || [j.location]).map((l, i) => ({ name: j.towns?.[i] || placeName(j), at: townOf(l, places)?.at })).filter((s) => s.at));
+    return townCache.get(j).map((s) => ({ name: s.name, miles: geo.milesBetween(where, s.at) })).sort((a, b) => a.miles - b.miles)[0] || null;
+  }
+  const whereOf = (j) => (j.towns && nearActive() && nearestSpot(j)?.name) || placeName(j);
   const nearActive = () => Boolean(near.on && where && places && geo);
   const distanceOf = (j) => {
     if (j.workMode === 'remote') return 1e6;               // remote roles have no distance, so they follow the nearby ones
@@ -412,17 +419,21 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     $('f-score-out').textContent = minScore.toFixed(1);
     $('pay-now').textContent = payLabel(pay);
     $('pay-note').textContent = isOpen(pay) ? '' : 'Roles with no stated pay are left out.';
-    const on = [$('f-sponsor').checked, $('f-remote').checked, near.on, !isOpen(pay), minScore > 0].filter(Boolean).length;
+    const on = [$('f-sponsor').checked, $('f-remote').checked, $('f-old').checked, near.on, !isOpen(pay), minScore > 0].filter(Boolean).length;
     $('filter-n').hidden = !on;
     $('filter-n').textContent = on;
     $('filter-btn').setAttribute('aria-label', on ? `Filters, ${on} on` : 'Filters');
+    let aged = 0;                                        // fits the other filters, but left out for its age
     const kept = jobs.filter((j) => {
       if (isHidden(j)) return false;
       if (q && !(`${j.title} ${j.company}`.toLowerCase().includes(q))) return false;
       if ($('f-sponsor').checked && j.sponsorLicence !== 'licensed') return false;
       if ($('f-remote').checked && j.workMode === 'onsite') return false;
-      return payFits(j, pay) && j.score >= minScore;
+      if (!payFits(j, pay) || j.score < minScore) return false;
+      if (!$('f-old').checked && old(j)) { aged += 1; return false; }
+      return true;
     });
+    noneText = aged ? `No roles from the last 30 days match. ${aged === 1 ? '1 older one does' : `${aged} older ones do`}. Turn on Include over 30 days old in Filters to see ${aged === 1 ? 'it' : 'them'}.` : 'No roles match these filters.';
     const near2 = applyNear(kept);
     const list = [...near2.list].sort(SORTS[sortNow()].by);
     if (tab !== 'today') renderNearNote(near2);
@@ -435,6 +446,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
 
   // The list, or the map with the roles for the pin that was tapped.
   let groups = [];
+  let noneText = 'No roles match these filters.';
   function renderPlaces(list) {
     const split = desk.matches, onMap = !split && layout === 'map';     // on a wide screen the map stays beside the list
     $('map-box').hidden = !onMap && !split;
@@ -448,11 +460,11 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
       $('place-head').hidden = !at;
       if (at) $('place-head').replaceChildren(el('span', { text: `${at.name} area, ${at.jobs.length} role${at.jobs.length === 1 ? '' : 's'}` }), el('button', { type: 'button', class: 'btn', text: 'Show all places', onclick: () => pickPlace(null) }));
       const here = at && new Set(at.jobs);
-      fill($('list-all'), here ? list.filter((j) => here.has(j)) : list, 'No roles match these filters.', { key: 'all' });
+      fill($('list-all'), here ? list.filter((j) => here.has(j)) : list, noneText, { key: 'all' });
       markReading();
       return;
     }
-    if (!onMap) { $('place-head').hidden = true; fill($('list-all'), list, 'No roles match these filters.', { key: 'all' }); return; }
+    if (!onMap) { $('place-head').hidden = true; fill($('list-all'), list, noneText, { key: 'all' }); return; }
     if (tab !== 'all') return;
     if (!places) { $('map').replaceChildren(el('p', { class: 'empty', text: 'Loading the map' })); $('list-all').replaceChildren(); return; }
     groups = drawMap($('map'), { jobs: list, places, where: near.on ? where : null, picked: pickedPlace, onPick: pickPlace });
@@ -490,7 +502,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     c.replaceChildren();
     if (tab !== 'tracker') return;   // drawn when the tab opens
     const entries = Object.values(tracker).filter((t) => t.status !== 'Not interested');
-    if (!entries.length) { c.append(el('p', { class: 'empty', text: 'Nothing tracked yet. Choose a status on any role.' })); return; }
+    if (!entries.length) { c.append(el('p', { class: 'empty', text: 'Nothing here yet. Tap the heart on a role to save it here.' })); return; }
     const has = (s) => entries.some((t) => t.status === s);
     if (!has(stage)) stage = ['Applied', 'Interview', 'Offer', 'Saved', 'Rejected'].find(has);
     const list = el('div', { class: 'track-list' });
@@ -655,7 +667,8 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
       const data = await res.json();
       changed = data.updated !== meta.updated;
       if (!changed && didFirstRender) return 'same';
-      feed = (data.jobs || []).map(readable);
+      const known = new Set([...Object.keys(tracker), ...(store.get('jr.picks', null)?.picks || []).map((p) => p.id)]);
+      feed = foldRepeats((data.jobs || []).map(readable), (id) => known.has(id));
       meta = data;
       match();
       const when = new Date(data.updated).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -703,7 +716,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   // ---------- Apply flow ----------
   let defaultCv = '', cvReady = null;
   const getCv = () => savedCv('jr.cv')?.text || (isCleared() ? '' : defaultCv);
-  function match() { const mine = skillsIn(getCv()); jobs = feed.map((j) => withCv(j, mine)); payUi?.draw(jobs); }
+  function match() { const mine = skillsIn(getCv()); jobs = feed.map((j) => scoreWithCv(j, mine)); payUi?.draw(jobs.filter((j) => !old(j))); }
   // A saved CV with different skills brings new picks the same day.
   const pickDay = () => { const cv = savedCv('jr.cv'); return cv?.stamp ? `${dayKey()} cv:${skillsIn(cv.text).join('|')}` : isCleared() ? `${dayKey()} no cv` : dayKey(); };
 
@@ -834,7 +847,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   showValues();
 
   document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)));
-  ['q', 'f-sponsor', 'f-remote', 'f-score'].forEach((id) => $(id).addEventListener('input', filtersChanged));
+  ['q', 'f-sponsor', 'f-remote', 'f-old', 'f-score'].forEach((id) => $(id).addEventListener('input', filtersChanged));
   payUi = payControl($('pay-range'), pay, () => { store.set('jr.pay', pay); filtersChanged(); });
   $('sort').addEventListener('click', () => {
     if (layout === 'map' && !desk.matches) {

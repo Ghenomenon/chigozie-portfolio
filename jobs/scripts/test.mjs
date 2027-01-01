@@ -490,3 +490,66 @@ test('picks: a role found to be a recruiter loses its place the same day', async
   assert.ok(!next.picks.some((p) => p.id === bad));
   assert.equal(picksFor(today, next, jobs, { stamp: 's', isRecruiter }), next);
 });
+
+test('repeats: copies of one advert become one role that lists its places', async () => {
+  const { foldRepeats } = await import('./repeats.mjs');
+  const job = (id, over = {}) => ({ id, title: 'BI Developer', company: 'Data Story', location: 'London, UK', summary: 'Turn railway data into dashboards.', score: 4, posted: '2026-12-20', firstSeen: '2026-12-21', ...over });
+  const [one, ...rest] = foldRepeats([job('a'), job('b', { location: 'LS11AA', town: 'Leeds', posted: '2026-12-28', firstSeen: '2026-12-28' }), job('c', { location: 'Derby', company: 'Data Story Ltd' }), job('d', { location: 'UK' })]);
+  assert.equal(rest.length, 0);
+  assert.deepEqual([...one.towns].sort(), ['Derby', 'Leeds', 'London']);
+  assert.deepEqual([...one.ids].sort(), ['a', 'b', 'c', 'd']);
+  assert.equal(one.posted, '2026-12-28');
+  assert.equal(one.firstSeen, '2026-12-21');
+  // London and "UK" are not two places, and the named one is shown
+  const pair = foldRepeats([job('d', { location: 'UK', score: 5 }), job('a')]);
+  assert.equal(pair.length, 1);
+  assert.equal(pair[0].towns, undefined);
+  assert.equal(pair[0].location, 'London, UK');
+  // the copy already saved stands for the group
+  assert.equal(foldRepeats([job('a', { score: 5 }), job('b')], (id) => id === 'b')[0].id, 'b');
+  // parts of one town are one place
+  const { townIn } = await import('./repeats.mjs');
+  for (const [place, town] of [['Chester, Cheshire', 'Chester'], ['Higher Ferry, Chester', 'Chester'], ['London, England, United Kingdom', 'London'], ['The City, Central London', 'London'], ['Milton Keynes Office', 'Milton Keynes'], ['Spennymoor, County Durham', 'Spennymoor'], ['West Bromwich', 'West Bromwich']]) assert.equal(townIn(place), town);
+  assert.equal(foldRepeats([job('a', { location: 'Chester' }), job('b', { location: 'Higher Ferry, Chester' })])[0].towns, undefined);
+  // different work stays apart
+  assert.equal(foldRepeats([job('a'), job('b', { summary: 'Another job in finance.' }), job('c', { title: 'Data Analyst' }), job('e', { company: 'Other' })]).length, 4);
+  const bare = (id, location) => job(id, { summary: '', location });
+  assert.equal(foldRepeats([bare('a', 'Leeds'), bare('b', 'Derby')]).length, 2);
+});
+
+test('age: a role is old after 30 days', async () => {
+  const { isOld } = await import('./repeats.mjs');
+  assert.equal(isOld({ posted: '2026-12-02' }, '2027-01-01'), false);
+  assert.equal(isOld({ posted: '2026-12-01' }, '2027-01-01'), true);
+});
+
+test('towns: a bare postcode becomes a town, and other places are left alone', async () => {
+  const { townFor, withTown } = await import('./towns.mjs');
+  const is = (code, town) => assert.equal(townFor(code, places), town, code);
+  is('NE100EY', 'Gateshead'); is('WC2A 1AA', 'London'); is('CW71AA', 'Winsford'); is('SN55AA', 'Swindon'); is('RH101AA', 'Crawley'); is('SA11AA', 'Swansea');
+  is('Leeds', null); is('', null); is('Spennymoor, County Durham', null);
+  const job = { location: 'Leeds' };
+  assert.equal(withTown(job, places), job);
+  assert.equal(townFor('NE100EY', null), null);
+});
+
+test('CV: in Job Radar the shared skills decide the top of the list', async () => {
+  const { scoreWithCv } = await import('./cv.mjs');
+  const job = { title: 'Analyst', summary: 'SQL, Power BI and stakeholders', score: 4.2, reasons: [] };
+  assert.equal(scoreWithCv(job, []), job);
+  assert.equal(scoreWithCv({ ...job, id: 1 }, ['Forklift']).score, 3.5);
+  const two = scoreWithCv({ ...job, id: 2 }, ['SQL', 'Power BI', 'Stakeholder engagement']);
+  assert.equal(two.score, 4.3);
+  assert.equal(two.fits.length, 3);
+  const all = 'SQL Power BI Python Tableau DAX Looker';
+  assert.equal(scoreWithCv({ ...job, id: 3, summary: all, score: 3 }, ['SQL', 'Power BI', 'Python', 'Tableau', 'DAX', 'Looker']).score, 3.8);
+  assert.equal(scoreWithCv({ ...job, id: 4, summary: all, score: 5 }, ['SQL', 'Power BI', 'Python', 'Tableau', 'DAX']).score, 5);
+});
+
+test('picks: a copy of a role shown before is not picked again', async () => {
+  const { picksFor } = await import('./today.mjs');
+  const role = (id, ids) => ({ id, ids, company: id, title: 'Analyst', score: 4, posted: today, reasons: [] });
+  const saved = { day: '2026-11-24', picks: [{ id: 'x1' }], past: [] };
+  const next = picksFor(today, saved, [role('x2', ['x1', 'x2']), role('y')]);
+  assert.deepEqual(next.picks.map((p) => p.id), ['y']);
+});

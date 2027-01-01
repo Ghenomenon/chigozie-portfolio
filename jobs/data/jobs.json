@@ -1236,7 +1236,8 @@
     "Advert mentions sponsorship",
     "Employer holds a sponsor licence"
    ],
-   "firstSeen": "2026-11-25"
+   "firstSeen": "2026-11-25",
+   "town": "Northampton"
   },
   {
    "id": "adzuna-5997279229",
@@ -1405,7 +1406,8 @@
     "Entry-level title",
     "Pay in your range"
    ],
-   "firstSeen": "2026-12-24"
+   "firstSeen": "2026-12-24",
+   "town": "Near Warrington"
   },
   {
    "id": "adzuna-6019949742",
@@ -1500,7 +1502,8 @@
     "Pay in your range",
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-12-19"
+   "firstSeen": "2026-12-19",
+   "town": "London"
   },
   {
    "id": "reed-57693939",
@@ -1547,7 +1550,8 @@
     "Pay in your range",
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-12-16"
+   "firstSeen": "2026-12-16",
+   "town": "Cambridge"
   },
   {
    "id": "reed-57688295",
@@ -1571,7 +1575,8 @@
     "Pay in your range",
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-12-16"
+   "firstSeen": "2026-12-16",
+   "town": "Skipton"
   },
   {
    "id": "reed-57686446",
@@ -1619,7 +1624,8 @@
     "Pay in your range",
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-12-16"
+   "firstSeen": "2026-12-16",
+   "town": "Gateshead"
   },
   {
    "id": "adzuna-6003974758",
@@ -2644,7 +2650,8 @@
     "Pay in your range",
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-12-03"
+   "firstSeen": "2026-12-03",
+   "town": "Heywood"
   },
   {
    "id": "adzuna-5984738869",
@@ -3591,7 +3598,8 @@
     "Pay in your range",
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-12-06"
+   "firstSeen": "2026-12-06",
+   "town": "Leyland"
   },
   {
    "id": "reed-57608779",
@@ -3638,7 +3646,8 @@
     "Core analyst title",
     "Pay in your range"
    ],
-   "firstSeen": "2026-11-25"
+   "firstSeen": "2026-11-25",
+   "town": "Bradford"
   },
   {
    "id": "adzuna-5977106297",
@@ -3948,7 +3957,8 @@
     "Core analyst title",
     "Employer holds a sponsor licence"
    ],
-   "firstSeen": "2026-12-08"
+   "firstSeen": "2026-12-08",
+   "town": "Near Derby"
   },
   {
    "id": "adzuna-5990722922",
@@ -4227,7 +4237,8 @@
     "Core analyst title",
     "Entry-level title"
    ],
-   "firstSeen": "2026-12-16"
+   "firstSeen": "2026-12-16",
+   "town": "Manchester"
   },
   {
    "id": "indeed-aapklg9zbkcj",
@@ -4689,7 +4700,8 @@
     "Adjacent analyst title",
     "Pay in your range"
    ],
-   "firstSeen": "2026-12-16"
+   "firstSeen": "2026-12-16",
+   "town": "Near Leyland"
   },
   {
    "id": "reed-57682467",
@@ -5305,7 +5317,8 @@
     "Pay in your range",
     "Employer holds a sponsor licence"
    ],
-   "firstSeen": "2026-12-10"
+   "firstSeen": "2026-12-10",
+   "town": "Coventry"
   },
   {
    "id": "reed-57670882",
@@ -5328,7 +5341,8 @@
     "Adjacent analyst title",
     "Pay in your range"
    ],
-   "firstSeen": "2026-12-10"
+   "firstSeen": "2026-12-10",
+   "town": "Coventry"
   },
   {
    "id": "adzuna-5998233665",
@@ -5398,7 +5412,8 @@
     "Pay in your range",
     "Employer holds a sponsor licence"
    ],
-   "firstSeen": "2026-12-18"
+   "firstSeen": "2026-12-18",
+   "town": "Redditch"
   },
   {
    "id": "adzuna-5995393555",
@@ -5728,7 +5743,8 @@
     "Pay in your range",
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-12-07"
+   "firstSeen": "2026-12-07",
+   "town": "Lichfield"
   },
   {
    "id": "adzuna-5992912965",
@@ -5800,7 +5816,8 @@
     "Pay in your range",
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-12-08"
+   "firstSeen": "2026-12-08",
+   "town": "Lichfield"
   },
   {
    "id": "adzuna-5992231901",
@@ -7334,7 +7351,8 @@
     "Adjacent analyst title",
     "Pay in your range"
    ],
-   "firstSeen": "2026-11-25"
+   "firstSeen": "2026-11-25",
+   "town": "Near Birmingham"
   },
   {
    "id": "reed-57591655",
@@ -7358,7 +7376,8 @@
     "Pay in your range",
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-11-25"
+   "firstSeen": "2026-11-25",
+   "town": "Plymouth"
   },
   {
    "id": "adzuna-5970737354",
@@ -7544,7 +7563,8 @@
     "Adjacent analyst title",
     "Employer holds a sponsor licence"
    ],
-   "firstSeen": "2026-12-17"
+   "firstSeen": "2026-12-17",
+   "town": "Salford"
   },
   {
    "id": "ashby-kaluza-f7e16d5b-2722-4180-acd4-8878491226a3",
@@ -8170,7 +8190,8 @@
     "Adjacent analyst title",
     "Employer holds a sponsor licence"
    ],
-   "firstSeen": "2026-12-04"
+   "firstSeen": "2026-12-04",
+   "town": "High Wycombe"
   },
   {
    "id": "adzuna-5978677817",
@@ -8217,7 +8238,8 @@
     "Adjacent analyst title",
     "Employer holds a sponsor licence"
    ],
-   "firstSeen": "2026-11-25"
+   "firstSeen": "2026-11-25",
+   "town": "Belfast"
   },
   {
    "id": "adzuna-5969153580",
@@ -8291,7 +8313,8 @@
     "Pay above range, likely more senior",
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-12-24"
+   "firstSeen": "2026-12-24",
+   "town": "Basildon"
   },
   {
    "id": "ashby-xero-249a1dc0-3592-449d-86c5-3d9024d5784e",
@@ -8921,7 +8944,8 @@
     "Core analyst title",
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-12-16"
+   "firstSeen": "2026-12-16",
+   "town": "London"
   },
   {
    "id": "adzuna-6001004881",
@@ -9056,7 +9080,8 @@
    "reasons": [
     "Core analyst title"
    ],
-   "firstSeen": "2026-12-08"
+   "firstSeen": "2026-12-08",
+   "town": "London"
   },
   {
    "id": "workable-kroo-6C2EFA4D35",
@@ -9124,7 +9149,8 @@
    "reasons": [
     "Core analyst title"
    ],
-   "firstSeen": "2026-12-07"
+   "firstSeen": "2026-12-07",
+   "town": "London"
   },
   {
    "id": "adzuna-5993649299",
@@ -9214,7 +9240,8 @@
    "reasons": [
     "Core analyst title"
    ],
-   "firstSeen": "2026-11-30"
+   "firstSeen": "2026-11-30",
+   "town": "London"
   },
   {
    "id": "adzuna-5980360391",
@@ -9259,7 +9286,8 @@
     "Core analyst title",
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-11-27"
+   "firstSeen": "2026-11-27",
+   "town": "London"
   },
   {
    "id": "reed-57618777",
@@ -9541,7 +9569,8 @@
    "reasons": [
     "Core analyst title"
    ],
-   "firstSeen": "2026-11-25"
+   "firstSeen": "2026-11-25",
+   "town": "London"
   },
   {
    "id": "adzuna-6026596141",
@@ -9613,7 +9642,8 @@
     "Pay above range, likely more senior",
     "Employer holds a sponsor licence"
    ],
-   "firstSeen": "2026-12-24"
+   "firstSeen": "2026-12-24",
+   "town": "Slough"
   },
   {
    "id": "adzuna-6003838157",
@@ -10045,7 +10075,8 @@
     "Pay above range, likely more senior",
     "Employer holds a sponsor licence"
    ],
-   "firstSeen": "2026-12-09"
+   "firstSeen": "2026-12-09",
+   "town": "Birmingham"
   },
   {
    "id": "adzuna-5994712140",
@@ -10768,7 +10799,8 @@
     "Remote",
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-12-06"
+   "firstSeen": "2026-12-06",
+   "town": "London"
   },
   {
    "id": "adzuna-5992434617",
@@ -11480,7 +11512,8 @@
     "Pay above range, likely more senior",
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-12-23"
+   "firstSeen": "2026-12-23",
+   "town": "Fleet"
   },
   {
    "id": "reed-57706642",
@@ -11503,7 +11536,8 @@
     "Pay in your range",
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-12-22"
+   "firstSeen": "2026-12-22",
+   "town": "Crawley"
   },
   {
    "id": "reed-57706203",
@@ -11526,7 +11560,8 @@
     "Pay in your range",
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-12-22"
+   "firstSeen": "2026-12-22",
+   "town": "Coventry"
   },
   {
    "id": "reed-57705325",
@@ -11549,7 +11584,8 @@
     "Pay in your range",
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-12-22"
+   "firstSeen": "2026-12-22",
+   "town": "Plymouth"
   },
   {
    "id": "adzuna-6013814462",
@@ -11664,7 +11700,8 @@
    "reasons": [
     "Pay in your range"
    ],
-   "firstSeen": "2026-12-16"
+   "firstSeen": "2026-12-16",
+   "town": "Shoreham-by-Sea"
   },
   {
    "id": "reed-57687484",
@@ -12818,7 +12855,8 @@
     "Pay in your range",
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-12-16"
+   "firstSeen": "2026-12-16",
+   "town": "London"
   },
   {
    "id": "reed-57659829",
@@ -14325,7 +14363,8 @@
     "Pay in your range",
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-12-03"
+   "firstSeen": "2026-12-03",
+   "town": "Luton"
   },
   {
    "id": "adzuna-5986403043",
@@ -15712,7 +15751,8 @@
     "Core analyst title",
     "Pay above range, likely more senior"
    ],
-   "firstSeen": "2026-11-26"
+   "firstSeen": "2026-11-26",
+   "town": "St. Albans"
   },
   {
    "id": "adzuna-5979398208",
@@ -17203,7 +17243,8 @@
    "reasons": [
     "Employer holds a sponsor licence"
    ],
-   "firstSeen": "2026-12-29"
+   "firstSeen": "2026-12-29",
+   "town": "Near Aylesbury"
   },
   {
    "id": "adzuna-6024567690",
@@ -18043,7 +18084,8 @@
    "reasons": [
     "Adjacent analyst title"
    ],
-   "firstSeen": "2026-12-16"
+   "firstSeen": "2026-12-16",
+   "town": "London"
   },
   {
    "id": "greenhouse-insurtechinsights-8235542003",
@@ -18110,7 +18152,8 @@
     "Adjacent analyst title",
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-12-16"
+   "firstSeen": "2026-12-16",
+   "town": "London"
   },
   {
    "id": "greenhouse-generalatlantic-6277279004",
@@ -18374,7 +18417,8 @@
    "reasons": [
     "Employer holds a sponsor licence"
    ],
-   "firstSeen": "2026-12-16"
+   "firstSeen": "2026-12-16",
+   "town": "Birmingham"
   },
   {
    "id": "reed-57667705",
@@ -18396,7 +18440,8 @@
    "reasons": [
     "Employer holds a sponsor licence"
    ],
-   "firstSeen": "2026-12-16"
+   "firstSeen": "2026-12-16",
+   "town": "Reading"
   },
   {
    "id": "smartrecruiters-telefonicatech-744000166227253",
@@ -18440,7 +18485,8 @@
    "reasons": [
     "Employer holds a sponsor licence"
    ],
-   "firstSeen": "2026-12-09"
+   "firstSeen": "2026-12-09",
+   "town": "Croydon"
   },
   {
    "id": "reed-57660935",
@@ -18971,7 +19017,8 @@
    "reasons": [
     "Employer holds a sponsor licence"
    ],
-   "firstSeen": "2026-12-04"
+   "firstSeen": "2026-12-04",
+   "town": "Birmingham"
   },
   {
    "id": "reed-57647741",
@@ -18993,7 +19040,8 @@
    "reasons": [
     "Employer holds a sponsor licence"
    ],
-   "firstSeen": "2026-12-04"
+   "firstSeen": "2026-12-04",
+   "town": "Edinburgh"
   },
   {
    "id": "adzuna-5986041920",
@@ -19037,7 +19085,8 @@
    "reasons": [
     "Employer holds a sponsor licence"
    ],
-   "firstSeen": "2026-12-03"
+   "firstSeen": "2026-12-03",
+   "town": "Harrow"
   },
   {
    "id": "reed-57635977",
@@ -19103,7 +19152,8 @@
    "reasons": [
     "Employer holds a sponsor licence"
    ],
-   "firstSeen": "2026-12-02"
+   "firstSeen": "2026-12-02",
+   "town": "London"
   },
   {
    "id": "reed-57629713",
@@ -19612,7 +19662,8 @@
    "reasons": [
     "Entry-level title"
    ],
-   "firstSeen": "2026-11-25"
+   "firstSeen": "2026-11-25",
+   "town": "Wellingborough"
   },
   {
    "id": "adzuna-6027073343",
@@ -20104,7 +20155,8 @@
     "Adjacent analyst title",
     "Pay above range, likely more senior"
    ],
-   "firstSeen": "2026-12-18"
+   "firstSeen": "2026-12-18",
+   "town": "London"
   },
   {
    "id": "reed-57688139",
@@ -20128,7 +20180,8 @@
     "Pay above range, likely more senior",
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-12-17"
+   "firstSeen": "2026-12-17",
+   "town": "London"
   },
   {
    "id": "reed-57687691",
@@ -20176,7 +20229,8 @@
     "Pay above range, likely more senior",
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-12-16"
+   "firstSeen": "2026-12-16",
+   "town": "London"
   },
   {
    "id": "reed-57687841",
@@ -20199,7 +20253,8 @@
     "Adjacent analyst title",
     "Pay above range, likely more senior"
    ],
-   "firstSeen": "2026-12-16"
+   "firstSeen": "2026-12-16",
+   "town": "Bournemouth"
   },
   {
    "id": "reed-57688138",
@@ -20223,7 +20278,8 @@
     "Pay above range, likely more senior",
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-12-18"
+   "firstSeen": "2026-12-18",
+   "town": "London"
   },
   {
    "id": "reed-57683784",
@@ -21686,7 +21742,8 @@
     "Adjacent analyst title",
     "Pay above range, likely more senior"
    ],
-   "firstSeen": "2026-12-16"
+   "firstSeen": "2026-12-16",
+   "town": "Amersham"
   },
   {
    "id": "adzuna-5994873620",
@@ -21895,7 +21952,8 @@
     "Adjacent analyst title",
     "Pay above range, likely more senior"
    ],
-   "firstSeen": "2026-12-16"
+   "firstSeen": "2026-12-16",
+   "town": "Birmingham"
   },
   {
    "id": "adzuna-5993468374",
@@ -21966,7 +22024,8 @@
     "Pay above range, likely more senior",
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-12-07"
+   "firstSeen": "2026-12-07",
+   "town": "London"
   },
   {
    "id": "adzuna-5993266376",
@@ -22224,7 +22283,8 @@
     "Adjacent analyst title",
     "Pay above range, likely more senior"
    ],
-   "firstSeen": "2026-12-07"
+   "firstSeen": "2026-12-07",
+   "town": "Deeside"
   },
   {
    "id": "reed-57657763",
@@ -22272,7 +22332,8 @@
     "Pay above range, likely more senior",
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-12-08"
+   "firstSeen": "2026-12-08",
+   "town": "London"
   },
   {
    "id": "adzuna-5992737714",
@@ -22690,7 +22751,8 @@
     "Adjacent analyst title",
     "Pay above range, likely more senior"
    ],
-   "firstSeen": "2026-12-05"
+   "firstSeen": "2026-12-05",
+   "town": "Deeside"
   },
   {
    "id": "reed-57651097",
@@ -24484,7 +24546,8 @@
     "Pay above range, likely more senior",
     "Employer holds a sponsor licence"
    ],
-   "firstSeen": "2026-11-26"
+   "firstSeen": "2026-11-26",
+   "town": "Sandwich"
   },
   {
    "id": "adzuna-5979382059",
@@ -24903,7 +24966,8 @@
     "Pay above range, likely more senior",
     "Employer holds a sponsor licence"
    ],
-   "firstSeen": "2026-11-25"
+   "firstSeen": "2026-11-25",
+   "town": "Near Widnes"
   },
   {
    "id": "adzuna-5978579524",
@@ -25249,7 +25313,8 @@
     "Pay above range, likely more senior",
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-11-26"
+   "firstSeen": "2026-11-26",
+   "town": "Southampton"
   },
   {
    "id": "adzuna-5977566982",
@@ -25320,7 +25385,8 @@
     "Adjacent analyst title",
     "Pay above range, likely more senior"
    ],
-   "firstSeen": "2026-11-25"
+   "firstSeen": "2026-11-25",
+   "town": "Liverpool"
   },
   {
    "id": "reed-57600779",
@@ -25368,7 +25434,8 @@
     "Pay above range, likely more senior",
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-11-25"
+   "firstSeen": "2026-11-25",
+   "town": "Burgess Hill"
   },
   {
    "id": "adzuna-5973079348",
@@ -25534,7 +25601,8 @@
     "Pay above range, likely more senior",
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-11-25"
+   "firstSeen": "2026-11-25",
+   "town": "Norwich"
   },
   {
    "id": "reed-57587500",
@@ -25721,7 +25789,8 @@
     "Remote",
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-12-04"
+   "firstSeen": "2026-12-04",
+   "town": "Chatham"
   },
   {
    "id": "adzuna-5985089712",
@@ -25769,7 +25838,8 @@
     "Remote",
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-11-25"
+   "firstSeen": "2026-11-25",
+   "town": "Chatham"
   },
   {
    "id": "adzuna-6001004732",
@@ -25926,7 +25996,8 @@
    "agency": false,
    "score": 2.5,
    "reasons": [],
-   "firstSeen": "2026-12-30"
+   "firstSeen": "2026-12-30",
+   "town": "Portsmouth"
   },
   {
    "id": "reed-57715166",
@@ -25946,7 +26017,8 @@
    "agency": false,
    "score": 2.5,
    "reasons": [],
-   "firstSeen": "2026-12-29"
+   "firstSeen": "2026-12-29",
+   "town": "Winsford"
   },
   {
    "id": "reed-57710026",
@@ -25988,7 +26060,8 @@
    "agency": false,
    "score": 2.5,
    "reasons": [],
-   "firstSeen": "2026-12-24"
+   "firstSeen": "2026-12-24",
+   "town": "Kettering"
   },
   {
    "id": "reed-57706850",
@@ -26030,7 +26103,8 @@
    "agency": false,
    "score": 2.5,
    "reasons": [],
-   "firstSeen": "2026-12-22"
+   "firstSeen": "2026-12-22",
+   "town": "Normanton"
   },
   {
    "id": "reed-57704257",
@@ -26072,7 +26146,8 @@
    "agency": false,
    "score": 2.5,
    "reasons": [],
-   "firstSeen": "2026-12-17"
+   "firstSeen": "2026-12-17",
+   "town": "Wellingborough"
   },
   {
    "id": "reed-57692894",
@@ -26092,7 +26167,8 @@
    "agency": false,
    "score": 2.5,
    "reasons": [],
-   "firstSeen": "2026-12-17"
+   "firstSeen": "2026-12-17",
+   "town": "Near Maidstone"
   },
   {
    "id": "reed-57693975",
@@ -26112,7 +26188,8 @@
    "agency": false,
    "score": 2.5,
    "reasons": [],
-   "firstSeen": "2026-12-18"
+   "firstSeen": "2026-12-18",
+   "town": "Manchester"
   },
   {
    "id": "reed-57690376",
@@ -26132,7 +26209,8 @@
    "agency": false,
    "score": 2.5,
    "reasons": [],
-   "firstSeen": "2026-12-16"
+   "firstSeen": "2026-12-16",
+   "town": "Grimsby"
   },
   {
    "id": "reed-57683048",
@@ -26152,7 +26230,8 @@
    "agency": false,
    "score": 2.5,
    "reasons": [],
-   "firstSeen": "2026-12-15"
+   "firstSeen": "2026-12-15",
+   "town": "Northwich"
   },
   {
    "id": "reed-57679777",
@@ -26236,7 +26315,8 @@
    "reasons": [
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-12-05"
+   "firstSeen": "2026-12-05",
+   "town": "Abingdon-on-Thames"
   },
   {
    "id": "reed-57650174",
@@ -26276,7 +26356,8 @@
    "agency": false,
    "score": 2.5,
    "reasons": [],
-   "firstSeen": "2026-12-03"
+   "firstSeen": "2026-12-03",
+   "town": "Uxbridge"
   },
   {
    "id": "reed-57639829",
@@ -26338,7 +26419,8 @@
    "agency": false,
    "score": 2.5,
    "reasons": [],
-   "firstSeen": "2026-11-30"
+   "firstSeen": "2026-11-30",
+   "town": "Wellingborough"
   },
   {
    "id": "reed-57625827",
@@ -26358,7 +26440,8 @@
    "agency": false,
    "score": 2.5,
    "reasons": [],
-   "firstSeen": "2026-12-02"
+   "firstSeen": "2026-12-02",
+   "town": "London"
   },
   {
    "id": "reed-57614432",
@@ -26398,7 +26481,8 @@
    "agency": false,
    "score": 2.5,
    "reasons": [],
-   "firstSeen": "2026-11-28"
+   "firstSeen": "2026-11-28",
+   "town": "Near Northampton"
   },
   {
    "id": "reed-57610703",
@@ -26418,7 +26502,8 @@
    "agency": false,
    "score": 2.5,
    "reasons": [],
-   "firstSeen": "2026-11-25"
+   "firstSeen": "2026-11-25",
+   "town": "Near Northampton"
   },
   {
    "id": "reed-57612141",
@@ -26438,7 +26523,8 @@
    "agency": false,
    "score": 2.5,
    "reasons": [],
-   "firstSeen": "2026-11-26"
+   "firstSeen": "2026-11-26",
+   "town": "Peterborough"
   },
   {
    "id": "indeed-aagbkbn6fwzf",
@@ -26476,7 +26562,8 @@
    "agency": false,
    "score": 2.5,
    "reasons": [],
-   "firstSeen": "2026-11-25"
+   "firstSeen": "2026-11-25",
+   "town": "Wellingborough"
   },
   {
    "id": "reed-57605742",
@@ -26496,7 +26583,8 @@
    "agency": false,
    "score": 2.5,
    "reasons": [],
-   "firstSeen": "2026-11-25"
+   "firstSeen": "2026-11-25",
+   "town": "Exeter"
   },
   {
    "id": "reed-57605328",
@@ -26560,7 +26648,8 @@
    "agency": false,
    "score": 2.5,
    "reasons": [],
-   "firstSeen": "2026-11-25"
+   "firstSeen": "2026-11-25",
+   "town": "Near Northampton"
   },
   {
    "id": "indeed-aaryffcp7fz7",
@@ -26638,7 +26727,8 @@
    "agency": false,
    "score": 2.5,
    "reasons": [],
-   "firstSeen": "2026-11-25"
+   "firstSeen": "2026-11-25",
+   "town": "London"
   },
   {
    "id": "reed-57588224",
@@ -26658,7 +26748,8 @@
    "agency": false,
    "score": 2.5,
    "reasons": [],
-   "firstSeen": "2026-11-25"
+   "firstSeen": "2026-11-25",
+   "town": "Northwich"
   },
   {
    "id": "reed-57588204",
@@ -26678,7 +26769,8 @@
    "agency": false,
    "score": 2.5,
    "reasons": [],
-   "firstSeen": "2026-11-25"
+   "firstSeen": "2026-11-25",
+   "town": "Kettering"
   },
   {
    "id": "adzuna-6026596006",
@@ -26788,7 +26880,8 @@
    "reasons": [
     "Pay above range, likely more senior"
    ],
-   "firstSeen": "2026-12-30"
+   "firstSeen": "2026-12-30",
+   "town": "Basingstoke"
   },
   {
    "id": "adzuna-6024082687",
@@ -26877,7 +26970,8 @@
    "reasons": [
     "Pay above range, likely more senior"
    ],
-   "firstSeen": "2026-12-25"
+   "firstSeen": "2026-12-25",
+   "town": "London"
   },
   {
    "id": "adzuna-6018332672",
@@ -27013,7 +27107,8 @@
     "Pay above range, likely more senior",
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-12-16"
+   "firstSeen": "2026-12-16",
+   "town": "Reading"
   },
   {
    "id": "reed-57691315",
@@ -27035,7 +27130,8 @@
    "reasons": [
     "Pay above range, likely more senior"
    ],
-   "firstSeen": "2026-12-16"
+   "firstSeen": "2026-12-16",
+   "town": "London"
   },
   {
    "id": "reed-57687671",
@@ -27057,7 +27153,8 @@
    "reasons": [
     "Pay above range, likely more senior"
    ],
-   "firstSeen": "2026-12-16"
+   "firstSeen": "2026-12-16",
+   "town": "Near Glasgow"
   },
   {
    "id": "reed-57682672",
@@ -27773,7 +27870,8 @@
     "Pay above range, likely more senior",
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-12-07"
+   "firstSeen": "2026-12-07",
+   "town": "London"
   },
   {
    "id": "reed-57658642",
@@ -29308,7 +29406,8 @@
     "Pay above range, likely more senior",
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-11-26"
+   "firstSeen": "2026-11-26",
+   "town": "Harrow"
   },
   {
    "id": "adzuna-5979792305",
@@ -29575,7 +29674,8 @@
    "reasons": [
     "Pay above range, likely more senior"
    ],
-   "firstSeen": "2026-11-26"
+   "firstSeen": "2026-11-26",
+   "town": "London"
   },
   {
    "id": "adzuna-5978820479",
@@ -29711,7 +29811,8 @@
     "Pay above range, likely more senior",
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-12-05"
+   "firstSeen": "2026-12-05",
+   "town": "Bournemouth"
   },
   {
    "id": "adzuna-5973933170",
@@ -29936,7 +30037,8 @@
    "reasons": [
     "Pay above range, likely more senior"
    ],
-   "firstSeen": "2026-11-25"
+   "firstSeen": "2026-11-25",
+   "town": "Wareham"
   },
   {
    "id": "reed-57582463",
@@ -29959,7 +30061,8 @@
     "Pay above range, likely more senior",
     "Recruiter: ask who the employer is"
    ],
-   "firstSeen": "2026-11-25"
+   "firstSeen": "2026-11-25",
+   "town": "Norwich"
   },
   {
    "id": "reed-57581569",
@@ -30004,7 +30107,8 @@
    "reasons": [
     "Pay above range, likely more senior"
    ],
-   "firstSeen": "2026-11-25"
+   "firstSeen": "2026-11-25",
+   "town": "Swindon"
   },
   {
    "id": "reed-57583452",

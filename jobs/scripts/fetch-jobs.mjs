@@ -5,6 +5,7 @@
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { withTown } from './towns.mjs';
 import { readBoards } from '../../sponsor-radar/scripts/boards.mjs';
 import {
   buildJob, dropReason, mergeJobs, sponsorMapFromCsv, parseReedDate, inboxToRaw, recheck,
@@ -96,9 +97,15 @@ async function fromAdzuna(query) {
 async function fromBoards() {
   let found;
   try { found = JSON.parse(readFileSync(boardsPath, 'utf8')).found || {}; } catch { return { raw: [], note: 'no boards file yet' }; }
-  const places = (() => { try { return JSON.parse(readFileSync(join(root, 'data', 'places.json'), 'utf8')); } catch { return null; } })();
+  const places = placesFile();
   const res = await readBoards({ found, missed: {} }, { today, getJson, places });
   return { raw: res.raw, note: `${res.boards} employer boards read, ${res.raw.length} UK adverts${res.failed ? `, ${res.failed} failed` : ''}` };
+}
+
+let placesRead;
+function placesFile() {
+  if (placesRead === undefined) { try { placesRead = JSON.parse(readFileSync(join(root, 'data', 'places.json'), 'utf8')); } catch { placesRead = null; } }
+  return placesRead;
 }
 
 async function main() {
@@ -156,7 +163,7 @@ async function main() {
     kept.push(job);
   }
 
-  const merged = mergeJobs(recheck(existing, cfg), kept, today, cfg.keepDays);
+  const merged = mergeJobs(recheck(existing, cfg), kept, today, cfg.keepDays).map((j) => withTown(j, placesFile()));
   const newToday = merged.filter((j) => j.firstSeen === today).length;
 
   mkdirSync(join(root, 'data'), { recursive: true });

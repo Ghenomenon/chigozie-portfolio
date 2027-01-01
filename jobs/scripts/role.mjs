@@ -79,7 +79,7 @@ export function rolePage(dialog, { view, onApply, onStatus, close }) {
       job = j;
       const head = el('h2', { id: 'role-title', class: 'ap-h', tabindex: '-1', text: j.title });
       body.replaceChildren(
-        el('div', {}, head, el('p', { class: 'co', text: j.company }), el('p', { class: 'where', text: j.location || 'UK' })),
+        el('div', {}, head, el('p', { class: 'co', text: j.company }), el('p', { class: 'where', text: j.town || j.location || 'UK' })),
         el('div', { class: 'role-facts' }),
         el('section', {}, el('h3', { text: 'The advert' }), advert, note, el('p', { class: 'hint', text: `${j.source}, posted ${posted}` })));
       facts();

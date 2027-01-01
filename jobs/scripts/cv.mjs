@@ -35,6 +35,17 @@ export function withCv(job, mine) {
   return { ...job, score, fits, reasons: [...(job.reasons || []), `Matches your CV: ${fits.join(', ')}`] };
 }
 
+// Job Radar's own way: the CV decides the top of the list. Title, pay and place give up 0.7, and shared skills win back up to 1.5.
+// A tool the advert names counts for more than a general skill.
+const TOOLS = new Set(['Power BI', 'SQL', 'Python', 'Tableau', 'Excel', 'R', 'SAP', 'DAX', 'Power Query', 'Looker', 'Azure', 'AWS', 'Salesforce', 'VBA']);
+export function scoreWithCv(job, mine) {
+  if (!mine.length) return job;
+  const asked = askedFor(job), fits = mine.filter((s) => asked.includes(s));
+  const won = Math.min(1.5, fits.reduce((n, s) => n + (TOOLS.has(s) ? .3 : .15), 0));
+  const score = Math.round(Math.max(0, Math.min(5, (job.score ?? 0) - .7 + won)) * 10) / 10;
+  return fits.length ? { ...job, score, fits, reasons: [...(job.reasons || []), `Matches your CV: ${fits.join(', ')}`] } : { ...job, score };
+}
+
 // ---------- where it is kept ----------
 const KEY = 'radar.cv', OLD = ['jr.cv', 'sr.cv'];
 const read = (k) => { try { return JSON.parse(localStorage.getItem(k)) || null; } catch { return null; } };

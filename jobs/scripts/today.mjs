@@ -76,6 +76,7 @@ export function joinPicks(saved, jobs, { skip = () => false, isRecruiter = () =>
   }
   return { picks: row, joined: joined.length, gone };
 }
+const used = (j, old) => old.has(j.id) || Boolean(j.ids?.some((id) => old.has(id)));   // any copy of a repeated advert counts
 // Keeps today's picks, or makes new ones when the date has changed. `past` stops a role coming round again.
 // `day` may carry more after the date, such as a search. A new search the same day makes new picks without using the old ones up.
 export function picksFor(day, saved, jobs, opts = {}) {
@@ -83,13 +84,13 @@ export function picksFor(day, saved, jobs, opts = {}) {
   if (saved?.day === day && saved.picks?.length && saved.most === MOST && saved.dayMost === MOST_DAY_RATE) {
     const wrong = new Set(opts.isRecruiter ? jobs.filter(opts.isRecruiter).map((j) => j.id) : []);   // a role since found to be a recruiter's gives up its place
     if ((saved.stamp || '') === stamp && !saved.picks.some((p) => wrong.has(p.id))) return saved;
-    const old = new Set(saved.past), next = joinPicks(saved, jobs, { ...opts, skip: (j) => old.has(j.id) || opts.skip?.(j) });
+    const old = new Set(saved.past), next = joinPicks(saved, jobs, { ...opts, skip: (j) => used(j, old) || opts.skip?.(j) });
     return { ...saved, stamp, picks: next.picks, joined: next.joined, past: [...saved.past, ...next.gone].slice(-320) };
   }
   const sameDate = saved?.day?.slice(0, 10) === day.slice(0, 10);
   const past = [...(saved?.past || []), ...(sameDate ? [] : saved?.picks || []).map((p) => p.id)].slice(-320);
   const old = new Set(past);
-  const picks = choosePicks(jobs, { ...opts, skip: (j) => old.has(j.id) || opts.skip?.(j) });
+  const picks = choosePicks(jobs, { ...opts, skip: (j) => used(j, old) || opts.skip?.(j) });
   return { day, picks, past, most: MOST, dayMost: MOST_DAY_RATE, stamp, seen: [] };
 }
 
