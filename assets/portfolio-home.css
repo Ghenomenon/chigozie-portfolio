@@ -225,4 +225,4 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:28px;height:28px;m
 .panel .bi-preview figcaption a{margin-left:0}
 .panel .bi-preview .bi-image{padding:0}
 @media(max-width:1099px){.ledger>li{grid-template-columns:130px minmax(0,1fr)}.ledger>li>p:not(.when),.ledger .res{grid-column:2}}
-@media(max-width:640px){.uh{min-height:auto}.uh .wrap{padding-top:28px}.uh .baseline{padding-top:18px}.uh .scene{inset:0;height:100%}.uh .scene{opacity:.55}.uh .acts .btn{white-space:normal}.ledger>li{grid-template-columns:minmax(0,1fr)}.ledger>li>p:not(.when),.ledger .res{grid-column:1}.proof-nav{gap:0 14px}}
+@media(max-width:640px){.uh{min-height:auto}.uh .wrap{padding-top:28px}.uh .baseline{padding-top:18px}.uh .scene{inset:0;height:100%}.uh .scene{opacity:.28}.uh .acts .btn{padding-inline:12px;font-size:.9375rem;white-space:nowrap}.ledger>li{grid-template-columns:minmax(0,1fr)}.ledger>li>p:not(.when),.ledger .res{grid-column:1}.proof-nav{gap:0 14px}}
