@@ -210,8 +210,8 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:28px;height:28px;m
 .ledgerhead{margin-top:32px;font-size:1.375rem}.ledger+.ledgerhead{padding-top:32px;border-top:2px solid var(--ink);margin-top:0}
 .who h4{font-size:1.3125rem;line-height:1.2;letter-spacing:-.018em}.ledger .res .go{margin-top:-10px}
 .others{margin-top:20px}
-/* Power BI previews: each frame keeps its picture's shape, and the column widths make both the same height. */
-.reports{padding-top:0}.shots{display:grid;grid-template-columns:minmax(0,1407fr) minmax(0,1958fr);gap:20px}
-.shot{display:flex;flex-direction:column}.shot a{display:block;overflow:hidden;border:1px solid var(--rule);border-radius:var(--r);background:#f6f9ff}
+/* Power BI preview: one report sits beside its caption. Two or more share the row. */
+.reports{padding-top:0}.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px}
+.shot a{display:block;overflow:hidden;border:1px solid var(--rule);border-radius:var(--r);background:#f6f9ff}
 .shot img{display:block;width:100%;height:auto}.shot figcaption{margin-top:12px}.shot b{display:block;font:600 1.0625rem/1.3 var(--head);color:var(--ink)}.shot span{display:block;margin-top:4px;font-size:.9375rem;line-height:1.45;color:var(--muted)}
-@media(max-width:899px){.shots{grid-template-columns:minmax(0,1fr);gap:28px}}
+@media(min-width:900px){.shot:only-child{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:32px;align-items:center}.shot:only-child figcaption{margin:0}.shot:only-child b{font-size:1.375rem}.shot:only-child span{margin-top:8px;font-size:1.0625rem}}
