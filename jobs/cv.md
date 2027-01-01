@@ -6,7 +6,7 @@ chigozie-nkwopara.netlify.app · linkedin.com/in/chigozie-nkwopara · github.com
 
 ## Profile
 
-Business and Commercial Analyst moving into a UK analyst role after nearly eight years in brewery sales and logistics in Nigeria. Completed an MSc in Business Analytics (Commendation) in 2025 alongside UK retail work. Brings hands-on experience of gathering requirements, improving processes and reporting KPIs, backed by portfolio projects in Power BI, SQL, Excel and Python. Seeking Business Analyst, Commercial Analyst, Reporting / MI Analyst and Data / BI Analyst roles.
+Commercial and operations analytics for FMCG, retail and supply chain. Nearly eight years in brewery sales and logistics in Nigeria, and an MSc in Business Analytics (Commendation, 2025) completed alongside UK retail work. Brings hands-on experience of gathering requirements, improving processes and reporting KPIs, backed by portfolio projects in Power BI, SQL, Excel and Python. Seeking Business Analyst, Commercial Analyst, Reporting / MI Analyst and Data / BI Analyst roles.
 
 ## Key achievements
 
@@ -42,10 +42,10 @@ Jan 2020 – Oct 2023
 - Analysed stock and delivery data in Microsoft Excel using VLOOKUP and XLOOKUP and descriptive statistics (mean, median, percentiles), with pivot tables, SUMIFS, conditional formatting and charts for reporting
 Case study: order fulfilment process improvement (https://chigozie-nkwopara.netlify.app/fulfilment-case-study)
 
-### Career break
+### Volunteer English Teacher · Tan Au English Learning Center, Vietnam
 2017 – 2019
 
-Travelled to Vietnam and volunteered teaching English to children before returning to Nigeria.
+- Planned and led English lessons for young children and a class of 7–10 teenagers (volunteer role with a living allowance)
 
 ### Sales Executive · Nigerian Breweries Plc
 Jan 2015 – Apr 2017
