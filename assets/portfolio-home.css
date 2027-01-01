@@ -205,3 +205,13 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:28px;height:28px;m
 .more5{margin:40px 0 16px;scroll-margin-top:12px;font:600 clamp(1.375rem,1.1vw + .9rem,1.75rem)/1.15 var(--head);letter-spacing:-.03em;color:var(--ink)}#work.pick .feat:not(.hit){opacity:.42}
 @media(max-width:899px){.feats,.feat.wide{grid-template-columns:minmax(0,1fr)}.feat.wide .fvis{grid-column:1;grid-row:auto;padding-top:20px;border-top:1px solid var(--rule)}.feat{padding:20px 16px}}
 @media(max-width:640px){.uh .creds{flex-direction:column;gap:8px;margin-bottom:20px}.uh .creds li{font-size:1rem}.uh .acts .btn{flex:1}.uh .btn .ic{display:block}.uh .figs{padding-top:96px}}
+
+/* Background: work first, then education, newest at the top. */
+.ledgerhead{margin-top:32px;font-size:1.375rem}.ledger+.ledgerhead{padding-top:32px;border-top:2px solid var(--ink);margin-top:0}
+.who h4{font-size:1.3125rem;line-height:1.2;letter-spacing:-.018em}.ledger .res .go{margin-top:-10px}
+.others{margin-top:20px}
+/* Power BI previews: each frame keeps its picture's shape, and the column widths make both the same height. */
+.reports{padding-top:0}.shots{display:grid;grid-template-columns:minmax(0,1407fr) minmax(0,1958fr);gap:20px}
+.shot{display:flex;flex-direction:column}.shot a{display:block;overflow:hidden;border:1px solid var(--rule);border-radius:var(--r);background:#f6f9ff}
+.shot img{display:block;width:100%;height:auto}.shot figcaption{margin-top:12px}.shot b{display:block;font:600 1.0625rem/1.3 var(--head);color:var(--ink)}.shot span{display:block;margin-top:4px;font-size:.9375rem;line-height:1.45;color:var(--muted)}
+@media(max-width:899px){.shots{grid-template-columns:minmax(0,1fr);gap:28px}}
