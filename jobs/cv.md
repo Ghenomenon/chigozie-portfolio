@@ -6,7 +6,7 @@ chigozie-nkwopara.netlify.app · linkedin.com/in/chigozie-nkwopara · github.com
 
 ## Profile
 
-Business and Commercial Analyst moving into a UK analyst role after nearly eight years in brewery sales and logistics in Nigeria. Completed an MSc in Business Analytics (Commendation) in 2025 alongside UK retail work. Brings hands-on experience of gathering requirements, improving processes and reporting KPIs, backed by portfolio projects in Power BI, SQL, Excel and Python. Seeking Business Analyst, Commercial Analyst, Reporting / MI Analyst and Data / BI Analyst roles.
+Commercial and operations professional with brewery sales and logistics experience and an MSc in Business Analytics (Commendation). Applies requirements gathering, process improvement and KPI reporting to business decisions, supported by portfolio projects in Power BI, SQL, Excel and Python. Target roles: Business Analyst, Commercial Analyst, Data / BI Analyst and Reporting / MI Analyst.
 
 ## Key achievements
 
@@ -16,7 +16,7 @@ Business and Commercial Analyst moving into a UK analyst role after nearly eight
 
 ## Skills
 
-**Business analysis:** stakeholder engagement, requirements gathering, as-is and to-be process mapping, gap analysis, root cause analysis, MoSCoW, user stories, acceptance criteria, UAT, business cases
+**Business analysis:** stakeholder engagement, requirements gathering, as-is and to-be process mapping, gap analysis, root cause analysis, MoSCoW, user stories, acceptance criteria, UAT scenarios, business cases
 **Commercial analysis:** pricing and margin analysis, cost modelling, scenario analysis, sales reporting, KPI tracking, forecasting
 **Data analysis and BI:** Power BI (DAX, Power Query, dashboards), SQL (SQL Server, SQLite), Excel (VLOOKUP, XLOOKUP, pivot tables, SUMIFS, conditional formatting, charts), Python (pandas, scikit-learn), R, Tableau, SAP ERP, data modelling, data quality checks, regression and classification
 

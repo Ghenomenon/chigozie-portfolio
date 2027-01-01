@@ -14,3 +14,17 @@ test('every shared function a page uses exists in site.js', () => {
     for (const name of used) assert.ok(has.includes(name), `${f} uses window.site.${name}, which site.js does not have`);
   }
 });
+
+test('homepage leads with current credentials and preserves decision evidence', () => {
+  const home = read('index.html');
+  const hero = home.match(/<section class="uh"[\s\S]*?<\/section>/)[0];
+  assert.match(hero, /Newcastle upon Tyne/);
+  assert.match(hero, /Right to work in the UK/);
+  assert.doesNotMatch(hero, /nearly eight years|moving into a UK analyst role/);
+  for (const id of ['quality-proof','process-proof','pricing-proof','race','cut']) assert.match(home, new RegExp('id="' + id + '"'));
+  for (const phrase of ['Other activity may have contributed.', 'An observed difference, not proof of cause.', '3,204 simulated SKUs in Power BI. No savings are claimed.', 'Maps and requirement reconstructed for this portfolio.']) assert.ok(home.includes(phrase), phrase);
+  assert.doesNotMatch(home, /Rotary engine simulator/);
+  assert.match(read('tools.html'), /Other engineering experiment: rotary engine simulator/);
+  assert.match(home, /class="bi-preview"/);
+  assert.match(home, /name="twitter:image"/);
+});

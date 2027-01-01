@@ -205,3 +205,24 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:28px;height:28px;m
 .more5{margin:40px 0 16px;scroll-margin-top:12px;font:600 clamp(1.375rem,1.1vw + .9rem,1.75rem)/1.15 var(--head);letter-spacing:-.03em;color:var(--ink)}#work.pick .feat:not(.hit){opacity:.42}
 @media(max-width:899px){.feats,.feat.wide{grid-template-columns:minmax(0,1fr)}.feat.wide .fvis{grid-column:1;grid-row:auto;padding-top:20px;border-top:1px solid var(--rule)}.feat{padding:20px 16px}}
 @media(max-width:640px){.uh .creds{flex-direction:column;gap:8px;margin-bottom:20px}.uh .creds li{font-size:1rem}.uh .acts .btn{flex:1}.uh .btn .ic{display:block}.uh .figs{padding-top:96px}}
+
+/* Recruiter-first homepage: credentials and evidence links lead; outcomes sit in cases. */
+.uh{min-height:clamp(600px,78svh,780px)}
+.uh .wrap{padding-bottom:24px}
+.uh .baseline{margin-top:auto;padding-top:24px}
+.uh .creds{max-width:40rem}
+.uh .creds li{align-items:flex-start}
+.uh .creds .ic{margin-top:1px}
+.feat .does a{color:var(--ink);text-underline-offset:.18em}
+.proof-nav{display:flex;flex-wrap:wrap;gap:8px 18px;width:100%;padding-top:8px}
+.proof-nav a{display:inline-flex;align-items:center;min-height:44px;font:500 1rem/1.3 var(--head)}
+#method .fold{scroll-margin-top:16px}
+.timeline-heading{margin:28px 0 0;font-size:1.5rem}
+.ledger>li{grid-template-columns:148px minmax(0,3fr) minmax(0,4.5fr) minmax(0,2.5fr)}
+.who h4{font-size:1.3rem;line-height:1.2}
+.ledger .res .go{white-space:normal}
+.panel .bi-preview{margin:12px 0 0}
+.panel .bi-preview figcaption a{margin-left:0}
+.panel .bi-preview .bi-image{padding:0}
+@media(max-width:1099px){.ledger>li{grid-template-columns:130px minmax(0,1fr)}.ledger>li>p:not(.when),.ledger .res{grid-column:2}}
+@media(max-width:640px){.uh{min-height:auto}.uh .wrap{padding-top:28px}.uh .baseline{padding-top:18px}.uh .scene{inset:0;height:100%}.uh .scene{opacity:.55}.uh .acts .btn{white-space:normal}.ledger>li{grid-template-columns:minmax(0,1fr)}.ledger>li>p:not(.when),.ledger .res{grid-column:1}.proof-nav{gap:0 14px}}
