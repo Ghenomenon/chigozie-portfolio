@@ -27,14 +27,18 @@ export function cleanText(html = '') {
 // so a licence or a missing licence says little about the real employer. This is a best guess from the
 // company name and the advert wording, and it can be wrong either way.
 const AGENCY_WORDS = /\b(recruit\w*|staffing|resourcing|headhunt\w*|personnel|appointments|executive search|search (and|&) selection|interim)\b/i;
-const AGENCY_KNOWN = /^(hays|adecco|randstad|harnham|michael page|page personnel|robert half|manpower|manpowergroup|kelly services|hudson|morgan mckinley|spencer ogden|nigel frank|jefferson frank|la fosse|venn group|reed(\s+(specialist|recruitment|in partnership|talent|business|contracts?)|$)|totaljobs|cv-library|search consultancy|walters people|hunter bond|lorien|computer futures|experis|jobsgopublic|harvey nash|goodman masson|oliver james|robert walters|investigo|sthree|huxley|gattaca|matchtech|sanderson|pertemps|blue arrow|office angels|hackajob)/i;
-const AGENCY_TEXT = /\bon behalf of (our|a|one of our|the) client|\bour client\b|\b(acting as|is) an? employment (agency|business)|\brecruitment (agency|consultancy|business)\b/i;
+const AGENCY_KNOWN = /^(hays|adecco|randstad|harnham|michael page|page personnel|robert half|manpower|manpowergroup|kelly services|hudson|morgan mckinley|spencer ogden|nigel frank|jefferson frank|la fosse|venn group|reed(\s+(specialist|recruitment|in partnership|talent|business|contracts?)|$)|totaljobs|cv-library|search consultancy|walters people|hunter bond|lorien|computer futures|experis|jobsgopublic|harvey nash|goodman masson|oliver james|robert walters|investigo|sthree|huxley|gattaca|matchtech|sanderson|pertemps|blue arrow|office angels|hackajob|nigel wright|tenth revolution|zachary daniels|brook street|sellick partnership|searchability|pontoon|vanrath|mcs group|page group|morson|bis henderson|broster buchanan|ashdown group|axon moore|sharp consultancy|cast uk|mitchell adam)/i;
+const AGENCY_TEXT = /\bon behalf of (our|a|one of our|the) client|\bour client\b|\b(acting as|is) an? employment (agency|business)|\brecruitment (agency|consultancy|business)\b|\bin their search for an?\b|\b(delighted|proud|pleased) to be (working|partnering) with an?\b|\bwe(\'|’| a)re working with an?\b[^.]{0,60}\b(business|company|organisation|manufacturer)\b/i;
 
 export function isAgency(job) {
   const name = String(job.company || '').trim();
   if (AGENCY_KNOWN.test(name) || AGENCY_WORDS.test(name)) return true;
   return AGENCY_TEXT.test(String(job.summary || job.description || '').slice(0, 1800));
 }
+
+// Paid training sold as a job. The advert quotes a salary, but the reader pays for a course first.
+const PAID_COURSE = /\bfees apply\b|\bself[- ]funded (training |career )?(programme|program|course)\b|\bspread the cost of your (training|course)\b|\bget your course fees back\b/i;
+export const isPaidCourse = (job) => PAID_COURSE.test(`${job.title || ''} ${job.summary || job.description || ''}`);
 
 // ---------- the inbox ----------
 // A scheduled Claude task saves adverts it found in your Indeed and LinkedIn alert emails, and from Indeed searches,
@@ -160,6 +164,7 @@ export function buildJob(raw, cfg, sponsorMap, today) {
 export function dropReason(job, cfg, today) {
   if (!titleOk(job.title, cfg)) return 'title';
   if (!companyOk(job.company, cfg)) return 'company';
+  if (isPaidCourse(job)) return 'paid-course';
   if (job.sponsorship === 'refused') return 'no-sponsorship';
   const max = job.salaryMax || job.salaryMin;
   if (max && max < cfg.salary.min) return 'below-floor';
@@ -167,6 +172,15 @@ export function dropReason(job, cfg, today) {
   const ageDays = (Date.parse(today) - Date.parse(job.posted)) / 86400000;
   if (ageDays > cfg.maxAgeDays) return 'too-old';
   return null;
+}
+
+// Puts stored roles through today's rules, so a new rule also cleans the roles already saved.
+export function recheck(existing, cfg) {
+  return existing.filter((j) => companyOk(j.company, cfg) && !isPaidCourse(j)).map((j) => {
+    if (j.agency || !isAgency(j)) return j;
+    const job = { ...j, agency: true };
+    return { ...job, ...scoreJob(job, cfg) };
+  });
 }
 
 // Merge today's jobs into the stored list. Keeps first_seen so "new" survives reruns on the same day.

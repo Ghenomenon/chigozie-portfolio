@@ -53,7 +53,7 @@ export function choosePicks(jobs, { skip = () => false, isRecruiter = () => fals
 export function joinPicks(saved, jobs, { skip = () => false, isRecruiter = () => false, lanes = LANES, good = GOOD, most = MOST } = {}) {
   const date = saved.day.slice(0, 10), by = LANES[0].by, job = new Map(jobs.map((j) => [j.id, j]));
   const seen = new Set(saved.seen || []);
-  let row = saved.picks.filter((p) => job.has(p.id) && !skip(job.get(p.id)));
+  let row = saved.picks.filter((p) => job.has(p.id) && !isRecruiter(job.get(p.id)) && !skip(job.get(p.id)));
   const firms = () => new Set(row.map((p) => job.get(p.id).company)), gone = [], joined = [];
   const fresh = jobs.filter((j) => j.firstSeen === date && j.score >= good && !isRecruiter(j) && !skip(j) && !row.some((p) => p.id === j.id)).sort(by);
   const dayCount = () => row.filter((p) => isDayRate(job.get(p.id))).length + joined.filter(isDayRate).length;
@@ -81,7 +81,8 @@ export function joinPicks(saved, jobs, { skip = () => false, isRecruiter = () =>
 export function picksFor(day, saved, jobs, opts = {}) {
   const { stamp = '' } = opts;                         // when the feed was made, so a fresh one is noticed
   if (saved?.day === day && saved.picks?.length && saved.most === MOST && saved.dayMost === MOST_DAY_RATE) {
-    if ((saved.stamp || '') === stamp) return saved;
+    const wrong = new Set(opts.isRecruiter ? jobs.filter(opts.isRecruiter).map((j) => j.id) : []);   // a role since found to be a recruiter's gives up its place
+    if ((saved.stamp || '') === stamp && !saved.picks.some((p) => wrong.has(p.id))) return saved;
     const old = new Set(saved.past), next = joinPicks(saved, jobs, { ...opts, skip: (j) => old.has(j.id) || opts.skip?.(j) });
     return { ...saved, stamp, picks: next.picks, joined: next.joined, past: [...saved.past, ...next.gone].slice(-320) };
   }

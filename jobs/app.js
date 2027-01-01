@@ -36,7 +36,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
 
   // Same guess as the feed makes (jobs/scripts/lib.mjs). Older saved records have no flag, so work it out from the name.
   const AGENCY_WORDS = /\b(recruit\w*|staffing|resourcing|headhunt\w*|personnel|appointments|executive search|search (and|&) selection|interim)\b/i;
-  const AGENCY_KNOWN = /^(hays|adecco|randstad|harnham|michael page|page personnel|robert half|manpower|manpowergroup|kelly services|hudson|morgan mckinley|spencer ogden|nigel frank|jefferson frank|la fosse|venn group|reed(\s+(specialist|recruitment|in partnership|talent|business|contracts?)|$)|totaljobs|cv-library|walters people|hunter bond|lorien|computer futures|experis|jobsgopublic)/i;
+  const AGENCY_KNOWN = /^(hays|adecco|randstad|harnham|michael page|page personnel|robert half|manpower|manpowergroup|kelly services|hudson|morgan mckinley|spencer ogden|nigel frank|jefferson frank|la fosse|venn group|reed(\s+(specialist|recruitment|in partnership|talent|business|contracts?)|$)|totaljobs|cv-library|walters people|hunter bond|lorien|computer futures|experis|jobsgopublic|nigel wright|tenth revolution|zachary daniels|brook street|sellick partnership|searchability|pontoon|vanrath|mcs group|page group|morson|bis henderson|broster buchanan|ashdown group|axon moore|sharp consultancy|cast uk|mitchell adam)/i;
   const isRecruiter = (j) => j.agency ?? (AGENCY_KNOWN.test(j.company || '') || AGENCY_WORDS.test(j.company || ''));
 
   const safeUrl = (u) => (/^https:\/\//i.test(u) ? u : '#');
@@ -292,7 +292,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
   function renderToday() {
     renderPicks();
     const shown = new Set(picks.map((p) => p.id));
-    const found = applyNear(todayJobs().filter((j) => !shown.has(j.id)));
+    const found = applyNear(todayJobs().filter((j) => !shown.has(j.id)).sort(SORTS.fit.by));   // best fit first, as on All
     if (tab === 'today') renderNearNote(found);
     countTo($('today-n'), found.list.length);
     $('today-head').hidden = !jobs.length;

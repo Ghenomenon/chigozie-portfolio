@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { readBoards } from '../../sponsor-radar/scripts/boards.mjs';
 import {
-  buildJob, dropReason, mergeJobs, sponsorMapFromCsv, parseReedDate, inboxToRaw,
+  buildJob, dropReason, mergeJobs, sponsorMapFromCsv, parseReedDate, inboxToRaw, recheck,
 } from './lib.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -156,7 +156,7 @@ async function main() {
     kept.push(job);
   }
 
-  const merged = mergeJobs(existing, kept, today, cfg.keepDays);
+  const merged = mergeJobs(recheck(existing, cfg), kept, today, cfg.keepDays);
   const newToday = merged.filter((j) => j.firstSeen === today).length;
 
   mkdirSync(join(root, 'data'), { recursive: true });

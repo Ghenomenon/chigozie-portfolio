@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { placeCoords, milesBetween, distanceMiles } from './geo.mjs';
 import {
   normCompany, titleOk, sponsorshipFromText, buildJob, dropReason, mergeJobs,
-  sponsorMapFromCsv, parseCsv, parseReedDate, scoreJob, cleanText, isAgency, inboxToRaw,
+  sponsorMapFromCsv, parseCsv, parseReedDate, scoreJob, cleanText, isAgency, inboxToRaw, isPaidCourse, recheck,
 } from './lib.mjs';
 
 const cfg = JSON.parse(readFileSync(new URL('../config.json', import.meta.url), 'utf8'));
@@ -453,4 +453,40 @@ test('picks: contract day-rate roles take two cards at most, at the start and wh
   assert.equal(isDayRate({ title: 'Data Analyst - Contract' }), true);
   assert.equal(isDayRate({ title: 'Business Analyst', summary: '£500 per day, outside IR35' }), true);
   for (const ok of [{ title: 'Data Analyst 12 Month Fixed Term Contract' }, { title: 'Contract Support Analyst' }, { title: 'Carer', salaryUnit: 'hour', summary: 'Sleep-ins £120 per day' }]) assert.equal(isDayRate(ok), false, ok.title);
+});
+
+test('paid courses are dropped, and real jobs that offer training stay', () => {
+  const job = (over) => ({ title: 'Trainee Data Analyst', company: 'Acme', posted: today, sponsorship: 'unknown', summary: '', ...over });
+  assert.equal(dropReason(job({ company: 'ITOL Recruit' }), cfg, today), 'company');
+  assert.equal(dropReason(job({ summary: 'This is a self funded training programme and fees apply.' }), cfg, today), 'paid-course');
+  assert.ok(isPaidCourse({ summary: 'Complete the programme and get a job, or get your course fees back.' }));
+  for (const ok of ['Full training given. We pay your course fees.', 'A self-funded charity needs an analyst.', 'You will report on tuition fees.']) assert.equal(dropReason(job({ summary: ok }), cfg, today), null, ok);
+});
+
+test('recruiters are spotted by name and by advert wording', () => {
+  for (const company of ['Nigel Wright Group', 'Tenth Revolution Group', 'Zachary Daniels']) assert.ok(isAgency({ company }), company);
+  assert.ok(isAgency({ company: 'Acme', summary: 'We are working with an established manufacturing business in Leeds.' }));
+  assert.ok(isAgency({ company: 'Acme', summary: 'Helping a bank in their search for a Data Analyst.' }));
+  for (const summary of ['You will enjoy working with a wide range of teams across the business.', 'We are recruiting for a Data Analyst to join our growing team.']) assert.ok(!isAgency({ company: 'Acme', summary }), summary);
+});
+
+test('stored roles are checked against new rules', () => {
+  const base = { title: 'Data Analyst', location: 'Leeds', workMode: 'onsite', sponsorship: 'unknown', sponsorLicence: 'licensed', agency: false, summary: '', salaryMin: 30000, salaryMax: 32000, score: 4.8, reasons: [], firstSeen: today };
+  const out = recheck([{ ...base, id: 'a', company: 'ITOL Recruit' }, { ...base, id: 'b', company: 'Zachary Daniels' }, { ...base, id: 'c', company: 'Acme' }], cfg);
+  assert.deepEqual(out.map((j) => j.id), ['b', 'c']);
+  assert.equal(out[0].agency, true);
+  assert.equal(out[0].score, 4.2);
+  assert.equal(out[0].firstSeen, today);
+  assert.equal(out[1].score, 4.8);
+});
+
+test('picks: a role found to be a recruiter loses its place the same day', async () => {
+  const { picksFor } = await import('./today.mjs');
+  const jobs = Array.from({ length: 10 }, (_, i) => ({ id: `j${i}`, company: `c${i}`, title: 'Analyst', score: 4, posted: today, reasons: [] }));
+  const saved = picksFor(today, null, jobs, { stamp: 's' });
+  const bad = saved.picks[0].id, isRecruiter = (j) => j.id === bad;
+  const next = picksFor(today, saved, jobs, { stamp: 's', isRecruiter });
+  assert.equal(next.picks.length, 8);
+  assert.ok(!next.picks.some((p) => p.id === bad));
+  assert.equal(picksFor(today, next, jobs, { stamp: 's', isRecruiter }), next);
 });

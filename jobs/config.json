@@ -17,7 +17,7 @@
     "clinical", "laboratory", "chemist", "forensic", "delay analy", "it support",
     "cyber", "soc analyst", "devops", "scientist", "engineer"
   ],
-  "companyExclude": ["dataannotation", "data annotation"],
+  "companyExclude": ["dataannotation", "data annotation", "itol recruit"],
   "salary": {
     "min": 26000,
     "target": [28000, 35000],
