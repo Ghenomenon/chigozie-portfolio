@@ -8,6 +8,8 @@ const reedDate = `${String(now.getUTCDate()).padStart(2, '0')}/${String(now.getU
 
 // How many adverts each fake search holds, so the paging can be checked.
 const HOLDINGS = { 'support worker': 250, 'care assistant': 100000, chef: 150 };
+// MOCK_OFFICE adds office adverts whose titles say nothing about analysis.
+if (process.env.MOCK_OFFICE) HOLDINGS['project coordinator'] = 20;
 // MOCK_NO_CHEF makes the chef search return nothing, as if those adverts had closed.
 if (process.env.MOCK_NO_CHEF) HOLDINGS.chef = 0;
 // MOCK_NEW adds 20 adverts from new employers, to test that new adverts are read before the backlog.
@@ -55,6 +57,8 @@ globalThis.fetch = async (input) => {
   }
   if (url.includes('reed.co.uk/api/1.0/jobs/')) {
     if (process.env.MOCK_DETAIL_FAIL) return json({ error: 'down' }, 500);
+    // Every fourth project coordinator does analyst work. The rest are ordinary office jobs.
+    if (/projectcoordinator-(\d+)/.test(url)) return json({ jobDescription: Number(RegExp.$1) % 4 ? '<p>Answer phones and file papers.</p>' : '<p>Write SQL queries, build Power BI dashboards and check data quality.</p>' });
     return json({ jobDescription: '<p>Full advert text. Visa sponsorship available for the right candidate.</p>' });
   }
   // Adzuna always has a full page. MOCK_ADZUNA_FULL refuses every call, as when the month's allowance is spent.

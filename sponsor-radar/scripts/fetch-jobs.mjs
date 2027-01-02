@@ -10,10 +10,13 @@ import {
   buildJob, dropReason, mergeJobs, sponsorMapFromCsv, packRegister, parseReedDate, idsOf, normCompany, isAgency,
 } from './lib.mjs';
 import { READING } from './visa.mjs';
+import { isOfficeTitle } from './duties.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const cfg = JSON.parse(readFileSync(join(root, 'config.json'), 'utf8'));
 const dataPath = process.env.FEED_PATH || join(root, 'data', 'jobs.json');
+// Office adverts already read in full and found to be ordinary office work, so each is read once only.
+const checkedPath = join(dirname(dataPath), 'office-checked.json');
 const boardsPath = process.env.BOARDS_PATH || join(root, 'data', 'boards.json');
 const registerPath = process.env.REGISTER_PATH || join(root, 'data', 'register.bin');
 // FEED_TODAY lets tests pretend it is another day.
@@ -213,11 +216,18 @@ async function main() {
   // The feed only drops what no user would want. Pay, region and seniority are decided on each phone.
   const stats = {};
   const candidates = [];
+  let officeChecked = {};
+  try { officeChecked = JSON.parse(readFileSync(checkedPath, 'utf8')); } catch { /* first run */ }
   for (const r of unique) {
     const job = buildJob(r, cfg, sponsorMap);
-    const reason = dropReason(job, cfg, today);
+    let reason = dropReason(job, cfg, today), maybe = false;
+    // An office title outside the feed's list may still hold analyst duties. It goes through only if the full advert shows them.
+    if (reason === 'title' && isOfficeTitle(job.title) && !officeChecked[r.id]) {
+      reason = dropReason(job, { ...cfg, titleMustMatch: [''] }, today);
+      maybe = !reason;
+    }
     if (reason) { stats[reason] = (stats[reason] || 0) + 1; continue; }
-    candidates.push({ r, job });
+    candidates.push({ r, job, maybe });
   }
 
   // Full text. Reed's search gives only a short snippet, so sponsorship wording is read from a second
@@ -241,7 +251,7 @@ async function main() {
     .filter((g) => !readBefore(g) && g.members.some((m) => m.r._detailUrl))
     .map((g) => ({ g, rep: [...g.members].filter((m) => m.r._detailUrl).sort(newestFirst)[0] }));
   const isNewGroup = (x) => !x.g.stored && !x.g.members.some((m) => known.has(m.r.id));
-  needsRead.sort((a, b) => (isNewGroup(b) - isNewGroup(a)) || newestFirst(a.rep, b.rep));
+  needsRead.sort((a, b) => (a.rep.maybe - b.rep.maybe) || (isNewGroup(b) - isNewGroup(a)) || newestFirst(a.rep, b.rep));
 
   let detailCalls = 0, readNew = 0, readBacklog = 0, failed = 0;
   for (const x of needsRead) {
@@ -259,12 +269,19 @@ async function main() {
   const unreadLeft = needsRead.length - readNew - readBacklog;
 
   const kept = [];
+  let officeRead = 0, officeFound = 0;
   for (const g of groups.values()) {
     for (const m of g.members) {
       let job = m.job;
       if (g.readNow) { job = buildJob(m.r, cfg, sponsorMap); job.detail = true; }
-      else if (readBefore(g)) { job.summary = g.stored.summary; job.sponsorship = g.stored.sponsorship; job.detail = true; }
+      else if (readBefore(g)) { job.summary = g.stored.summary; job.sponsorship = g.stored.sponsorship; job.detail = true; if (g.stored.duties) job.duties = g.stored.duties; }
       else if (m.r._full) job.detail = true;                // boards give the whole advert
+      if (m.maybe && !job.duties) {
+        if (job.detail) { officeChecked[m.r.id] = today; officeRead++; }
+        stats.title = (stats.title || 0) + 1;
+        continue;
+      }
+      if (job.duties) officeFound++;
       kept.push(job);
     }
   }
@@ -275,6 +292,9 @@ async function main() {
   const newToday = merged.filter((j) => j.firstSeen === today).length;
 
   mkdirSync(dirname(dataPath), { recursive: true });
+  const recent = Date.parse(today) - 30 * 86400000;
+  writeFileSync(checkedPath, JSON.stringify(Object.fromEntries(Object.entries(officeChecked).filter(([, d]) => Date.parse(d) >= recent))));
+  console.log(`Office titles: ${officeFound} with analyst duties, ${officeRead} read and left out`);
   writeFileSync(dataPath, JSON.stringify({
     updated: new Date().toISOString(),
     sponsorRegisterChecked: Boolean(sponsorMap),

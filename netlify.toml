@@ -137,6 +137,24 @@
   force = true
 
 [[redirects]]
+  from = "/sponsor-radar/scripts/visa.test.mjs"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/sponsor-radar/scripts/duties.test.mjs"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/sponsor-radar/data/office-checked.json"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
   from = "/sponsor-radar/scripts/design.test.mjs"
   to = "/404.html"
   status = 404

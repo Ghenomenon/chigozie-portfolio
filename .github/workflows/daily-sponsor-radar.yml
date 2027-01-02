@@ -30,7 +30,7 @@ jobs:
 
       - name: Run tests
         if: steps.due.outputs.due == 'true'
-        run: node --test sponsor-radar/scripts/test.mjs sponsor-radar/scripts/visa.test.mjs sponsor-radar/scripts/fetch.test.mjs sponsor-radar/scripts/design.test.mjs
+        run: node --test sponsor-radar/scripts/test.mjs sponsor-radar/scripts/visa.test.mjs sponsor-radar/scripts/duties.test.mjs sponsor-radar/scripts/fetch.test.mjs sponsor-radar/scripts/design.test.mjs
 
       - name: Fetch jobs
         id: fetch

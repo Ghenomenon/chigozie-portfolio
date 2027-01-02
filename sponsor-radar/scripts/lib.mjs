@@ -5,6 +5,7 @@
 
 import { decodeCodes } from '../../jobs/scripts/text.mjs';
 import { readSponsorship, legalName, visaVerdict, READING } from './visa.mjs';
+import { findDuties } from './duties.mjs';
 
 export function normCompany(name = '') {
   return String(name)
@@ -176,6 +177,8 @@ export function buildJob(raw, feedCfg, sponsorMap) {
     sponsorLicence: sponsorMap ? (sponsorMap.has(normCompany(legalName(raw.company))) ? 'licensed' : 'not-found') : 'unchecked',
     summary: cleanText(raw.description).slice(0, 1000),
   };
+  const duties = findDuties(job.title, cleanText(raw.description));
+  if (duties) job.duties = duties;
   job.agency = isAgency(job);
   job.family = jobFamily(job.title);
   return normalisePay(job);
@@ -213,7 +216,7 @@ export function collapseDuplicates(jobs) {
     if (j.lastSeen && (!g.lastSeen || j.lastSeen > g.lastSeen)) g.lastSeen = j.lastSeen;
     if (j.expires && (!g.expires || j.expires > g.expires)) g.expires = j.expires;
     // The advert read in full gives the text and the sponsorship reading for the whole entry.
-    if (j.detail && !g.detail) { g.detail = true; g.summary = j.summary; g.sponsorship = j.sponsorship; g.reading = j.reading; }
+    if (j.detail && !g.detail) { g.detail = true; g.summary = j.summary; g.sponsorship = j.sponsorship; g.reading = j.reading; if (j.duties) g.duties = j.duties; }
   }
   return [...groups.values()].map((g) => ({
     ...g,
@@ -336,6 +339,8 @@ const SIMILAR_TITLES = [
     'data quality', 'data governance', 'bi developer', 'sql developer', 'data engineer', 'data scientist', 'statistician'],
 ];
 
+const ANALYST_WORK = SIMILAR_TITLES.find((g) => g[0] === 'data analyst');
+
 export function expandRoles(roles, similar = true) {
   const out = new Set(roles.map(lc));
   if (similar) {
@@ -349,7 +354,10 @@ export function expandRoles(roles, similar = true) {
 export function titleMatchesRoles(job, p) {
   if (!p.roles.length) return true;
   const title = lc(job.title);
-  return expandRoles(p.roles, p.similarTitles !== false).some((k) => title.includes(k));
+  const similar = p.similarTitles !== false;
+  if (expandRoles(p.roles, similar).some((k) => title.includes(k))) return true;
+  // An office title whose duties are analyst work, for someone who searches for analyst work.
+  return Boolean(similar && job.duties && p.roles.some((r) => ANALYST_WORK.includes(lc(r)) || /\banaly/.test(lc(r))));
 }
 
 export function inRegion(job, p) {

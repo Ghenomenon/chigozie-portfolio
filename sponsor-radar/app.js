@@ -138,6 +138,7 @@ import { lanesFor, searchKey, closing, isNarrow } from './scripts/picks.mjs';
     else if (j.sponsorLicence === 'licensed') chips.append(el('span', { class: 'chip good', text: 'Licensed sponsor' }));
     else if (j.sponsorLicence === 'not-found') chips.append(el('span', { class: 'chip warn', text: 'Not on register' }));
     else chips.append(el('span', { class: 'chip warn', text: 'Sponsor unchecked' }));
+    if (j.duties) chips.append(el('span', { class: 'chip good', title: `Signs in the advert: ${j.duties.signs.join(', ')}`, text: `${j.duties.as[0].toUpperCase()}${j.duties.as.slice(1)} duties` }));
     const p = profileOf();
     if (p.needsSponsorship) {
       const v = visaOf(j);
@@ -248,6 +249,7 @@ import { lanesFor, searchKey, closing, isNarrow } from './scripts/picks.mjs';
     if (j.expires && j.expires >= dayKey()) notes.push(`Closes ${shortDate(j.expires)}.`);
     if (j.locations?.length > 1) notes.push(`Also in ${j.locations.length - 1} other place${j.locations.length > 2 ? 's' : ''}: ${j.locations.slice(1, 6).map((x) => x.replace(/^Near /, '')).join(', ')}${j.locations.length > 6 ? ' and more' : ''}.`);
     if (p.needsSponsorship) notes.push(...visaOf(j).notes);
+    else if (j.duties) notes.push(`The title does not say it, but the duties read like ${j.duties.as} work: ${j.duties.signs.join(', ')}.`);
     if (payIsEstimate(j)) notes.push('The advert gives no pay. Adzuna estimated the figure shown.');
     if (belowMinimumWage(j, thresholds)) notes.push(`The pay works out below ${money(thresholds.minimumWage.over21)} an hour, the over-21 minimum. Part-time hours can make this wrong.`);
     return notes;

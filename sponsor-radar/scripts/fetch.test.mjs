@@ -275,3 +275,17 @@ test('a board that belongs to a recruiter is dropped from the saved boards', () 
   assert.ok(boards.missed.hackajob, 'remembered, so it is not searched for again soon');
   assert.match(r.stdout, /dropped 1 that belong to recruiters/);
 });
+
+test('an office title gets in only when the whole advert shows analyst duties, and is read once', () => {
+  const first = run({ MOCK_OFFICE: '1' });
+  assert.equal(first.r.status, 0, first.r.stderr);
+  const office = (d) => d.jobs.filter((j) => j.title === 'Project Coordinator');
+  assert.equal(office(first.data).length, 5, 'five of the twenty');
+  assert.ok(office(first.data).every((j) => j.duties.as === 'data analyst' && j.detail));
+  const reads = (urls) => urls.filter((u) => /jobs\/projectcoordinator-/.test(u)).length;
+  assert.equal(reads(first.urls), 20);
+  const second = run({ MOCK_OFFICE: '1' }, first.dir);
+  assert.equal(reads(second.urls), 0, 'none is read again the next day');
+  assert.equal(office(second.data).length, 5, 'and the five stay');
+  assert.ok(office(second.data).every((j) => j.duties));
+});

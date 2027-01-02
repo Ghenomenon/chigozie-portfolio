@@ -1,6 +1,8 @@
 // Three separate questions about visa sponsorship: can the company sponsor, does the role qualify, and will they do it?
 // A licence answers only the first. Runs in Node (daily fetch) and in the browser. Used by Sponsor Radar and Job Radar.
 
+import { findDuties } from './duties.mjs';
+
 // ---------- will they? the advert's wording ----------
 
 // Bump this when the reading changes, so stored adverts are read again.
@@ -40,7 +42,8 @@ export function rereadStored(job) {
   if (job.reading === READING) return job;
   const now = readSponsorship(job.summary);
   const kept = job.sponsorship === 'refused' ? 'refused' : job.sponsorship === 'offered' && now === 'unknown' ? 'unclear' : now;
-  return { ...job, sponsorship: kept };
+  const duties = job.duties || findDuties(job.title, job.summary);
+  return { ...job, sponsorship: kept, ...(duties ? { duties } : {}) };
 }
 
 // ---------- can they? the company ----------
@@ -76,7 +79,7 @@ export function roleCheck(job, rules) {
   if (!rules?.jobs) return { state: 'check' };
   const title = String(job.title || '');
   const kind = rules.jobs.find((k) => new RegExp(k.match, 'i').test(title));
-  const near = !kind && rules.near && new RegExp(rules.near.match, 'i').test(title);
+  const near = !kind && rules.near && (Boolean(job.duties) || new RegExp(rules.near.match, 'i').test(title));
   if (!kind && !near) return { state: HIRES_ABROAD_RARELY.test(title) && !MAY_BE_SENIOR.test(title) ? 'type' : 'check' };
   // A nearby role has no clear code. Every code needs at least the general figure, so that much can still be tested.
   const need = Math.max(rules.general, kind?.rate || 0), least = Math.max(rules.reduced, kind?.reduced || 0);
@@ -100,6 +103,7 @@ export function visaVerdict(job, rules) {
       : job.sponsorLicence === 'not-found' ? 'Company: no match on the sponsor register under this name. Check its legal name.'
         : 'Company: not checked yet.';
   const as = r.kind ? `Role: counted as ${r.kind.name.toLowerCase()} (${r.kind.code}), which usually needs ${gbp(r.need)} a year, or ${gbp(r.least)} for some under-26s and recent graduates.`
+    : r.near && job.duties ? `Role: the title does not say it, but the duties read like ${job.duties.as} work (${job.duties.signs.join(', ')}). The visa job code follows the duties, so ask the employer which code they would use. It needs at least ${gbp(r.need)} a year, or ${gbp(r.least)} for some under-26s and recent graduates.`
     : r.near ? `Role: close to data analysis, but the visa job code depends on the duties. Ask for it. Any code needs at least ${gbp(r.need)} a year, or ${gbp(r.least)} for some under-26s and recent graduates.` : '';
   const role = {
     type: 'Role: this type of job is usually closed to new visa applicants, even when the company has a licence.',
