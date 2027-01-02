@@ -1,0 +1,66 @@
+{
+  "checked": "2027-01-02",
+  "general": 41700,
+  "reduced": 33400,
+  "note": "Skilled Worker rules for new applicants. Each entry is a guess at the occupation code from the job title. The employer chooses the real code. Update when the rules change.",
+  "sources": [
+    "https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-skilled-occupations",
+    "https://www.gov.uk/skilled-worker-visa/when-you-can-be-paid-less"
+  ],
+  "jobs": [
+    {
+      "code": "2433",
+      "name": "Statistician or data scientist",
+      "match": "\\b(data scientist|statistician|economist)\\b",
+      "rate": 55100,
+      "reduced": 38600
+    },
+    {
+      "code": "2133",
+      "name": "IT business analyst, systems designer or data engineer",
+      "match": "\\b(systems? analyst|it business analyst|solutions? architect|data architect|data engineer|analytics engineer)\\b",
+      "rate": 54900,
+      "reduced": 38400
+    },
+    {
+      "code": "2134",
+      "name": "Software or database developer",
+      "match": "\\b(bi|power bi|tableau|sql|database|data warehouse|etl) developer\\b",
+      "rate": 54700,
+      "reduced": 38300
+    },
+    {
+      "code": "2431",
+      "name": "Business analyst",
+      "match": "\\bbusiness( systems?| process)? analyst\\b",
+      "rate": 50200,
+      "reduced": 35100
+    },
+    {
+      "code": "2422",
+      "name": "Finance or investment analyst",
+      "match": "\\b(financ\\w*|investment|equity|credit|treasury|portfolio)( (reporting|planning|systems))? analyst\\b",
+      "rate": 45800,
+      "reduced": 33400
+    },
+    {
+      "code": "3544",
+      "name": "Data analyst",
+      "match": "\\b(data|bi|business intelligence|power bi|reporting|insights?|mi)\\b.*\\banalyst\\b|\\banalyst\\b.*\\b(data|bi|reporting|insights?)\\b",
+      "rate": 34900,
+      "reduced": 33400,
+      "until": "2028-07-31"
+    },
+    {
+      "code": "2434",
+      "name": "Research professional",
+      "match": "\\b(market )?research analyst\\b",
+      "rate": 38800,
+      "reduced": 33400
+    }
+  ],
+  "near": {
+    "match": "\\b(analyst|analytics|insights?|reporting|demand planner|forecasting)\\b",
+    "name": "close to data analysis"
+  }
+}

@@ -13,7 +13,10 @@ A phone app that lists new UK analyst roles every morning, with a Home Office sp
 - **Closed and missing adverts.** Each entry records `lastSeen`, the last day a search returned it, and Reed's closing date (`expires`). An advert past its closing date is dropped on arrival. A stored entry that Reed has not returned for `staleAfterDays` (3, in `config.json`) is removed. The grace period means a bad run cannot empty the feed. An entry that comes back is refreshed. Older entries without `lastSeen` count from the day they were first seen. The run log reports how many entries were removed.
 - Folded adverts remember every advert id, so a role is new only the first day it appears and adverts are not read in full twice.
 - The feed covers analyst roles plus four other families: support and care, customer service and admin, warehouse and logistics, and hospitality and retail. Edit `queries` and `titleMustMatch` in `sponsor-radar/config.json` to change this.
-- For people who need sponsorship, non-analyst roles carry a "Rarely sponsored" warning and a lower score. Most such roles no longer qualify for a Skilled Worker visa. The wording and date are in `sponsor-radar/data/thresholds.json`. Check gov.uk and keep it current.
+- **Three checks.** A sponsor licence shows only that the company can sponsor. So each role gets three separate answers: the company (on the register?), the role (is the job type open, and does the pay meet the rate?) and the advert (what does it say?). The rules are in `scripts/visa.mjs` and the figures in `data/visa-rules.json`. The job code is a guess from the title. Check the figures when the immigration rules change, and update `checked`.
+- **Trade names.** The register uses legal names, so Tesco is listed as Tesco Stores Limited. `TRADE_NAMES` in `scripts/visa.mjs` holds a short checked list, and a test confirms each one is on the register.
+- **Estimated pay.** Adzuna fills in a figure when an advert gives none. The app marks it as an estimate and never uses it in the visa check.
+- **Nearby roles.** A search for data analyst also finds roles the same skills fit, such as insight, pricing, operations and product analyst, BI developer and data engineer. Edit `SIMILAR_TITLES` in `scripts/lib.mjs`.
 - Reed gives hourly, daily and weekly rates in the same field as yearly pay. The feed works out which unit the advert used, from the advert wording or the size of the number, and keeps both the quoted rate and a yearly figure. Cards show pay as advertised with the other form beside it, for example "£14.75 an hour (about £28,763 a year)" or "£28,000 a year (about £14.36 an hour)".
 - Each advert is judged in its own unit. The yearly floor applies to adverts that quote a yearly salary. The hourly floor applies to adverts that quote an hourly, daily or weekly rate (a day counts as 7.5 hours and a week as 37.5). The hourly floor starts at the National Living Wage, set in `sponsor-radar/data/thresholds.json`.
 - A role whose pay works out below the National Living Wage for over-21s gets a "Below the minimum wage" flag and a lower score. It is a flag only, because part-time or unstated hours can make it wrong. Keep the figures in `thresholds.json` current from gov.uk.
@@ -22,7 +25,7 @@ A phone app that lists new UK analyst roles every morning, with a Home Office sp
 - Each person sets their own search on first launch: roles, places, pay floor, remote and sponsorship need. Filtering and fit scoring run on their phone.
 - Each person's search, CV and tracker stay on their own phone. Nothing about them is sent to a server.
 
-Feed settings (search terms, noise filters, sponsorship wording) are in `sponsor-radar/config.json`. Visa pay thresholds are in `sponsor-radar/data/thresholds.json`. Update them when gov.uk changes the figures.
+Feed settings (search terms and noise filters) are in `sponsor-radar/config.json`. Visa figures are in `sponsor-radar/data/visa-rules.json` and the minimum wage in `sponsor-radar/data/thresholds.json`. Update them when gov.uk changes the figures.
 
 ## Apply button
 

@@ -9,6 +9,7 @@ import { discoverBoards, readBoards, registerSlice, displayName } from './boards
 import {
   buildJob, dropReason, mergeJobs, sponsorMapFromCsv, packRegister, parseReedDate, idsOf, normCompany, isAgency,
 } from './lib.mjs';
+import { READING } from './visa.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const cfg = JSON.parse(readFileSync(join(root, 'config.json'), 'utf8'));
@@ -119,6 +120,7 @@ async function fromAdzuna(query) {
         posted: (r.created || '').slice(0, 10) || today,
         salaryMin: r.salary_min ? Math.round(r.salary_min) : null,
         salaryMax: r.salary_max ? Math.round(r.salary_max) : null,
+        payEstimated: String(r.salary_is_predicted) === '1',
         description: r.description || '',
       });
     }
@@ -223,6 +225,8 @@ async function main() {
   // `detail` once its full text has been read, so a run that hits the cap does not lose the rest: new
   // adverts are read first, then the unread backlog, and a failed read is retried on the next run.
   const groupKey = (j) => `${normCompany(j.company)}|${j.title.toLowerCase().replace(/\s+/g, ' ').trim()}`;
+  // An advert read under older wording rules is read once more.
+  const readBefore = (g) => Boolean(g.stored?.detail && g.stored.reading === READING);
   const storedByKey = new Map(existing.map((e) => [groupKey(e), e]));
   const groups = new Map();
   for (const c of candidates) {
@@ -234,7 +238,7 @@ async function main() {
   const cap = Number(process.env.MAX_DETAIL_FETCHES ?? cfg.maxDetailFetches);
   const newestFirst = (a, b) => (b.job.posted > a.job.posted ? 1 : b.job.posted < a.job.posted ? -1 : 0);
   const needsRead = [...groups.values()]
-    .filter((g) => !g.stored?.detail && g.members.some((m) => m.r._detailUrl))
+    .filter((g) => !readBefore(g) && g.members.some((m) => m.r._detailUrl))
     .map((g) => ({ g, rep: [...g.members].filter((m) => m.r._detailUrl).sort(newestFirst)[0] }));
   const isNewGroup = (x) => !x.g.stored && !x.g.members.some((m) => known.has(m.r.id));
   needsRead.sort((a, b) => (isNewGroup(b) - isNewGroup(a)) || newestFirst(a.rep, b.rep));
@@ -259,7 +263,7 @@ async function main() {
     for (const m of g.members) {
       let job = m.job;
       if (g.readNow) { job = buildJob(m.r, cfg, sponsorMap); job.detail = true; }
-      else if (g.stored?.detail) { job.summary = g.stored.summary; job.sponsorship = g.stored.sponsorship; job.detail = true; }
+      else if (readBefore(g)) { job.summary = g.stored.summary; job.sponsorship = g.stored.sponsorship; job.detail = true; }
       else if (m.r._full) job.detail = true;                // boards give the whole advert
       kept.push(job);
     }

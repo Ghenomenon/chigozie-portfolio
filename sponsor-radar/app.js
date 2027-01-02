@@ -7,7 +7,8 @@ import { peek } from '../jobs/scripts/peek.mjs';
 import { cvPanel, savedCv, searchWithCv, skillsIn, withCv } from '../jobs/scripts/cv.mjs';
 import { readable } from '../jobs/scripts/text.mjs';
 import { trackerSummary, dayKey } from '../jobs/scripts/progress.mjs';
-import { DEFAULT_PROFILE, collapseDuplicates, matchesProfile, scoreJob, belowSponsorThreshold, isRecruiter, isHardToSponsor, normalisePay, belowMinimumWage, explainFilters, familyOf, milesBetween, manualJob, guessFromUrl } from './scripts/lib.mjs';
+import { DEFAULT_PROFILE, collapseDuplicates, matchesProfile, scoreJob, isRecruiter, normalisePay, belowMinimumWage, explainFilters, familyOf, milesBetween, manualJob, guessFromUrl } from './scripts/lib.mjs';
+import { visaVerdict, rereadStored, payIsEstimate } from './scripts/visa.mjs';
 import { initApplySheet, showWriter } from './scripts/apply-sheet.mjs';
 import { certificate } from './scripts/certificate.mjs';
 import { lanesFor, searchKey, closing, isNarrow } from './scripts/picks.mjs';
@@ -26,7 +27,8 @@ import { lanesFor, searchKey, closing, isNarrow } from './scripts/picks.mjs';
 
   let feed = [];                        // every role in the shared feed
   let jobs = [];                        // the ones that match this person's search, scored
-  let thresholds = null;
+  let thresholds = null, rules = null;
+  const visaOf = (j) => visaVerdict({ ...j, agency: isRecruiter(j) }, rules);
   let profile = store.get('sr.profile', null);
   let meta = {};
   let tracker = store.get('sr.tracker', {});   // id -> { status, note, job snapshot }
@@ -45,7 +47,7 @@ import { lanesFor, searchKey, closing, isNarrow } from './scripts/picks.mjs';
   // The feed, cut down to this person's search and scored against it.
   function match() {
     const p = profileOf(), mine = skillsIn(getCv());
-    jobs = feed.filter((j) => matchesProfile(j, p)).map((j) => withCv({ ...j, ...scoreJob(j, p, thresholds) }, mine));
+    jobs = feed.filter((j) => matchesProfile(j, p)).map((j) => withCv({ ...j, ...scoreJob(j, p, thresholds, rules) }, mine));
     payUi?.draw(jobs);
   }
 
@@ -62,7 +64,7 @@ import { lanesFor, searchKey, closing, isNarrow } from './scripts/picks.mjs';
     if (unit && unit !== 'year') return { main: `${range(j.rateMin, j.rateMax, money)} ${RATE_WORDS[unit]}`, alt: `(about ${gbp(j.salaryMax || j.salaryMin)} a year)` };
     if (j.salaryMin || j.salaryMax) {
       return {
-        main: `${range(j.salaryMin, j.salaryMax, gbp)} a year`,
+        main: `${range(j.salaryMin, j.salaryMax, gbp)} a year${payIsEstimate(j) ? ' (estimate)' : ''}`,
         alt: `(about ${range(j.salaryMin && j.salaryMin / 1950, j.salaryMax && j.salaryMax / 1950, money)} an hour)`,
       };
     }
@@ -136,11 +138,15 @@ import { lanesFor, searchKey, closing, isNarrow } from './scripts/picks.mjs';
     else if (j.sponsorLicence === 'licensed') chips.append(el('span', { class: 'chip good', text: 'Licensed sponsor' }));
     else if (j.sponsorLicence === 'not-found') chips.append(el('span', { class: 'chip warn', text: 'Not on register' }));
     else chips.append(el('span', { class: 'chip warn', text: 'Sponsor unchecked' }));
-    if (j.sponsorship === 'offered') chips.append(el('span', { class: 'chip good', text: 'Advert mentions sponsorship' }));
     const p = profileOf();
-    if (p.needsSponsorship && isHardToSponsor(j) && j.sponsorship !== 'offered') chips.append(el('span', { class: 'chip warn', title: thresholds?.lowSkill?.text || 'Check the occupation code on gov.uk.', text: 'Rarely sponsored' }));
+    if (p.needsSponsorship) {
+      const v = visaOf(j);
+      const [cls, text] = { type: ['warn', 'Job type closed to visas'], low: ['warn', 'Pay too low for a visa'], reduced: ['warn', 'Lower visa rate only'], range: ['warn', 'Top of pay range only'], meets: ['good', v.level === 'no' ? '' : 'Pay meets visa level'], nopay: ['warn', 'Ask about pay'], contract: ['warn', 'Contract, rarely sponsored'], training: ['warn', 'Placement, rarely sponsored'], check: ['warn', 'Ask for the job code'] }[v.state] || [];
+      if (text) chips.append(el('span', { class: `chip ${cls}`, text }));
+      if (j.sponsorship === 'offered' && v.level !== 'no') chips.append(el('span', { class: 'chip good', text: 'Advert offers sponsorship' }));
+      if (j.sponsorship === 'unclear') chips.append(el('span', { class: 'chip warn', text: 'Check advert wording' }));
+    }
     if (belowMinimumWage(j, thresholds)) chips.append(el('span', { class: 'chip warn', title: `Compared with ${money(thresholds.minimumWage.over21)} an hour, the over-21 rate. Part-time or unstated hours can make this wrong.`, text: 'Below the minimum wage' }));
-    if (p.needsSponsorship && belowSponsorThreshold(j, thresholds)) chips.append(el('span', { class: 'chip warn', text: 'Pay may be low for a visa' }));
     if (t && t.status !== 'Applied' && tab !== 'tracker') chips.append(el('span', { class: 'chip done', text: t.status }));
     if (t?.applied) chips.append(el('span', { class: 'chip done', text: `Applied ${shortDate(t.applied)}` }));
     if (t?.followed) chips.append(el('span', { class: 'chip done', text: `Followed up ${shortDate(t.followed)}` }));
@@ -241,8 +247,8 @@ import { lanesFor, searchKey, closing, isNarrow } from './scripts/picks.mjs';
     const p = profileOf(), notes = [];
     if (j.expires && j.expires >= dayKey()) notes.push(`Closes ${shortDate(j.expires)}.`);
     if (j.locations?.length > 1) notes.push(`Also in ${j.locations.length - 1} other place${j.locations.length > 2 ? 's' : ''}: ${j.locations.slice(1, 6).map((x) => x.replace(/^Near /, '')).join(', ')}${j.locations.length > 6 ? ' and more' : ''}.`);
-    if (p.needsSponsorship && isHardToSponsor(j) && j.sponsorship !== 'offered' && thresholds?.lowSkill) notes.push(thresholds.lowSkill.text);
-    if (p.needsSponsorship && belowSponsorThreshold(j, thresholds)) notes.push(`The pay is under ${gbp(thresholds.newEntrant)}, the lowest usual visa figure. The real figure depends on the job. Check gov.uk.`);
+    if (p.needsSponsorship) notes.push(...visaOf(j).notes);
+    if (payIsEstimate(j)) notes.push('The advert gives no pay. Adzuna estimated the figure shown.');
     if (belowMinimumWage(j, thresholds)) notes.push(`The pay works out below ${money(thresholds.minimumWage.over21)} an hour, the over-21 minimum. Part-time hours can make this wrong.`);
     return notes;
   }
@@ -292,7 +298,7 @@ import { lanesFor, searchKey, closing, isNarrow } from './scripts/picks.mjs';
     if (!feed.length) return;
     const saved = store.get('sr.picks', null);
     const p = profileOf();
-    const now = picksFor(`${dayKey()} ${searchKey(p)}${cvPart()}`, saved, jobs, { skip: (j) => Boolean(tracker[j.id]) || isNarrow(j), isRecruiter, lanes: [...(jobs.some((j) => j.fits) ? [CV_LANE] : []), ...lanesFor(p, thresholds), ...SHARED_LANES], good: p.roles.length ? 3 : 2.5, stamp: meta.updated });
+    const now = picksFor(`${dayKey()} ${searchKey(p)}${cvPart()}`, saved, jobs, { skip: (j) => Boolean(tracker[j.id]) || isNarrow(j), isRecruiter, lanes: [...(jobs.some((j) => j.fits) ? [CV_LANE] : []), ...lanesFor(p, rules), ...SHARED_LANES], good: p.roles.length ? 3 : 2.5, stamp: meta.updated });
     const arrived = now !== saved && (now.day !== saved?.day || now.joined > 0);   // new picks start from the first card
     if (now !== saved) store.set('sr.picks', now);
     picks = now.picks.map((p) => ({ ...p, job: jobs.find((j) => j.id === p.id) })).filter((p) => p.job);
@@ -489,7 +495,7 @@ import { lanesFor, searchKey, closing, isNarrow } from './scripts/picks.mjs';
     const p = profileOf();
     $('search-summary').textContent = !profile ? 'Not set up yet' : [p.roles.length ? p.roles.join(', ') : 'Any role', p.regions.length ? p.regions.join(', ') : 'UK-wide', p.needsSponsorship ? 'needs sponsorship' : ''].filter(Boolean).join(' · ');
     const w = thresholds?.minimumWage;
-    $('threshold-note').textContent = thresholds ? `Visa pay: ${gbp(thresholds.newEntrant)} for new entrants and ${gbp(thresholds.general)} in general, as of ${shortDate(thresholds.asOf)} ${thresholds.asOf.slice(0, 4)}. The real figure depends on the job, so check gov.uk.${thresholds.lowSkill ? ` ${thresholds.lowSkill.text}` : ''}${w ? ` Minimum wage: ${money(w.over21)} an hour for over-21s, from ${shortDate(w.asOf)} ${w.asOf.slice(0, 4)}.` : ''}` : '';
+    $('threshold-note').textContent = rules ? `Visa rules checked ${shortDate(rules.checked)} ${rules.checked.slice(0, 4)}. Most roles need at least ${gbp(rules.general)} a year, or ${gbp(rules.reduced)} for some under-26s and recent graduates. Many jobs need more, and some job types are closed. The job code is our guess from the title, so confirm it with the employer.${w ? ` Minimum wage: ${money(w.over21)} an hour for over-21s, from ${shortDate(w.asOf)} ${w.asOf.slice(0, 4)}.` : ''}` : '';
   }
 
   // The list, or the map with the roles for the pin that was tapped.
@@ -648,7 +654,7 @@ import { lanesFor, searchKey, closing, isNarrow } from './scripts/picks.mjs';
     if (!/^https:\/\//.test(job.url)) { fault($('a-url'), 'This needs to be a link that starts with https.'); return; }
     const already = tracker[job.id];
     if (!tracker[job.id]) {
-      tracker[job.id] = { status: 'Saved', job: { ...job, ...scoreJob(job, profileOf(), thresholds) } };
+      tracker[job.id] = { status: 'Saved', job: { ...job, ...scoreJob(job, profileOf(), thresholds, rules) } };
       store.set('sr.tracker', tracker);
     }
     $('add-dialog').close();
@@ -746,13 +752,14 @@ import { lanesFor, searchKey, closing, isNarrow } from './scripts/picks.mjs';
   async function load() {
     let changed = true;
     try {
-      const [res, figures] = await Promise.all([fetch('data/jobs.json', { cache: 'no-cache' }), fetch('data/thresholds.json', { cache: 'no-cache' }).catch(() => null)]);
+      const [res, figures, visa] = await Promise.all([fetch('data/jobs.json', { cache: 'no-cache' }), fetch('data/thresholds.json', { cache: 'no-cache' }).catch(() => null), fetch('data/visa-rules.json', { cache: 'no-cache' }).catch(() => null)]);
       if (!res.ok) throw new Error(res.status);
       const data = await res.json();
       changed = data.updated !== meta.updated;
       if (!changed && didFirstRender) return 'same';
-      feed = collapseDuplicates((data.jobs || []).map(readable)).map(normalisePay);
+      feed = collapseDuplicates((data.jobs || []).map(rereadStored).map(readable)).map(normalisePay);
       if (figures?.ok) thresholds = await figures.json();
+      if (visa?.ok) rules = await visa.json();
       meta = data;
       match();
       const when = new Date(data.updated).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });

@@ -5,7 +5,7 @@ import { isUkLocation, readBoard, slugGuesses, boardBelongsTo, boardFits, discov
 import {
   normCompany, sponsorshipFromText, buildJob, dropReason, mergeJobs, collapseDuplicates,
   sponsorMapFromCsv, parseCsv, parseReedDate, scoreJob, cleanText, formatLocation,
-  DEFAULT_PROFILE, matchesProfile, belowSponsorThreshold, isAgency, isRecruiter, jobFamily, isHardToSponsor, normalisePay,
+  DEFAULT_PROFILE, matchesProfile, isAgency, isRecruiter, jobFamily, normalisePay,
   payBasis, hourlyEquivalent, belowPayFloor, belowMinimumWage,
   expandRoles, filterReason, explainFilters, FILTER_STEPS, titleMatchesRoles, idsOf, isStale,
   placeCoords, milesBetween, distanceMiles,
@@ -14,6 +14,7 @@ import {
 } from './lib.mjs';
 
 const feed = JSON.parse(readFileSync(new URL('../config.json', import.meta.url), 'utf8'));
+const rules = JSON.parse(readFileSync(new URL('../data/visa-rules.json', import.meta.url), 'utf8'));
 const thr = JSON.parse(readFileSync(new URL('../data/thresholds.json', import.meta.url), 'utf8'));
 const today = '2026-11-25';
 const mk = (o = {}) => buildJob({ id: 'x', title: 'Data Analyst', company: 'Acme', location: 'Leeds', url: 'https://e.co', source: 'Reed', posted: today, ...o }, feed, null);
@@ -74,22 +75,19 @@ test('profile: licensed only', () => {
 
 test('scoring uses the profile and shows its reasons', () => {
   const p = profile({ roles: ['data'], salaryFloor: 26000, salaryTarget: [28000, 35000], needsSponsorship: true });
-  const good = scoreJob({ ...mk({ title: 'Junior Data Analyst', salaryMin: 28000, salaryMax: 34000 }), sponsorLicence: 'licensed', sponsorship: 'offered' }, p, thr);
-  const poor = scoreJob({ ...mk({ salaryMin: 20000, salaryMax: 22000 }), sponsorLicence: 'not-found' }, p, thr);
+  const good = scoreJob({ ...mk({ title: 'Junior Data Analyst', salaryMin: 30000, salaryMax: 34000 }), sponsorLicence: 'licensed', sponsorship: 'offered' }, p, thr, rules);
+  const poor = scoreJob({ ...mk({ salaryMin: 20000, salaryMax: 22000 }), sponsorLicence: 'not-found' }, p, thr, rules);
   assert.ok(good.score > poor.score);
   assert.ok(good.reasons.includes('Employer holds a sponsor licence'));
   assert.ok(poor.reasons.includes('Pay below your floor'));
   for (const r of [good, poor]) assert.ok(r.score >= 0 && r.score <= 5);
 });
 
-test('visa threshold flag is indicative and only counts stated pay', () => {
-  assert.ok(belowSponsorThreshold(mk({ salaryMin: 28000, salaryMax: 32000 }), thr));
-  assert.ok(!belowSponsorThreshold(mk({ salaryMin: 36000, salaryMax: 40000 }), thr));
-  assert.ok(!belowSponsorThreshold(mk(), thr));
-  const r = scoreJob(mk({ salaryMin: 28000, salaryMax: 32000 }), profile({ needsSponsorship: true, salaryTarget: [28000, 35000] }), thr);
-  assert.ok(r.reasons.includes('Pay may be below the visa threshold'));
-  const r2 = scoreJob(mk({ salaryMin: 28000, salaryMax: 32000 }), profile({ needsSponsorship: false, salaryTarget: [28000, 35000] }), thr);
-  assert.ok(!r2.reasons.includes('Pay may be below the visa threshold'));
+test('pay too low for a visa lowers the score, and only for people who need one', () => {
+  const r = scoreJob(mk({ salaryMin: 28000, salaryMax: 32000 }), profile({ needsSponsorship: true, salaryTarget: [28000, 35000] }), thr, rules);
+  assert.ok(r.reasons.includes('Pay is too low for a visa'));
+  const r2 = scoreJob(mk({ salaryMin: 28000, salaryMax: 32000 }), profile({ needsSponsorship: false, salaryTarget: [28000, 35000] }), thr, rules);
+  assert.ok(!r2.reasons.includes('Pay is too low for a visa'));
 });
 
 test('sponsor register parsing and lookup', () => {
@@ -182,8 +180,8 @@ test('a recruiter licence earns no score bonus and says to ask who the employer 
   const map = new Map([[normCompany('Hays Specialist Recruitment Limited'), true], [normCompany('Barbour'), true]]);
   const mkl = (company) => buildJob({ id: company, title: 'Data Analyst', company, url: 'u', source: 's', posted: today }, feed, map);
   const p = profile({ needsSponsorship: true });
-  const rec = scoreJob(mkl('Hays Specialist Recruitment Limited'), p, thr);
-  const emp = scoreJob(mkl('Barbour'), p, thr);
+  const rec = scoreJob(mkl('Hays Specialist Recruitment Limited'), p, thr, rules);
+  const emp = scoreJob(mkl('Barbour'), p, thr, rules);
   assert.ok(rec.reasons.includes('Recruiter: ask who the employer is'));
   assert.ok(!rec.reasons.includes('Employer holds a sponsor licence'));
   assert.ok(emp.reasons.includes('Employer holds a sponsor licence'));
@@ -202,22 +200,19 @@ test('titles are grouped into role families', () => {
   const cases = { 'Data Analyst': 'analyst', 'Support Worker': 'support-care', 'Senior Carer': 'support-care', 'Healthcare Assistant': 'support-care', 'Customer Service Advisor': 'service-admin', 'Receptionist': 'service-admin', 'Warehouse Operative': 'warehouse', 'Delivery Driver': 'warehouse', 'Kitchen Assistant': 'hospitality-retail', 'Chef': 'hospitality-retail', 'Project Manager': 'other' };
   for (const [t, f] of Object.entries(cases)) assert.equal(jobFamily(t), f, t);
   assert.equal(mk({ title: 'Support Worker' }).family, 'support-care');
-  assert.ok(isHardToSponsor({ title: 'Support Worker' }));
-  assert.ok(!isHardToSponsor({ title: 'Data Analyst' }));
-  assert.equal(isHardToSponsor({ title: 'Support Worker', family: 'analyst' }), false, 'stored family wins');
 });
 
-test('hard-to-sponsor roles score lower for people who need sponsorship, unless the advert offers it', () => {
+test('closed job types score lower for people who need sponsorship, even when the advert offers it', () => {
   const p = profile({ needsSponsorship: true });
-  const support = scoreJob(mk({ title: 'Support Worker' }), p, thr);
-  const analyst = scoreJob(mk({ title: 'Data Analyst' }), p, thr);
-  assert.ok(support.reasons.includes('This type of role is rarely sponsored'));
-  assert.ok(!analyst.reasons.includes('This type of role is rarely sponsored'));
+  const support = scoreJob(mk({ title: 'Support Worker' }), p, thr, rules);
+  const analyst = scoreJob(mk({ title: 'Data Analyst' }), p, thr, rules);
+  assert.ok(support.reasons.includes('This type of role is usually closed to visas'));
+  assert.ok(!analyst.reasons.includes('This type of role is usually closed to visas'));
   assert.ok(analyst.score > support.score);
-  const offered = scoreJob({ ...mk({ title: 'Support Worker' }), sponsorship: 'offered' }, p, thr);
-  assert.ok(!offered.reasons.includes('This type of role is rarely sponsored'));
-  const noNeed = scoreJob(mk({ title: 'Support Worker' }), profile({ needsSponsorship: false }), thr);
-  assert.ok(!noNeed.reasons.includes('This type of role is rarely sponsored'));
+  const offered = scoreJob({ ...mk({ title: 'Support Worker' }), sponsorship: 'offered' }, p, thr, rules);
+  assert.ok(offered.reasons.includes('This type of role is usually closed to visas'));
+  const noNeed = scoreJob(mk({ title: 'Support Worker' }), profile({ needsSponsorship: false }), thr, rules);
+  assert.ok(!noNeed.reasons.includes('This type of role is usually closed to visas'));
 });
 
 test('searching support worker finds support roles and nothing else', () => {
@@ -320,7 +315,7 @@ test('filtering and scoring use the advertised unit', () => {
   assert.ok(matchesProfile(mk({ title: 'Care Assistant', salaryMin: 13.5, salaryMax: 13.5 }), p));
   assert.ok(!matchesProfile(mk({ title: 'Care Assistant', salaryMin: 11, salaryMax: 11 }), p));
   assert.ok(!matchesProfile(mk({ salaryMin: 22000, salaryMax: 24000 }), p));
-  const low = scoreJob(mk({ title: 'Care Assistant', salaryMin: 11, salaryMax: 11 }), p, thr);
+  const low = scoreJob(mk({ title: 'Care Assistant', salaryMin: 11, salaryMax: 11 }), p, thr, rules);
   assert.ok(low.reasons.includes('Pay below your floor'));
 });
 
@@ -331,7 +326,7 @@ test('minimum wage flag compares the hourly equivalent with the over-21 rate', (
   assert.ok(belowMinimumWage(mk({ salaryMin: 20000, salaryMax: 20000 }), thr), 'about £10.26 an hour as a full-time salary');
   assert.ok(!belowMinimumWage(mk({ salaryMin: 26000, salaryMax: 26000 }), thr));
   assert.ok(!belowMinimumWage(mk({ title: 'Receptionist' }), thr));
-  const r = scoreJob(mk({ title: 'Care Assistant', salaryMin: 11, salaryMax: 11 }), profile(), thr);
+  const r = scoreJob(mk({ title: 'Care Assistant', salaryMin: 11, salaryMax: 11 }), profile(), thr, rules);
   assert.ok(r.reasons.includes('Pay looks below the minimum wage'));
 });
 
@@ -346,6 +341,14 @@ test('a search for support worker also finds similar titles, and can be switched
   assert.ok(titleMatchesRoles(mk({ title: 'Support Worker' }), exact));
   assert.ok(!titleMatchesRoles(mk({ title: 'Care Assistant' }), exact));
   assert.deepEqual(expandRoles(['sales'], true), ['sales'], 'a word in no group is left alone');
+});
+
+test('a search for data analyst also finds the roles next to it', () => {
+  const p = profile({ roles: ['data analyst'] });
+  for (const t of ['Insight Analyst', 'Pricing Analyst', 'Business Analyst', 'Junior Data Engineer', 'Power BI Developer', 'Demand Planner', 'Data Quality Officer', 'Performance Analyst']) assert.ok(titleMatchesRoles(mk({ title: t }), p), t);
+  for (const t of ['Service Desk Analyst', 'Cyber Security Analyst', 'Support Worker', 'Warehouse Operative']) assert.ok(!titleMatchesRoles(mk({ title: t }), p), t);
+  assert.ok(!titleMatchesRoles(mk({ title: 'Pricing Analyst' }), profile({ roles: ['data analyst'], similarTitles: false })));
+  for (const t of ['Data Engineer', 'Demand Planner', 'Data Scientist']) { assert.equal(dropReason(mk({ title: t }), feed, today), null, t); assert.equal(jobFamily(t), 'analyst', t); }
 });
 
 test('the senior filter hides senior analysts but not senior carers', () => {
@@ -891,9 +894,11 @@ test('picks: someone who needs sponsorship gets a likely sponsor, everyone else 
   const { lanesFor, searchKey, closing, isNarrow } = await import('./picks.mjs');
   const base = { needsSponsorship: false, roles: [], exclude: [], regions: [] };
   assert.equal(lanesFor(base, null)[1].why, 'Best starting pay');
-  const lane = lanesFor({ ...base, needsSponsorship: true }, null)[1];
-  assert.equal(lane.why, 'Sponsor on the list');
-  assert.equal(lane.ok({ title: 'Data Analyst', company: 'Acme', sponsorLicence: 'licensed' }), true);
+  const lane = lanesFor({ ...base, needsSponsorship: true }, rules)[1];
+  assert.equal(lane.why, 'Could sponsor you');
+  assert.equal(lane.ok({ title: 'Data Analyst', company: 'Acme', salaryMin: 45000, sponsorLicence: 'licensed' }), true);
+  assert.equal(lane.ok({ title: 'Data Analyst', company: 'Acme', salaryMin: 28000, sponsorLicence: 'licensed' }), false, 'the company can, the role cannot');
+  assert.equal(lane.ok({ title: 'Support Worker', company: 'Acme', sponsorLicence: 'licensed', sponsorship: 'offered' }), false);
   assert.equal(lane.ok({ title: 'Data Analyst', company: 'Acme', sponsorLicence: 'not-found' }), false);
   assert.notEqual(searchKey(base), searchKey({ ...base, needsSponsorship: true }));
   assert.equal(closing({ expires: '2026-12-29' }, '2026-12-29'), 'Closes today');

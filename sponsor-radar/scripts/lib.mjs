@@ -4,6 +4,7 @@
 // ---------- text helpers ----------
 
 import { decodeCodes } from '../../jobs/scripts/text.mjs';
+import { readSponsorship, legalName, visaVerdict, READING } from './visa.mjs';
 
 export function normCompany(name = '') {
   return String(name)
@@ -24,13 +25,8 @@ export function cleanText(html = '') {
     .trim();
 }
 
-// Returns 'refused' | 'offered' | 'unknown'. Refusal always wins.
-export function sponsorshipFromText(text, cfg) {
-  const t = String(text || '').toLowerCase().replace(/\s+/g, ' ');
-  if (cfg.sponsorRefusal.some((p) => t.includes(p))) return 'refused';
-  if (cfg.sponsorOffered.some((p) => t.includes(p))) return 'offered';
-  return 'unknown';
-}
+// 'refused', 'offered', 'unclear' or 'unknown'. The wording rules are in visa.mjs.
+export const sponsorshipFromText = (text) => readSponsorship(text);
 
 export function detectWorkMode(...parts) {
   const t = parts.join(' ').toLowerCase();
@@ -48,8 +44,7 @@ export function formatLocation(loc = '') {
 
 // ---------- role families ----------
 
-// The feed holds several kinds of work. Most sponsorship rules apply to graduate-level jobs, so the app
-// treats everything except analyst roles as hard to sponsor. This is a guess from the title.
+// The feed holds several kinds of work. This is a guess from the title.
 const FAMILIES = [
   ['support-care', /\b(support worker|care assistant|care worker|carer|healthcare assistant|health care assistant|care home)\b/i],
   ['service-admin', /\b(customer service|customer support|administrator|receptionist|data entry)\b/i],
@@ -58,21 +53,20 @@ const FAMILIES = [
 ];
 
 export function jobFamily(title = '') {
-  if (/\b(analyst|analytics|insight|reporting|bi developer)\b/i.test(title)) return 'analyst';
+  if (/\b(analyst|analytics|insights?|reporting|(bi|sql|power bi) developer|data (engineer|scientist|quality|governance)|statistician|demand planner)\b/i.test(title)) return 'analyst';
   for (const [name, re] of FAMILIES) if (re.test(title)) return name;
   return 'other';
 }
 
 // Old stored records have no family, so work it out from the title.
 export const familyOf = (job) => job.family ?? jobFamily(job.title);
-export const isHardToSponsor = (job) => familyOf(job) !== 'analyst';
 
 // ---------- recruiters ----------
 
 // Recruitment agencies advertise roles for clients. The sponsor register lists the agency, not the client,
 // so a licence or a missing licence says little about the real employer. This is a best guess from the
 // company name and the advert wording, and it can be wrong either way.
-const AGENCY_WORDS = /\b(recruit\w*|staffing|resourcing|headhunt\w*|personnel|appointments|executive search|search (and|&) selection|interim)\b/i;
+const AGENCY_WORDS = /\b(recruit\w*|efinancialcareers|hackajob|staffing|resourcing|headhunt\w*|personnel|appointments|executive search|search (and|&) selection|interim)\b/i;
 const AGENCY_KNOWN = /^(hays|adecco|randstad|harnham|michael page|page personnel|robert half|manpower|manpowergroup|kelly services|hudson|morgan mckinley|spencer ogden|nigel frank|jefferson frank|la fosse|venn group|reed(\s+(specialist|recruitment|in partnership|talent|business|contracts?)|$)|totaljobs|cv-library|search consultancy|walters people|hunter bond|lorien|computer futures|experis|jobsgopublic|harvey nash|goodman masson|oliver james|robert walters|investigo|sthree|huxley|gattaca|matchtech|sanderson|pertemps|blue arrow|office angels|hackajob)/i;
 const AGENCY_TEXT = /\bon behalf of (our|a|one of our|the) client|\bour client\b|\b(acting as|is) an? employment (agency|business)|\brecruitment (agency|consultancy|business)\b/i;
 
@@ -176,8 +170,10 @@ export function buildJob(raw, feedCfg, sponsorMap) {
     salaryMin: raw.salaryMin || null,
     salaryMax: raw.salaryMax || null,
     workMode: detectWorkMode(raw.title, raw.location, raw.description || ''),
-    sponsorship: sponsorshipFromText(text, feedCfg),
-    sponsorLicence: sponsorMap ? (sponsorMap.has(normCompany(raw.company)) ? 'licensed' : 'not-found') : 'unchecked',
+    sponsorship: readSponsorship(text),
+    reading: READING,
+    payEstimated: raw.payEstimated ?? (raw.source === 'Adzuna' ? undefined : false),
+    sponsorLicence: sponsorMap ? (sponsorMap.has(normCompany(legalName(raw.company))) ? 'licensed' : 'not-found') : 'unchecked',
     summary: cleanText(raw.description).slice(0, 1000),
   };
   job.agency = isAgency(job);
@@ -217,7 +213,7 @@ export function collapseDuplicates(jobs) {
     if (j.lastSeen && (!g.lastSeen || j.lastSeen > g.lastSeen)) g.lastSeen = j.lastSeen;
     if (j.expires && (!g.expires || j.expires > g.expires)) g.expires = j.expires;
     // The advert read in full gives the text and the sponsorship reading for the whole entry.
-    if (j.detail && !g.detail) { g.detail = true; g.summary = j.summary; g.sponsorship = j.sponsorship; }
+    if (j.detail && !g.detail) { g.detail = true; g.summary = j.summary; g.sponsorship = j.sponsorship; g.reading = j.reading; }
   }
   return [...groups.values()].map((g) => ({
     ...g,
@@ -333,7 +329,11 @@ const SIMILAR_TITLES = [
   ['warehouse operative', 'warehouse assistant', 'picker', 'packer', 'forklift'],
   ['kitchen assistant', 'kitchen porter', 'chef', 'cook'],
   ['retail assistant', 'sales assistant', 'shop assistant', 'team member'],
-  ['data analyst', 'reporting analyst', 'bi analyst', 'business intelligence analyst', 'insight analyst'],
+  // Data analyst work, and the roles next to it that the same skills fit with a small change.
+  ['data analyst', 'reporting analyst', 'bi analyst', 'business intelligence analyst', 'power bi', 'insight analyst', 'insights analyst', 'analytics', 'business analyst', 'performance analyst', 'information analyst', 'mi analyst',
+    'operations analyst', 'operational analyst', 'commercial analyst', 'pricing analyst', 'product analyst', 'marketing analyst', 'crm analyst', 'customer analyst', 'research analyst', 'supply chain analyst', 'logistics analyst', 'stock analyst',
+    'demand analyst', 'demand planner', 'planning analyst', 'process analyst', 'improvement analyst', 'finance analyst', 'financial analyst', 'credit analyst', 'risk analyst', 'fraud analyst', 'revenue analyst', 'workforce analyst', 'people analyst',
+    'data quality', 'data governance', 'bi developer', 'sql developer', 'data engineer', 'data scientist', 'statistician'],
 ];
 
 export function expandRoles(roles, similar = true) {
@@ -400,14 +400,8 @@ export function isRecruiter(job) {
   return job.agency ?? isAgency(job);
 }
 
-// Indicative only. The real threshold depends on the job's occupation code.
-export function belowSponsorThreshold(job, thresholds) {
-  const top = job.salaryMax || job.salaryMin;
-  return Boolean(thresholds && top && top < thresholds.newEntrant);
-}
-
 // Fit score from 0 to 5. Every part is listed in `reasons` so the app can show it.
-export function scoreJob(job, p, thresholds) {
+export function scoreJob(job, p, thresholds, rules) {
   const reasons = [];
   let s = 2.5;
 
@@ -428,12 +422,16 @@ export function scoreJob(job, p, thresholds) {
   else if (p.regions.length && inRegion(job, p)) { s += 0.5; reasons.push('In your region'); }
 
   if (job.sponsorship === 'refused') { s -= 3; reasons.push('Says no sponsorship'); }
-  else if (job.sponsorship === 'offered') { s += 0.6; reasons.push('Advert mentions sponsorship'); }
   if (p.needsSponsorship) {
-    if (isHardToSponsor(job) && job.sponsorship !== 'offered') { s -= 0.8; reasons.push('This type of role is rarely sponsored'); }
+    // A licence counts only when the role itself could qualify.
+    const v = visaVerdict({ ...job, agency: isRecruiter(job) }, rules);
+    if (v.state === 'type') { s -= 2; reasons.push('This type of role is usually closed to visas'); }
+    else if (v.state === 'low') { s -= 1.5; reasons.push('Pay is too low for a visa'); }
+    else if (v.state === 'meets') { s += 0.4; reasons.push('Pay meets the visa level'); }
+    else if (v.state === 'reduced') reasons.push('Pay fits only the lower visa rate');
     if (isRecruiter(job)) reasons.push('Recruiter: ask who the employer is');
-    else if (job.sponsorLicence === 'licensed') { s += 0.6; reasons.push('Employer holds a sponsor licence'); }
-    if (belowSponsorThreshold(job, thresholds)) { s -= 0.5; reasons.push('Pay may be below the visa threshold'); }
+    else if (job.sponsorLicence === 'licensed' && v.level !== 'no') { s += v.level === 'check' ? 0.3 : 0.9; reasons.push('Employer holds a sponsor licence'); }
+    if (job.sponsorship === 'offered' && v.level !== 'no') { s += 0.6; reasons.push('Advert offers sponsorship'); }
   }
 
   s = Math.max(0, Math.min(5, s));
@@ -554,7 +552,7 @@ export function manualJob({ url, title, company, location = '' }, today, registe
     posted: today,
     workMode: detectWorkMode(title, location),
     sponsorship: 'unknown',
-    sponsorLicence: !register || !named ? 'unknown' : registerHas(register, named) ? 'licensed' : 'not-found',
+    sponsorLicence: !register || !named ? 'unknown' : registerHas(register, legalName(named)) ? 'licensed' : 'not-found',
     manual: true,
   };
   job.agency = isAgency(job);

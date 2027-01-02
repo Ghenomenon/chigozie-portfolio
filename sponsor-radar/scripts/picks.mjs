@@ -1,16 +1,18 @@
 // Why Sponsor Radar picks a role for the day.
-import { isRecruiter, isHardToSponsor, belowSponsorThreshold } from './lib.mjs';
+import { isRecruiter } from './lib.mjs';
+import { visaVerdict } from './visa.mjs';
 
 const newer = (a, b) => (b.posted > a.posted ? 1 : b.posted < a.posted ? -1 : 0);
 const shared = (j) => j.fits?.length || 0;
 const floor = (j) => j.salaryMin || j.salaryMax || 0;
 // Each pick is chosen for a different reason. Someone who needs sponsorship gets a role where that looks most likely, in place of the best paid one.
-export function lanesFor(profile, thresholds) {
+export function lanesFor(profile, rules) {
+  const visa = (j) => visaVerdict({ ...j, agency: isRecruiter(j) }, rules).level;
   const second = profile.needsSponsorship
     ? {
-      why: 'Sponsor on the list',
-      ok: (j) => !isRecruiter(j) && (j.sponsorship === 'offered' || (j.sponsorLicence === 'licensed' && !isHardToSponsor(j) && !belowSponsorThreshold(j, thresholds))),
-      by: (a, b) => (b.sponsorship === 'offered') - (a.sponsorship === 'offered') || b.score - a.score || shared(b) - shared(a) || newer(a, b),
+      why: 'Could sponsor you',
+      ok: (j) => ['possible', 'strong'].includes(visa(j)),
+      by: (a, b) => (visa(b) === 'strong') - (visa(a) === 'strong') || b.score - a.score || shared(b) - shared(a) || newer(a, b),
     }
     : { why: 'Best starting pay', ok: (j) => floor(j) > 0 && !(j.reasons || []).includes('Pay above your range'), by: (a, b) => floor(b) - floor(a) || b.score - a.score };
   return [

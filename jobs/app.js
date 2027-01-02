@@ -8,6 +8,7 @@ import { lights } from './scripts/lights.mjs';
 import { cvPanel, isCleared, savedCv, searchWithCv, skillsIn, scoreWithCv } from './scripts/cv.mjs';
 import { foldRepeats, isOld, placeName } from './scripts/repeats.mjs';
 import { readable } from './scripts/text.mjs';
+import { rereadStored } from '../sponsor-radar/scripts/visa.mjs';
 import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
 
 (() => {
@@ -119,7 +120,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
     else if (j.sponsorLicence === 'licensed') chips.append(el('span', { class: 'chip good', text: 'Licensed sponsor' }));
     else if (j.sponsorLicence === 'not-found') chips.append(el('span', { class: 'chip warn', text: 'Not on register' }));
     else chips.append(el('span', { class: 'chip warn', text: 'Sponsor unchecked' }));
-    if (j.sponsorship === 'offered') chips.append(el('span', { class: 'chip good', text: 'Advert mentions sponsorship' }));
+    if (j.sponsorship === 'offered') chips.append(el('span', { class: 'chip good', text: 'Advert offers sponsorship' }));
     if (t && t.status !== 'Applied' && tab !== 'tracker') chips.append(el('span', { class: 'chip done', text: t.status }));
     if (t?.applied) chips.append(el('span', { class: 'chip done', text: `Applied ${shortDate(t.applied)}` }));
     if (t?.followed) chips.append(el('span', { class: 'chip done', text: `Followed up ${shortDate(t.followed)}` }));
@@ -668,7 +669,7 @@ import { trackerSummary, followUps, dayKey } from './scripts/progress.mjs';
       changed = data.updated !== meta.updated;
       if (!changed && didFirstRender) return 'same';
       const known = new Set([...Object.keys(tracker), ...(store.get('jr.picks', null)?.picks || []).map((p) => p.id)]);
-      feed = foldRepeats((data.jobs || []).map(readable), (id) => known.has(id));
+      feed = foldRepeats((data.jobs || []).map(rereadStored).map(readable), (id) => known.has(id));
       meta = data;
       match();
       const when = new Date(data.updated).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });

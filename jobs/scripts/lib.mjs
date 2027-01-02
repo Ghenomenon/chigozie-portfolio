@@ -1,6 +1,7 @@
 // Shared logic for the daily job fetch. No network calls here, so it is easy to test.
 
 import { decodeCodes } from './text.mjs';
+import { readSponsorship, legalName, READING } from '../../sponsor-radar/scripts/visa.mjs';
 
 export function normCompany(name = '') {
   return String(name)
@@ -83,13 +84,8 @@ export function companyOk(company, cfg) {
   return !cfg.companyExclude.some((w) => c.includes(w));
 }
 
-// Returns 'refused' | 'offered' | 'unknown'. Refusal always wins.
-export function sponsorshipFromText(text, cfg) {
-  const t = String(text || '').toLowerCase().replace(/\s+/g, ' ');
-  if (cfg.sponsorRefusal.some((p) => t.includes(p))) return 'refused';
-  if (cfg.sponsorOffered.some((p) => t.includes(p))) return 'offered';
-  return 'unknown';
-}
+// 'refused', 'offered', 'unclear' or 'unknown'. The wording rules are shared with Sponsor Radar.
+export const sponsorshipFromText = (text) => readSponsorship(text);
 
 export function detectWorkMode(...parts) {
   const t = parts.join(' ').toLowerCase();
@@ -126,7 +122,7 @@ export function scoreJob(job, cfg) {
   else if (isHome(job.location, cfg)) { s += 0.5; reasons.push('North East'); }
 
   if (job.sponsorship === 'refused') { s -= 3; reasons.push('Says no sponsorship'); }
-  else if (job.sponsorship === 'offered') { s += 0.6; reasons.push('Advert mentions sponsorship'); }
+  else if (job.sponsorship === 'offered') { s += 0.6; reasons.push('Advert offers sponsorship'); }
   if (job.agency) reasons.push('Recruiter: ask who the employer is');
   else if (job.sponsorLicence === 'licensed') { s += 0.6; reasons.push('Employer holds a sponsor licence'); }
 
@@ -149,9 +145,10 @@ export function buildJob(raw, cfg, sponsorMap, today) {
     salaryMax: raw.salaryMax || null,
     salaryText: raw.salaryText || '',
     workMode: detectWorkMode(raw.title, raw.location, raw.description || ''),
-    sponsorship: sponsorshipFromText(text, cfg),
+    sponsorship: readSponsorship(text),
+    reading: READING,
     summary: cleanText(raw.description).slice(0, 1800),
-    sponsorLicence: sponsorMap ? (sponsorMap.has(normCompany(raw.company)) ? 'licensed' : 'not-found') : 'unchecked',
+    sponsorLicence: sponsorMap ? (sponsorMap.has(normCompany(legalName(raw.company))) ? 'licensed' : 'not-found') : 'unchecked',
   };
   job.agency = isAgency(job);
   const { score, reasons } = scoreJob(job, cfg);
